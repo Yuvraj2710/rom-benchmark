@@ -2,8 +2,9 @@ import numpy as np
 import pytest
 
 from rom_benchmark.burgers import grid, solve
-from rom_benchmark.galerkin import assemble, pairs, solve_reduced
+from rom_benchmark.galerkin import assemble, eddy_damping, pairs, solve_reduced
 from rom_benchmark.pod import cutoff, fourier_basis, low_pass
+from rom_benchmark.results import REPO, read_results
 
 POINTS, RANK = 96, 12
 
@@ -64,3 +65,27 @@ def test_full_rank_reproduces_the_full_solver():
     for i in range(2):
         full = solve(fields[i], nu[i], 0.005, 20, 10)
         assert np.max(np.abs(states[i] @ model.basis.T - full)) < 1e-12
+
+
+def test_eddy_damping_acts_like_viscosity_on_the_roughest_mode(model):
+    damping = eddy_damping(model, 0.2)
+    assert damping[-1] == pytest.approx(0.2 * model.rates[-1])
+    assert np.all(damping <= 0.2 * model.rates * (1 + 1e-12))
+
+
+def test_damping_reaches_the_solver(model):
+    # Without viscosity, convection conserves energy, so any loss is damping.
+    field = 1e-9 * (model.basis @ np.ones(RANK))[np.newaxis]
+    damping = eddy_damping(model, 0.2)
+    states = solve_reduced(model, field, [0.0], 0.01, 10, 1, damping)
+    assert np.allclose(states[0, 1], 1e-9 * np.exp(-0.1 * damping), rtol=1e-6)
+
+
+def test_recorded_study_shows_no_instability():
+    study = read_results(REPO / "results/stability_study.json")["data"]
+    for case in study["cases"]:
+        for trial in case["trials"]:
+            assert trial["relative_l2"]["(T, 2T]"]["broken"] == 0
+            assert trial["largest_energy_growth"] < 0
+        # The time step must not be what limits the accuracy.
+        assert case["change_when_dt_is_halved"] < 1e-5
