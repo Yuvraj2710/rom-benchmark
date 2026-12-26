@@ -13,7 +13,7 @@ def test_results_carry_complete_provenance(tmp_path):
     origin = content["provenance"]
     assert content["data"] == {"error": 0.1}
     assert origin["seed"] == 7
-    assert len(origin["git"]["commit"]) == 40
+    assert len(origin["git"]["tree"]) == 40
     assert origin["libraries"]["numpy"] == np.__version__
     assert origin["cpp"]["compiler"] and origin["cpp"]["eigen"] == "5.0.1"
     assert "-ffp-contract=off" in origin["cpp"]["flags"]
