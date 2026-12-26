@@ -14,7 +14,7 @@ You need CMake 3.24 or newer, a C++17 compiler and [uv](https://docs.astral.sh/u
 cmake -S cpp -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
-uv run --locked pytest
+uv run --locked --extra fno pytest
 ```
 
 The Python tests run programs from the C++ build, so build first. Set `ROM_BUILD_DIR` if the build is not in `build/`.
