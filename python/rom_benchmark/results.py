@@ -9,6 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 LIBRARIES = ("numpy", "scikit-learn", "pydmd", "torch")
+GENERATED = (":!results", ":!docs/figures")
 PROVENANCE_KEYS = ("seed", "git", "python", "libraries", "cpp", "hardware")
 
 
@@ -48,19 +49,27 @@ def _hardware():
     }
 
 
+def cpp_program(name, build_dir=None):
+    """Path of a program from the C++ build."""
+    build = Path(build_dir or os.environ.get("ROM_BUILD_DIR", REPO / "build"))
+    return str(build.resolve() / name)
+
+
 def cpp_build_info(build_dir=None):
     """What the C++ build says about itself, from the build_info program."""
-    build = Path(build_dir or os.environ.get("ROM_BUILD_DIR", REPO / "build"))
-    return json.loads(_run(str(build.resolve() / "build_info")))
+    return json.loads(_run(cpp_program("build_info", build_dir)))
 
 
 def provenance(seed, build_dir=None):
     return {
         "seed": seed,
         "git": {
-            "commit": _run("git", "rev-parse", "HEAD"),
+            # The tree, not the commit: merging by rebase rewrites commit hashes
+            # but keeps the tree, which identifies the source files themselves.
+            "tree": _run("git", "rev-parse", "HEAD^{tree}"),
             # Numbers from uncommitted code cannot be traced back, so say so.
-            "dirty": bool(_run("git", "status", "--porcelain")),
+            # Generated files do not count, or a second script would always be dirty.
+            "dirty": bool(_run("git", "status", "--porcelain", "--", ".", *GENERATED)),
         },
         "python": platform.python_version(),
         "libraries": _library_versions(),
