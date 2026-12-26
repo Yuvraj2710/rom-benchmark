@@ -55,15 +55,27 @@ def assemble(modes):
     return ReducedModel(basis, np.maximum(rates, 0.0), slopes.T @ products)
 
 
-def solve_reduced(model, initial, nu, dt, steps_per_save, saves):
+def eddy_damping(model, strength):
+    """Extra decay of each mode from an artificial viscosity.
+
+    The viscosity grows from near zero for the smoothest mode to the given
+    strength for the roughest one. It stands in for the transfer of energy to
+    the modes that were cut off.
+    """
+    return strength * model.rates**2 / model.rates[-1]
+
+
+def solve_reduced(model, initial, nu, dt, steps_per_save, saves, damping=None):
     """States a[run, time, mode] from the C++ solver, for fields initial[run, x].
 
     A run that blows up holds NaN from that time on.
     """
     with tempfile.TemporaryDirectory() as folder:
-        names = ("rates", "quadratic", "initial", "nu", "states")
+        names = ("rates", "quadratic", "damping", "initial", "nu", "states")
         files = {name: Path(folder, f"{name}.npy") for name in names}
         np.save(files["rates"], model.rates[np.newaxis, :])
+        damping = np.zeros(model.rank) if damping is None else damping
+        np.save(files["damping"], damping[np.newaxis, :])
         # Written row by row, as docs/data_format.md asks.
         np.save(files["quadratic"], np.ascontiguousarray(model.quadratic))
         np.save(files["initial"], np.ascontiguousarray(initial @ model.basis))

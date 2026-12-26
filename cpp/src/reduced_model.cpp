@@ -25,13 +25,16 @@ void ReducedModel::convection(const Eigen::ArrayXd& a, Eigen::ArrayXd& result) {
   result.matrix().noalias() = quadratic_ * pairs_;
 }
 
-RowMatrix solve_reduced(ReducedModel& model, const Eigen::ArrayXd& initial, double nu, double dt,
+RowMatrix solve_reduced(ReducedModel& model, const Eigen::ArrayXd& initial,
+                        const Eigen::ArrayXd& decay, double dt,
                         int steps_per_save, int saves) {
-  if (initial.size() != model.rank()) throw std::invalid_argument("state has the wrong rank");
-  if (!(nu >= 0.0) || !(dt > 0.0)) throw std::invalid_argument("nu and dt must be positive");
+  if (initial.size() != model.rank() || decay.size() != model.rank())
+    throw std::invalid_argument("state or decay has the wrong rank");
+  if (!(decay >= 0.0).all() || !(dt > 0.0))
+    throw std::invalid_argument("decay must not be negative and dt must be positive");
   if (steps_per_save < 1 || saves < 1) throw std::invalid_argument("step counts must be positive");
 
-  const Eigen::ArrayXd half = (-0.5 * nu * dt * model.rates()).exp();
+  const Eigen::ArrayXd half = (-0.5 * dt * decay).exp();
   const Eigen::ArrayXd full = half.square();
   Eigen::ArrayXd a = initial, stage(a.size());
   Eigen::ArrayXd k1(a.size()), k2(a.size()), k3(a.size()), k4(a.size());
