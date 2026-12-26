@@ -28,4 +28,4 @@ jobs:
       - name: Test C++
         run: ctest --test-dir build --output-on-failure --no-tests=error
       - name: Test Python
-        run: uv run --locked pytest
+        run: uv run --locked --extra fno pytest
