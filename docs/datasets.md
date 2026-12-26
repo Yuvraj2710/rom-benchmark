@@ -21,3 +21,29 @@ The rules were fixed before measuring, and the study uses a random stream that n
 A test compares the settings in [benchmark.py](../python/rom_benchmark/benchmark.py) with what these rules give in [results/design_study.json](../results/design_study.json). The study is rerun with `scripts/study_design.py` and plotted with `scripts/plot_design_study.py`.
 
 **What this means for time extrapolation.** Nothing drives the flow, so its energy only decays, as the right panel shows. On (T, 2T] the solution is weaker than on [0, T]. A method that predicts too much damping can therefore look acceptable in absolute error, so errors are reported relative to the solution at the same time. Good results on (T, 2T] would not show that a method can extrapolate a flow that is forced.
+
+## Splits
+
+The settings are in [benchmark.py](../python/rom_benchmark/benchmark.py). Every run covers [0, 2T].
+
+| Split | Viscosity | Initial fields | Use |
+|---|---|---|---|
+| `train` | 0.02 to 0.10 | own stream | Fitting, on [0, T] only |
+| `validation` | 0.02 to 0.10 | own stream | All tuning |
+| `test_interpolation` | 0.02 to 0.10 | test stream | Unseen viscosities inside the training range |
+| `test_extrapolation` | 0.01 to 0.02 | test stream, same fields | Viscosities below the training range |
+
+- Viscosities are the midpoints of equal intervals, so no value appears in two splits and the end values are never used.
+- Run i of both test splits starts from the same field. The difference in error between them is then due to viscosity alone.
+- "Interpolation" refers to viscosity. The initial fields are unseen in every test, so no test repeats a training run at a new viscosity.
+- Time extrapolation uses the part (T, 2T] of a run. Nothing from that part of any run may be used for fitting or tuning.
+
+## Generate and check
+
+```sh
+uv run --locked python scripts/generate_data.py
+```
+
+This writes all splits to `data/` and compares them with [results/dataset_manifest.json](../results/dataset_manifest.json), which holds SHA-256 checksums. On the platform and toolchain that made the manifest, the files must be identical to the last bit. Elsewhere the math library and compiler may change the last bits, so values of the first run at 2T must agree within 1e-10. CI makes this check on Linux and macOS.
+
+The manifest also records three properties measured on every stored snapshot: the largest absolute value (at most one, by the maximum principle), the largest mean (zero) and the largest change of energy between saved times (negative).
