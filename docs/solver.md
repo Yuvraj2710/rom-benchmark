@@ -1,0 +1,29 @@
+# Full-order solver
+
+The full-order model is the 1D viscous Burgers equation
+
+    u_t + (u^2 / 2)_x = nu u_xx
+
+on the periodic domain [0, 2 pi).
+
+## Method
+
+- Space: Fourier pseudo-spectral. The state is the set of modes with |k| <= K, where K is the largest integer with 3K < N for N grid points.
+- Nonlinear term: u is squared on the grid and transformed back. With 3K < N, products of kept modes alias only onto modes above K, which are removed. This is the 2/3 rule (Orszag, "On the Elimination of Aliasing in Finite-Difference Schemes by Filtering High-Wavenumber Components", 1971).
+- Time: classical fourth-order Runge-Kutta applied to exp(nu k^2 t) times each mode (integrating factor).
+
+## Why not finite differences
+
+The alternative was a conservative finite-difference scheme with RK4. Both would work. The spectral method was chosen for these reasons:
+
+1. For nu > 0 and smooth periodic initial data the solution stays smooth, so the spatial error falls faster than any power of the grid spacing once the shock layer is resolved. The error of the reference data can then be made much smaller than the error of any surrogate.
+2. The integrating factor treats diffusion exactly. Explicit RK4 on the diffusion term would need nu k^2 dt below about 2.8 for the largest wavenumber, so dt would shrink with the square of the grid spacing.
+3. The dealiased system is exactly quadratic in the state, which is the form that POD-Galerkin needs. No extra approximation enters when the operators are projected.
+4. The truncated nonlinear term conserves mass and energy, as the continuous one does.
+
+## What this costs
+
+- Spatial convergence has no fixed order to report. The measured order is the temporal one, and the spatial error is shown against N on a logarithmic scale.
+- The method relies on periodicity and smoothness. It would not carry over to walls or to the inviscid limit.
+- If the shock layer is not resolved, the solution shows oscillations over the whole domain. The resolution is therefore checked at the lowest viscosity.
+- The convection term is still explicit and limits dt. If the solution stops being finite, the solver raises an error.
