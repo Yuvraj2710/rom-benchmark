@@ -1,0 +1,113 @@
+from dataclasses import replace
+
+import numpy as np
+import pytest
+import torch
+
+from rom_benchmark.burgers import grid, solve
+from rom_benchmark.metrics import relative_l2
+from rom_benchmark.training import (
+    GRID, Config, Stepper, coarsen, predict, refine, relative_loss, train,
+)  # fmt: skip
+
+TINY = Config(width=8, modes=8, layers=2, rate=1e-2, epochs=50)
+NU = np.array([0.03, 0.05, 0.07, 0.09])
+
+
+def small_runs(phases):
+    x = grid(GRID)
+    fields = [0.6 * np.sin(x + p) + 0.3 * np.cos(2 * x - p) for p in phases]
+    return np.array([solve(f, nu, 0.002, 10, 20) for f, nu in zip(fields, NU)])
+
+
+@pytest.fixture(scope="module")
+def runs():
+    return small_runs([0.0, 1.0, 2.0, 3.0])
+
+
+@pytest.fixture(scope="module")
+def trained(runs):
+    return train(runs, NU, TINY, seed=1, device="cpu")
+
+
+class Double(torch.nn.Module):
+    """A network whose output is known: the field times viscosity."""
+
+    def forward(self, u, nu):
+        return u * nu[:, None]
+
+
+def test_rollout_applies_the_step_repeatedly_from_the_initial_field():
+    initial = np.array([np.sin(grid(2 * GRID)), np.cos(3 * grid(2 * GRID))])
+    nu = np.array([0.5, 0.25])
+    prediction = predict(Stepper(Double(), 2.0), initial, nu, saves=3)
+    growth = (1 + 2 * nu[:, None]) ** np.arange(4)
+    assert np.allclose(prediction, growth[..., None] * initial[:, None], rtol=0, atol=1e-5)
+
+
+def test_refine_is_exact_for_resolved_fields_and_undone_by_coarsen():
+    def field(n):
+        return 0.2 + np.sin(3 * grid(n)) + np.cos(7 * grid(n))
+
+    assert np.allclose(refine(field(16), 64), field(64), rtol=0, atol=1e-13)
+    rough = np.random.default_rng(0).normal(size=(3, 16))
+    assert np.allclose(coarsen(refine(rough, 64), 16), rough, rtol=0, atol=1e-13)
+
+
+def test_loss_is_the_reported_metric(runs):
+    a, b = runs[0, :5], runs[0, 1:6]
+    loss = relative_loss(torch.tensor(a), torch.tensor(b)).item()
+    assert loss == pytest.approx(relative_l2(a, b).mean(), rel=1e-12)
+
+
+def test_training_beats_persistence_on_unseen_fields(trained):
+    unseen = small_runs([0.5, 1.5, 2.5, 3.5])
+    prediction = predict(trained[0], unseen[:, 0], NU, saves=20)
+    error = relative_l2(prediction, unseen)[:, -1]
+    persistence = relative_l2(unseen[:, 0], unseen[:, -1])
+    assert np.median(error) < 0.2 * np.median(persistence)
+
+
+def test_training_pairs_each_field_with_its_own_viscosity():
+    # One field at several viscosities: only the viscosity tells the runs apart.
+    field = 0.6 * np.sin(grid(GRID)) + 0.3 * np.cos(2 * grid(GRID))
+
+    def solutions(nu):
+        return np.array([solve(field, n, 0.002, 50, 20) for n in nu])
+
+    stepper, _ = train(solutions(NU), NU, replace(TINY, epochs=200), seed=1, device="cpu")
+    unseen = np.array([0.04, 0.08])
+    reference = solutions(unseen)
+    prediction = predict(stepper, reference[:, 0], unseen, saves=20)
+    difference = np.linalg.norm(reference[0, -1] - reference[1, -1])
+    error = np.linalg.norm(prediction[:, -1] - reference[:, -1], axis=-1)
+    assert np.max(error) < 0.3 * difference
+
+
+def test_record_describes_the_run(trained):
+    stepper, record = trained
+    assert record["parameters"] == sum(p.numel() for p in stepper.parameters())
+    assert record["optimizer_steps"] == 50 * 2  # 80 pairs in batches of 64
+    assert record["seconds"] > 0
+    assert len(record["loss_per_epoch"]) == 50
+    assert record["loss_per_epoch"][-1] < record["loss_per_epoch"][0]
+
+
+def test_a_seed_fixes_the_result_and_leaves_the_global_generator_alone(runs):
+    state = torch.get_rng_state()
+    short = replace(TINY, epochs=2)
+    models = []
+    for seed in (1, 1, 2):
+        models.append(train(runs, NU, short, seed=seed, device="cpu")[0])
+        assert torch.equal(state, torch.get_rng_state())
+        # Without this, weights drawn from the global generator would also repeat.
+        torch.rand(1)
+        state = torch.get_rng_state()
+    weights = [torch.cat([p.flatten() for p in m.parameters()]) for m in models]
+    assert torch.equal(weights[0], weights[1])
+    assert not torch.allclose(weights[0], weights[2])
+
+
+def test_a_broken_rollout_gets_an_infinite_error(runs):
+    prediction = predict(Stepper(Double(), 1e30), runs[:, 0], NU, saves=3)
+    assert np.all(np.isinf(relative_l2(prediction, runs[:, :4])[:, -1]))
