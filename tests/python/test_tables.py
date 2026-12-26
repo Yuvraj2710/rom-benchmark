@@ -1,11 +1,18 @@
 import pytest
 
 from rom_benchmark.results import REPO
-from rom_benchmark.tables import fno_page, fno_tuning_table, linear_results_page, replace_block
+from rom_benchmark.tables import (
+    _seeds_cell, fno_page, fno_results_page, fno_tuning_table, linear_results_page, replace_block,
+)  # fmt: skip
 
 
 @pytest.mark.parametrize(
-    "name, fill", [("linear_results.md", linear_results_page), ("fno.md", fno_page)]
+    "name, fill",
+    [
+        ("linear_results.md", linear_results_page),
+        ("fno.md", fno_page),
+        ("fno_results.md", fno_results_page),
+    ],
 )
 def test_committed_page_matches_the_results(name, fill):
     text = (REPO / "docs" / name).read_text()
@@ -30,3 +37,10 @@ def test_block_is_replaced_and_must_exist():
     assert replace_block(text, "x", "new") == "a\n<!-- begin x -->\nnew\n<!-- end x -->\nb"
     with pytest.raises(ValueError):
         replace_block(text, "y", "new")
+
+
+def test_seeds_cell_shows_spread_worst_run_and_failures():
+    good = [{"median": m, "max": 10 * m, "broken": 0} for m in (0.1, 0.2, 0.3)]
+    assert _seeds_cell(good) == "2.0e-01 ± 1e-01 / 3.0e+00"
+    bad = {"median": None, "max": None, "broken": 40}
+    assert _seeds_cell([*good, bad]) == "infinite / infinite (40 broken)"

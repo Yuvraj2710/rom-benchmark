@@ -99,3 +99,5 @@ The table is generated from [results/tuning_fno.json](../results/tuning_fno.json
 - **The largest number of epochs was chosen.** Longer training might lower the error further. The range was fixed in advance and is not extended after seeing the result.
 - **A lower training loss does not mean a better rollout.** The configuration with the lowest loss after its last epoch did not get the best score, because the loss measures one step and the score measures the accumulated error.
 - **The training times are not clean measurements.** Other programs were using the machine, as the load average shows. The scores are not affected by this.
+
+The results on the test splits are in [fno_results.md](fno_results.md).
