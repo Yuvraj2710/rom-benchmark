@@ -39,6 +39,18 @@ Two cases are compared with exact solutions of the Cole-Hopf transform, in the m
 
 The spatial error falls faster than any fixed order and then stops at a floor set by round-off and the time step. The time order is measured only at steps where the time error is well above the spatial error, because smaller steps would measure the floor instead.
 
+## Conservation
+
+The C++ tests in [tests/cpp/test_conservation.cpp](../tests/cpp/test_conservation.cpp) check at the lowest viscosity that:
+
+- the mean of u stays constant to round-off, with zero and with nonzero mean;
+- the nonlinear term alone does not change the energy, even on a grid too coarse for the solution;
+- the energy falls at every step, and the loss equals the time integral of nu u_x^2. The remaining mismatch shrinks at fourth order in dt.
+
+Mass conservation is a weak check for this method, because the nonlinear term has no mean mode by construction. The energy budget is the stronger one.
+
+## Reproduce
+
 The numbers are in [results/solver_verification.json](../results/solver_verification.json). To reproduce them after building:
 
 ```sh
