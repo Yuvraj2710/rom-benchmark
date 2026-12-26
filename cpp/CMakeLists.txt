@@ -25,6 +25,10 @@ target_link_libraries(burgers_solve PRIVATE rom)
 add_executable(random_fields apps/random_fields.cpp)
 target_link_libraries(random_fields PRIVATE rom)
 
+find_package(Threads REQUIRED)
+add_executable(generate_split apps/generate_split.cpp)
+target_link_libraries(generate_split PRIVATE rom Threads::Threads)
+
 # Results files quote this program, so that numbers can be traced to a build.
 string(TOUPPER "${CMAKE_BUILD_TYPE}" build_type)
 string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${build_type}} -ffp-contract=off" ROM_FLAGS)
