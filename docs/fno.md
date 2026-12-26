@@ -23,3 +23,20 @@ The original network also receives the coordinate x. Here it is left out on purp
 - Gradients agree with finite differences.
 
 The parameter count reports real numbers, so a complex weight counts as two. The imaginary weights of the mean mode are included although they have no effect on a real field.
+
+## Training
+
+[training.py](../python/rom_benchmark/training.py) trains the network to advance a field by one saved time, 0.02. Every pair of neighbouring snapshots on [0, T] of the `train` split is one example.
+
+- **Change instead of field.** The network predicts the change over the step, scaled by the root mean square change in the training data. The field changes by about one percent per step, so a network that predicted the field itself would spend its accuracy on reproducing its input.
+- **Loss.** The mean relative L2 error of the next field, the same measure that the benchmark reports.
+- **Optimizer.** Adam with batches of 64 pairs and a cosine schedule that lowers the learning rate to zero.
+- **Grid.** Training and prediction use 512 points, every second point of the stored grid. The training fields have no content above mode 256 beyond 1e-9. Predictions are interpolated back to the stored grid by trigonometric interpolation, so every method is measured on the same points.
+- **Selection.** The weights after the last epoch are the result. Validation data is not used inside a run, only to choose between configurations as described in [tuning.md](tuning.md).
+- **Randomness.** One seed sets the initial weights and the order of the batches. Repeating a seed gives identical weights on the CPU. A GPU does not guarantee this.
+
+Each run records its configuration, seed, device, number of parameters, optimizer steps, training time and loss per epoch.
+
+## Prediction
+
+The model starts from the initial field and is applied to its own output, 100 times to reach T and 200 times to reach 2T. It never sees a later snapshot of the run it predicts. Errors therefore accumulate, and a small one-step loss does not guarantee a small error after many steps. The model is not told that the mean of the field is conserved or that its energy must fall.
