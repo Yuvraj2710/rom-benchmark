@@ -1,8 +1,9 @@
 """Fill the tables in the docs from the results files."""
 
 from rom_benchmark.results import REPO
-from rom_benchmark.tables import linear_results_page
+from rom_benchmark.tables import fno_page, linear_results_page
 
 if __name__ == "__main__":
-    page = REPO / "docs/linear_results.md"
-    page.write_text(linear_results_page(page.read_text()))
+    for name, fill in {"linear_results.md": linear_results_page, "fno.md": fno_page}.items():
+        page = REPO / "docs" / name
+        page.write_text(fill(page.read_text()))
