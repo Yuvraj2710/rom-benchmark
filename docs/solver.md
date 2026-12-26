@@ -27,3 +27,21 @@ The alternative was a conservative finite-difference scheme with RK4. Both would
 - The method relies on periodicity and smoothness. It would not carry over to walls or to the inviscid limit.
 - If the shock layer is not resolved, the solution shows oscillations over the whole domain. The resolution is therefore checked at the lowest viscosity.
 - The convection term is still explicit and limits dt. If the solution stops being finite, the solver raises an error.
+
+## Verification against exact solutions
+
+![Error against grid points and time step](figures/solver_verification.png)
+
+Two cases are compared with exact solutions of the Cole-Hopf transform, in the maximum norm:
+
+- A steep travelling wave with nonzero mean, whose solution is known in closed form.
+- A field of several modes at the lowest viscosity of the benchmark, compared with numerical quadrature of the Cole-Hopf integral. The quadrature is written in Python, shares no code with the solver, and is itself checked against a closed-form solution.
+
+The spatial error falls faster than any fixed order and then stops at a floor set by round-off and the time step. The time order is measured only at steps where the time error is well above the spatial error, because smaller steps would measure the floor instead.
+
+The numbers are in [results/solver_verification.json](../results/solver_verification.json). To reproduce them after building:
+
+```sh
+uv run --locked python scripts/verify_solver.py
+uv run --locked python scripts/plot_solver_verification.py
+```
