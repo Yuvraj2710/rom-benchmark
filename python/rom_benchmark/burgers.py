@@ -19,6 +19,7 @@ def run_program(program, *arguments):
     )
     if done.returncode:
         raise RuntimeError(done.stderr.strip())
+    return done.stdout
 
 
 def solve(initial, nu, dt, steps_per_save, saves=1):

@@ -28,6 +28,9 @@ target_link_libraries(random_fields PRIVATE rom)
 add_executable(reduced_solve apps/reduced_solve.cpp)
 target_link_libraries(reduced_solve PRIVATE rom)
 
+add_executable(time_solvers apps/time_solvers.cpp)
+target_link_libraries(time_solvers PRIVATE rom)
+
 find_package(Threads REQUIRED)
 add_executable(generate_split apps/generate_split.cpp)
 target_link_libraries(generate_split PRIVATE rom Threads::Threads)
