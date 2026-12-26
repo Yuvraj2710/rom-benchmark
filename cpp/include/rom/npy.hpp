@@ -15,4 +15,8 @@ std::string npy_header(Eigen::Index rows, Eigen::Index cols);
 // written completely.
 void write_npy(const std::string& path, const RowMatrix& array);
 
+// Reads a file in the format of docs/data_format.md. Throws std::runtime_error
+// for any other type, order or number of dimensions, and for truncated files.
+RowMatrix read_npy(const std::string& path);
+
 }  // namespace rom

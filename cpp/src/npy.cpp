@@ -4,6 +4,7 @@
 #include <cstring>
 #include <fstream>
 #include <limits>
+#include <regex>
 #include <stdexcept>
 
 namespace rom {
@@ -49,6 +50,28 @@ void write_npy(const std::string& path, const RowMatrix& array) {
              static_cast<std::streamsize>(array.size() * sizeof(double)));
   file.close();
   if (!file) throw std::runtime_error("could not write " + path);
+}
+
+RowMatrix read_npy(const std::string& path) {
+  require_little_endian();
+  std::ifstream file(path, std::ios::binary);
+  char start[10];
+  if (!file.read(start, sizeof start) || std::string(start, 8) != std::string("\x93NUMPY\x01\x00", 8))
+    throw std::runtime_error(path + " is not a version 1.0 npy file");
+  std::string dict(static_cast<unsigned char>(start[8]) + 256u * static_cast<unsigned char>(start[9]), ' ');
+  file.read(dict.data(), static_cast<std::streamsize>(dict.size()));
+
+  static const std::regex layout(
+      R"(\{'descr': '<f8', 'fortran_order': False, 'shape': \((\d+), (\d+)\), \}\s*)");
+  std::smatch shape;
+  if (!file || !std::regex_match(dict, shape, layout))
+    throw std::runtime_error(path + " is not a 2D row-major float64 array");
+  RowMatrix array(std::stoll(shape[1]), std::stoll(shape[2]));
+  file.read(reinterpret_cast<char*>(array.data()),
+            static_cast<std::streamsize>(array.size() * sizeof(double)));
+  if (!file || file.peek() != std::ifstream::traits_type::eof())
+    throw std::runtime_error(path + " does not match the size in its header");
+  return array;
 }
 
 }  // namespace rom

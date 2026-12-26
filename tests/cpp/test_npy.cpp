@@ -43,3 +43,16 @@ TEST_CASE("writing to a missing folder is an error") {
   REQUIRE_THROWS_AS(rom::write_npy("/no/such/folder/a.npy", rom::RowMatrix::Zero(1, 1)),
                     std::runtime_error);
 }
+
+TEST_CASE("read_npy returns what was written and refuses damaged files") {
+  const auto path = std::filesystem::temp_directory_path() / "rom_benchmark_read.npy";
+  rom::RowMatrix a(2, 3);
+  a << 0.1, -2.0, 1e-300, 4.0, 1.0 / 3.0, 1e300;
+  rom::write_npy(path.string(), a);
+  REQUIRE(rom::read_npy(path.string()) == a);
+
+  std::filesystem::resize_file(path, std::filesystem::file_size(path) - 1);
+  REQUIRE_THROWS_AS(rom::read_npy(path.string()), std::runtime_error);
+  std::filesystem::remove(path);
+  REQUIRE_THROWS_AS(rom::read_npy(path.string()), std::runtime_error);
+}
