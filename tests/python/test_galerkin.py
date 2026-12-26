@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
 
-from rom_benchmark.galerkin import assemble, pairs
-from rom_benchmark.pod import cutoff, low_pass
+from rom_benchmark.burgers import grid, solve
+from rom_benchmark.galerkin import assemble, pairs, solve_reduced
+from rom_benchmark.pod import cutoff, fourier_basis, low_pass
 
 POINTS, RANK = 96, 12
 
@@ -50,3 +51,16 @@ def test_operator_sizes_do_not_depend_on_the_grid(model):
     assert model.rates.shape == (RANK,)
     assert model.quadratic.shape == (RANK, RANK * (RANK + 1) // 2)
     assert np.all(model.rates >= 0)
+
+
+def test_full_rank_reproduces_the_full_solver():
+    # A basis of every kept mode loses nothing, and both solvers use the same
+    # time scheme, so they must agree to round-off.
+    points, x = 64, grid(64)
+    model = assemble(fourier_basis(points, 2 * cutoff(points) + 1))
+    fields = np.array([0.3 + np.sin(x) - 0.4 * np.cos(3 * x), 0.8 * np.cos(2 * x + 1)])
+    nu = [0.05, 0.1]
+    states = solve_reduced(model, fields, nu, 0.005, 20, 10)
+    for i in range(2):
+        full = solve(fields[i], nu[i], 0.005, 20, 10)
+        assert np.max(np.abs(states[i] @ model.basis.T - full)) < 1e-12
