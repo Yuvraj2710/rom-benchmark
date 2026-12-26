@@ -32,6 +32,7 @@ def plot(study, path):
     energy.axvline(horizon, color=MUTED, linestyle="--", linewidth=1)
     energy.annotate("T", (horizon, 1.0), xytext=(4, 0), textcoords="offset points", color=MUTED)
     energy.set(xlabel="time", ylabel="energy / initial energy", ylim=(0, 1.05), xlim=(0, 2 * horizon))
+    energy.set_xticks(range(int(2 * horizon) + 1))
     energy.set_title("Energy: median and range of fields", loc="left", fontsize=11)
     energy.legend(frameon=False)
     save(figure, path)
