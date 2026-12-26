@@ -27,8 +27,7 @@ def plot(study, path):
     time.set(xscale="log", yscale="log", xlabel="time step dt")
     time.set_title("Refinement in time (dashed: order 4)", loc="left", fontsize=11)
     time.margins(x=0.15, y=0.18)
-    space.set_ylim(bottom=1e-15)
-    space.legend(frameon=False, loc="lower left")
+    figure.legend(*space.get_legend_handles_labels(), frameon=False, ncols=2, loc="outside upper left")
     save(figure, path)
 
 
