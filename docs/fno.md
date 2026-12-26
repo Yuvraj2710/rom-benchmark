@@ -40,3 +40,23 @@ Each run records its configuration, seed, device, number of parameters, optimize
 ## Prediction
 
 The model starts from the initial field and is applied to its own output, 100 times to reach T and 200 times to reach 2T. It never sees a later snapshot of the run it predicts. Errors therefore accumulate, and a small one-step loss does not guarantee a small error after many steps. The model is not told that the mean of the field is conserved or that its energy must fall.
+
+## Tuning
+
+[fno_tuning.py](../python/rom_benchmark/fno_tuning.py) tries 20 configurations, the budget that every method has.
+
+| Setting | Values |
+|---|---|
+| Width | 32, 48, 64 |
+| Modes | 16, 32, 64 |
+| Layers | 3, 4, 5 |
+| Initial learning rate | 0.001, 0.002, 0.004 |
+| Epochs | 25, 50, 100 |
+
+All combinations would need 243 trainings. The 20 that are tried are a random design, drawn from a fixed seed before any training, in which each value of a setting appears six or seven times. No result influences what is tried next. Every configuration is trained once with the same seed and scored by its rollout over [0, T] of the validation runs, with the score that POD-Galerkin uses.
+
+A design this sparse finds a good configuration, not the best one. The chosen configuration may also owe part of its score to its seed, which is why the final result uses new seeds.
+
+```sh
+uv run --locked --extra fno python scripts/tune_fno.py
+```
