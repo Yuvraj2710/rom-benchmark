@@ -19,6 +19,9 @@ target_compile_options(rom PUBLIC -ffp-contract=off PRIVATE -Wall -Wextra -Wpeda
 add_executable(npy_fixture apps/npy_fixture.cpp)
 target_link_libraries(npy_fixture PRIVATE rom)
 
+add_executable(burgers_solve apps/burgers_solve.cpp)
+target_link_libraries(burgers_solve PRIVATE rom)
+
 # Results files quote this program, so that numbers can be traced to a build.
 string(TOUPPER "${CMAKE_BUILD_TYPE}" build_type)
 string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${build_type}} -ffp-contract=off" ROM_FLAGS)
