@@ -4,7 +4,7 @@ A benchmark of three surrogate-modeling methods for fluid-type PDEs: POD-Galerki
 
 The aim is a comparison of accuracy, cost and failure under extrapolation that a reader can check. It is not meant to show that one method wins.
 
-There are no results yet.
+The full-order solver is [verified](docs/solver.md) and the [datasets](docs/datasets.md) can be regenerated. No surrogate has been built yet, so there is no comparison to report.
 
 ## Build and test
 

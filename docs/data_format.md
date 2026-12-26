@@ -15,7 +15,16 @@ C++ uses `rom::write_npy` and `rom::read_npy`, and Python uses `numpy.save` and 
 
 The files hold no timestamps or paths, so equal arrays give equal files and checksums are meaningful.
 
-The dataset layout (file names, axes and manifest) will be added here together with the solver.
+## Datasets
+
+Each split has two files in `data/`:
+
+| File | Shape | Content |
+|---|---|---|
+| `<split>.npy` | (runs x times, points) | Velocity u. Row `run * times + i` is the snapshot of `run` at time `i * SAVE_EVERY`, starting at 0. |
+| `<split>_nu.npy` | (1, runs) | Viscosity of each run |
+
+Column j is the grid point x = 2 pi j / points. The solver uses a finer grid, and the files keep every second point of it. `rom_benchmark.datasets.load_split` returns the velocity as (run, time, point). The splits are described in [datasets.md](datasets.md).
 
 ## Results
 
