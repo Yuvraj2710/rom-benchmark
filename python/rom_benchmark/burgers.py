@@ -13,7 +13,7 @@ def grid(points):
     return 2 * np.pi * np.arange(points) / points
 
 
-def _run(program, *arguments):
+def run_program(program, *arguments):
     done = subprocess.run(
         [cpp_program(program), *map(str, arguments)], capture_output=True, text=True
     )
@@ -28,7 +28,7 @@ def solve(initial, nu, dt, steps_per_save, saves=1):
         np.save(source, np.asarray(initial, dtype="<f8")[np.newaxis, :])
         # repr of a Python float reads back as the same double.
         numbers = [repr(float(nu)), repr(float(dt)), steps_per_save, saves]
-        _run("burgers_solve", source, target, *numbers)
+        run_program("burgers_solve", source, target, *numbers)
         return np.load(target)
 
 
@@ -36,7 +36,7 @@ def random_fields(seed, split, count, points):
     """The random initial fields of the benchmark, one per row."""
     with tempfile.TemporaryDirectory() as folder:
         target = Path(folder, "fields.npy")
-        _run("random_fields", target, seed, split, count, points)
+        run_program("random_fields", target, seed, split, count, points)
         return np.load(target)
 
 
