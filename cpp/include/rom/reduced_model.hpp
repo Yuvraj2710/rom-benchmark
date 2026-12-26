@@ -22,11 +22,14 @@ class ReducedModel {
   Eigen::VectorXd pairs_;  // reused, so that a step does not allocate
 };
 
-// Integrates the model with the scheme of BurgersSolver: diffusion exactly,
-// convection with RK4. Row i of the result is the state after i saves.
+// Integrates da/dt = -decay * a + convection(a) with the scheme of
+// BurgersSolver: the linear part exactly, convection with RK4. The decay is
+// nu * rates, plus the damping of a stabilization if there is one.
+// Row i of the result is the state after i saves.
 // A state that stops being finite fills the remaining rows with NaN. Such a
 // failure is a result of the method, so it is reported and not thrown.
-RowMatrix solve_reduced(ReducedModel& model, const Eigen::ArrayXd& initial, double nu, double dt,
+RowMatrix solve_reduced(ReducedModel& model, const Eigen::ArrayXd& initial,
+                        const Eigen::ArrayXd& decay, double dt,
                         int steps_per_save, int saves);
 
 }  // namespace rom
