@@ -9,7 +9,7 @@ description = "Accuracy, cost and extrapolation failures of POD-Galerkin, DMD an
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["numpy>=2"]
+dependencies = ["matplotlib", "numpy>=2"]
 
 [project.optional-dependencies]
 fno = ["torch"]
