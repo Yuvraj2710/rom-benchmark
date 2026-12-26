@@ -60,3 +60,42 @@ A design this sparse finds a good configuration, not the best one. The chosen co
 ```sh
 uv run --locked --extra fno python scripts/tune_fno.py
 ```
+
+### Result
+
+<!-- begin fno chosen -->
+Chosen: width 48, 32 modes, 5 layers, learning rate 0.001, 100 epochs. The search took 3.2 hours on the GPU of an Apple M3. The load average was 133 before and 79 after it, on 8 cores.
+<!-- end fno chosen -->
+
+The table is generated from [results/tuning_fno.json](../results/tuning_fno.json). The score is the median over validation runs of the relative L2 error averaged over [0, T].
+
+<!-- begin fno tuning -->
+| Width | Modes | Layers | Learning rate | Epochs | Parameters | Score | Training time (s) |
+|---|---|---|---|---|---|---|---|
+| 48 | 32 | 5 | 0.001 | 100 | 753985 | 3.03e-04 | 1516 |
+| 64 | 64 | 3 | 0.001 | 50 | 1593985 | 3.05e-04 | 483 |
+| 32 | 64 | 3 | 0.002 | 100 | 398657 | 3.44e-04 | 653 |
+| 32 | 32 | 3 | 0.001 | 50 | 202049 | 3.58e-04 | 262 |
+| 32 | 32 | 5 | 0.001 | 100 | 335233 | 3.79e-04 | 786 |
+| 64 | 32 | 5 | 0.002 | 100 | 1340161 | 4.06e-04 | 1439 |
+| 64 | 64 | 4 | 0.002 | 25 | 2122433 | 4.21e-04 | 287 |
+| 48 | 64 | 5 | 0.002 | 50 | 1491265 | 4.23e-04 | 643 |
+| 64 | 64 | 4 | 0.001 | 25 | 2122433 | 4.34e-04 | 318 |
+| 48 | 32 | 3 | 0.002 | 25 | 454369 | 4.97e-04 | 251 |
+| 64 | 32 | 4 | 0.004 | 50 | 1073857 | 5.39e-04 | 584 |
+| 48 | 64 | 3 | 0.004 | 25 | 896737 | 5.82e-04 | 209 |
+| 48 | 32 | 5 | 0.004 | 100 | 753985 | 6.48e-04 | 1163 |
+| 48 | 16 | 4 | 0.001 | 50 | 309265 | 1.01e-03 | 698 |
+| 32 | 16 | 3 | 0.001 | 100 | 103745 | 1.05e-03 | 517 |
+| 64 | 16 | 4 | 0.004 | 50 | 549569 | 1.28e-03 | 669 |
+| 48 | 16 | 5 | 0.002 | 25 | 385345 | 1.30e-03 | 284 |
+| 32 | 16 | 3 | 0.004 | 50 | 103745 | 1.39e-03 | 249 |
+| 32 | 16 | 4 | 0.002 | 25 | 137569 | 1.43e-03 | 196 |
+| 32 | 16 | 4 | 0.004 | 25 | 137569 | 1.54e-03 | 150 |
+<!-- end fno tuning -->
+
+- **The first two scores are too close to rank.** They differ by less than one percent, and each configuration was trained with a single seed. The rule of [tuning.md](tuning.md) takes the lowest score, so the first one is used. The second needs about a third of the training time.
+- **Sixteen modes are too few.** Every configuration with 16 modes scored worse than every configuration with more.
+- **The largest number of epochs was chosen.** Longer training might lower the error further. The range was fixed in advance and is not extended after seeing the result.
+- **A lower training loss does not mean a better rollout.** The configuration with the lowest loss after its last epoch did not get the best score, because the loss measures one step and the score measures the accumulated error.
+- **The training times are not clean measurements.** Other programs were using the machine, as the load average shows. The scores are not affected by this.
