@@ -1,9 +1,12 @@
 """POD-Galerkin: projection of Burgers onto a basis, done once per rank."""
 
+import tempfile
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
+from rom_benchmark.burgers import run_program
 from rom_benchmark.metrics import derivative
 from rom_benchmark.pod import low_pass
 
@@ -50,3 +53,20 @@ def assemble(modes):
     j, k = np.triu_indices(basis.shape[1])
     products = basis[:, j] * basis[:, k] * np.where(j == k, 0.5, 1.0)
     return ReducedModel(basis, np.maximum(rates, 0.0), slopes.T @ products)
+
+
+def solve_reduced(model, initial, nu, dt, steps_per_save, saves):
+    """States a[run, time, mode] from the C++ solver, for fields initial[run, x].
+
+    A run that blows up holds NaN from that time on.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        names = ("rates", "quadratic", "initial", "nu", "states")
+        files = {name: Path(folder, f"{name}.npy") for name in names}
+        np.save(files["rates"], model.rates[np.newaxis, :])
+        # Written row by row, as docs/data_format.md asks.
+        np.save(files["quadratic"], np.ascontiguousarray(model.quadratic))
+        np.save(files["initial"], np.ascontiguousarray(initial @ model.basis))
+        np.save(files["nu"], np.asarray(nu, dtype="<f8")[np.newaxis, :])
+        run_program("reduced_solve", *files.values(), repr(float(dt)), steps_per_save, saves)
+        return np.load(files["states"]).reshape(len(initial), saves + 1, model.rank)

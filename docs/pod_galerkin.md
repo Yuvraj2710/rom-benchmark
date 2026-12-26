@@ -14,3 +14,9 @@ With u = sum_j a_j(t) phi_j(x) and orthonormal modes phi_j, projecting Burgers o
 - **Energy.** The projected convection term neither adds nor removes energy, as in the full equation. Since diffusion only removes energy, the reduced model cannot blow up in exact time integration. It can still be inaccurate.
 
 Tests compare the operators with a direct projection of the full equation and check the energy property.
+
+## Online solve
+
+[reduced_model.cpp](../cpp/src/reduced_model.cpp) integrates the model with the scheme of the full solver: exact diffusion and RK4 for convection. A run that stops being finite is stored as NaN from that time on and counted as broken in every table.
+
+At full rank the reduced model must reproduce the full solver. A test checks this to round-off on a small grid, which exercises the assembly, the file exchange and the time integration together.
