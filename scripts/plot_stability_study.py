@@ -1,6 +1,6 @@
 """Plot results/stability_study.json."""
 
-from rom_benchmark.plotting import line, new_figure, save
+from rom_benchmark.plotting import line, new_figure, save, share_y
 from rom_benchmark.results import REPO, read_results
 
 WINDOW = "(T, 2T]"
@@ -24,7 +24,7 @@ def plot(study, path):
         ax.set(yscale="log", xlabel="rank", xticks=ranks)
         ax.set_title(f"nu = {nu:g}", loc="left", fontsize=11)
     axes[0].set_ylabel(f"median relative L2 error on {WINDOW}")
-    axes[1].sharey(axes[0])
+    share_y(axes)
     figure.legend(*axes[0].get_legend_handles_labels(), frameon=False, ncols=4, loc="outside upper left")
     save(figure, path)
 

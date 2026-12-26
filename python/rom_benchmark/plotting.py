@@ -30,6 +30,13 @@ def line(ax, x, y, index, label):
     )  # fmt: skip
 
 
+def share_y(axes):
+    """Give all panels the range that shows the data of every one of them."""
+    limits = [ax.get_ylim() for ax in axes]
+    for ax in axes:
+        ax.set_ylim(min(low for low, _ in limits), max(high for _, high in limits))
+
+
 def save(figure, path):
     # Without this the file would record the matplotlib version and change with it.
     figure.savefig(path, dpi=160, metadata={"Software": None})
