@@ -5,3 +5,29 @@ A benchmark of three surrogate-modeling methods for fluid-type PDEs: POD-Galerki
 The aim is a comparison of accuracy, cost and failure under extrapolation that a reader can check. It is not meant to show that one method wins.
 
 There are no results yet.
+
+## Build and test
+
+You need CMake 3.24 or newer, a C++17 compiler and [uv](https://docs.astral.sh/uv/). Eigen and Catch2 are downloaded at fixed versions.
+
+```sh
+cmake -S cpp -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+uv run --locked pytest
+```
+
+The Python tests run programs from the C++ build, so build first. Set `ROM_BUILD_DIR` if the build is not in `build/`.
+
+## Layout
+
+| Folder | Content |
+|---|---|
+| `cpp/` | Full-order solver, data generation, POD-Galerkin online phase, timing |
+| `python/` | POD basis, DMD, FNO, metrics and plots |
+| `tests/` | Catch2 and pytest tests |
+| `data/` | Generated datasets, not committed |
+| `results/` | Results files that every number and figure is read from |
+| `docs/` | Data format and method notes |
+
+The project rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
