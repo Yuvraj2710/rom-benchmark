@@ -7,7 +7,7 @@ endif()
 
 include(cmake/dependencies.cmake)
 
-add_library(rom src/burgers.cpp src/npy.cpp)
+add_library(rom src/burgers.cpp src/initial_condition.cpp src/npy.cpp)
 target_include_directories(rom PUBLIC include)
 target_compile_features(rom PUBLIC cxx_std_17)
 set_target_properties(rom PROPERTIES CXX_EXTENSIONS OFF)
@@ -31,7 +31,11 @@ target_link_libraries(build_info PRIVATE rom)
 
 include(CTest)
 if(BUILD_TESTING)
-  add_executable(unit_tests ../tests/cpp/test_burgers.cpp ../tests/cpp/test_conservation.cpp ../tests/cpp/test_npy.cpp)
+  add_executable(unit_tests
+    ../tests/cpp/test_burgers.cpp
+    ../tests/cpp/test_conservation.cpp
+    ../tests/cpp/test_initial_condition.cpp
+    ../tests/cpp/test_npy.cpp)
   target_link_libraries(unit_tests PRIVATE rom Catch2::Catch2WithMain)
   include(Catch)
   catch_discover_tests(unit_tests)
