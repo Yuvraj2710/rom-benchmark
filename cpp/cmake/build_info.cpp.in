@@ -1,0 +1,11 @@
+#include <Eigen/Core>
+#include <iostream>
+
+int main() {
+  // The version comes from the headers in use, not from what CMake asked for.
+  std::cout << "{\"compiler\": \"@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@\", "
+            << "\"build_type\": \"@CMAKE_BUILD_TYPE@\", "
+            << "\"flags\": \"@ROM_FLAGS@\", "
+            << "\"eigen\": \"" << EIGEN_MAJOR_VERSION << '.' << EIGEN_MINOR_VERSION << '.'
+            << EIGEN_PATCH_VERSION << "\"}\n";
+}
