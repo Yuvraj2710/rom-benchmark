@@ -15,7 +15,7 @@ dependencies = ["matplotlib", "numpy>=2"]
 fno = ["torch"]
 
 [dependency-groups]
-dev = ["pytest", "scikit-learn"]
+dev = ["pydmd", "pytest", "scikit-learn"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["python/rom_benchmark"]
