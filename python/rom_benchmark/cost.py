@@ -1,4 +1,4 @@
-"""Offline cost, online cost and memory of the full solver and the linear methods.
+"""Offline cost, online cost and memory of the full solver and the surrogates.
 
 Everything runs on one thread. docs/cost.md says what is counted.
 """
@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import torch
 
 from rom_benchmark.benchmark import DT, POINTS, SAVE_EVERY, SEED, SPLITS, T
 from rom_benchmark.burgers import random_fields, run_program
@@ -18,9 +19,11 @@ from rom_benchmark.datasets import SAVES, STORED_POINTS, load_split
 from rom_benchmark.design import DESIGN_SPLIT
 from rom_benchmark.dmd import fit
 from rom_benchmark.evaluation import LAST
+from rom_benchmark.fno import FNO
 from rom_benchmark.galerkin import assemble
 from rom_benchmark.pod import pod, training_snapshots
 from rom_benchmark.stability import ROM_DT
+from rom_benchmark.training import Config, Stepper, predict
 
 # Past the tuned rank, to see where the reduced model stops being faster.
 RANKS = [11, 21, 41, 61, 81, 101, 121, 141]
@@ -88,6 +91,26 @@ def dmd_bytes(model):
     return model.modes.nbytes + model.eigenvalues.nbytes + model.amplitudes.nbytes
 
 
+def time_fno(initial, nu, config, repeats, saves=SAVES):
+    """One run of a network of this size on the CPU, from field to saved fields.
+
+    The weights are random, because the work does not depend on them. The scale
+    of zero keeps the field bounded.
+    """
+    threads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        stepper = Stepper(FNO(config.width, config.modes, config.layers), 0.0)
+
+        def run():
+            return predict(stepper, initial[np.newaxis], np.array([nu]), saves)
+
+        run()  # not timed: sets up transform plans
+        return _clock(run, repeats)[1]
+    finally:
+        torch.set_num_threads(threads)
+
+
 def cost_study(chosen, repeats=REPEATS):
     load_before = require_quiet_machine()
     field = random_fields(SEED, DESIGN_SPLIT, 1, POINTS)[0]
@@ -121,6 +144,7 @@ def cost_study(chosen, repeats=REPEATS):
             for config in configurations()
         ],
         "pod_galerkin": {"svd": svd, "dt": ROM_DT, "by_rank": by_rank},
+        "fno": {"online": time_fno(stored, NU, Config(**chosen["fno"]), repeats)},
         "dmd": {"fit": dmd_fit, "online": dmd_online, "bytes": dmd_bytes(dmd)},
         # Training runs end at T, half of a full run.
         "training_runs": {"count": SPLITS["train"]["count"], "end_time": T},

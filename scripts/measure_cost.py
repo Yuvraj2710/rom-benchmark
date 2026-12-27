@@ -1,4 +1,4 @@
-"""Measure the cost of the full solver, POD-Galerkin and DMD on a quiet machine."""
+"""Measure the cost of the full solver and the surrogates on a quiet machine."""
 
 import os
 
@@ -12,4 +12,6 @@ from rom_benchmark.results import REPO, read_results, write_results  # noqa: E40
 
 if __name__ == "__main__":
     chosen = read_results(REPO / "results/evaluation_linear.json")["data"]["chosen"]
+    tuned = read_results(REPO / "results/tuning_fno.json")["data"]["fno"]
+    chosen["fno"] = tuned["chosen"]
     write_results(REPO / "results/cost_linear.json", cost_study(chosen), seed=SEED)
