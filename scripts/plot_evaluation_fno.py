@@ -3,7 +3,7 @@
 import numpy as np
 
 from rom_benchmark.benchmark import T
-from rom_benchmark.plotting import INK, MUTED, SERIES, new_figure, save, share_y
+from rom_benchmark.plotting import FIGURES, INK, MUTED, SERIES, new_figure, save, share_y
 from rom_benchmark.results import REPO, read_results
 
 PANELS = {
@@ -17,7 +17,7 @@ def median(measured):
     return np.array([np.nan if value is None else value for value in curve])
 
 
-if __name__ == "__main__":
+def main(folder):
     fno = read_results(REPO / "results/evaluation_fno.json")["data"]
     linear = read_results(REPO / "results/evaluation_linear.json")["data"]
     times = np.array(fno["times"])
@@ -44,4 +44,8 @@ if __name__ == "__main__":
     share_y(axes)
     figure.legend(*axes[0].get_legend_handles_labels(), frameon=False, ncols=5, fontsize=9,
                   loc="outside upper left")  # fmt: skip
-    save(figure, REPO / "docs/figures/fno_error_against_time.png")
+    save(figure, folder / "fno_error_against_time.png")
+
+
+if __name__ == "__main__":
+    main(FIGURES)

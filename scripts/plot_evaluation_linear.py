@@ -3,7 +3,7 @@
 import numpy as np
 
 from rom_benchmark.benchmark import T
-from rom_benchmark.plotting import INK, MUTED, SERIES, line, new_figure, save, share_y
+from rom_benchmark.plotting import FIGURES, INK, MUTED, SERIES, line, new_figure, save, share_y
 from rom_benchmark.results import REPO, read_results
 
 PANELS = {
@@ -63,7 +63,11 @@ def plot_times(data, path):
     finish(figure, axes, path)
 
 
-if __name__ == "__main__":
+def main(folder):
     data = read_results(REPO / "results/evaluation_linear.json")["data"]
-    plot_ranks(data, REPO / "docs/figures/linear_error_against_rank.png")
-    plot_times(data, REPO / "docs/figures/linear_error_against_time.png")
+    plot_ranks(data, folder / "linear_error_against_rank.png")
+    plot_times(data, folder / "linear_error_against_time.png")
+
+
+if __name__ == "__main__":
+    main(FIGURES)

@@ -4,8 +4,7 @@ import numpy as np
 
 from rom_benchmark.burgers import grid
 from rom_benchmark.failure_tables import EARLY, LATE, METHODS, errors_of, load_study
-from rom_benchmark.plotting import INK, MUTED, SERIES, new_figure, save
-from rom_benchmark.results import REPO
+from rom_benchmark.plotting import FIGURES, INK, MUTED, SERIES, new_figure, save
 from rom_benchmark.tables import SPLITS
 
 
@@ -61,7 +60,11 @@ def plot_causes(study, path):
     save(figure, path)
 
 
-if __name__ == "__main__":
+def main(folder):
     study = load_study()
-    plot_worst(study, REPO / "docs/figures/worst_cases.png")
-    plot_causes(study, REPO / "docs/figures/failure_causes.png")
+    plot_worst(study, folder / "worst_cases.png")
+    plot_causes(study, folder / "failure_causes.png")
+
+
+if __name__ == "__main__":
+    main(FIGURES)

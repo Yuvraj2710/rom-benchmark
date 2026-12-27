@@ -1,12 +1,11 @@
 """Plot typical and worst error of every method on every task."""
 
 from rom_benchmark.comparison import SURROGATES, TASKS, collect, typical, worst
-from rom_benchmark.plotting import INK, MUTED, SERIES, new_figure, save
-from rom_benchmark.results import REPO
+from rom_benchmark.plotting import FIGURES, INK, MUTED, SERIES, new_figure, save
 
 METRIC = "relative_l2"
 
-if __name__ == "__main__":
+def main(folder):
     table, _ = collect()
     order = list(max(table.values(), key=len))
     figure, axes = new_figure(4, width=11, height=3.4)
@@ -27,4 +26,8 @@ if __name__ == "__main__":
         ax.set_yticks(range(len(order)), order if ax is axes[0] else [""] * len(order), color=INK)
         ax.set_title(title, loc="left", fontsize=9.5)
     figure.supxlabel("relative L2 error: typical run (filled) to worst run (open)", fontsize=10)
-    save(figure, REPO / "docs/figures/comparison.png")
+    save(figure, folder / "comparison.png")
+
+
+if __name__ == "__main__":
+    main(FIGURES)

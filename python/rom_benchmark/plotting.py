@@ -5,6 +5,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (the backend must be set first)
 
+from rom_benchmark.results import REPO  # noqa: E402
+
+FIGURES = REPO / "docs/figures"
+
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 # Checked for colour-blind readers. Series also differ in marker shape.
 SERIES = ("#257de0", "#f47230", "#00b894")
