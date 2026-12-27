@@ -39,3 +39,8 @@ def test_memory_follows_from_the_array_sizes():
 
 def test_spread():
     assert spread([3.0, 1.0, 2.0]) == {"median": 2.0, "min": 1.0, "max": 3.0, "repeats": 3}
+
+
+def test_a_coarse_solver_can_be_timed_with_output_on_a_finer_grid():
+    timing = time_cpp(FIELD, 0.1, 0.01, 3, saves=5, output_points=256)
+    assert timing["repeats"] == 3 and timing["min"] > 0

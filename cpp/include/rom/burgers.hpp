@@ -31,6 +31,10 @@ class BurgersSolver {
   void set_state(const Eigen::VectorXd& u);
   Eigen::VectorXd state() const { return to_grid(spectrum_); }
 
+  // The state on another grid, by trigonometric interpolation. The grid must
+  // be fine enough to hold every kept mode.
+  Eigen::VectorXd state(int points) const;
+
   // Throws std::runtime_error if the solution stops being finite.
   void advance(int steps);
 

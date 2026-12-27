@@ -22,13 +22,18 @@ def run_program(program, *arguments):
     return done.stdout
 
 
-def solve(initial, nu, dt, steps_per_save, saves=1):
-    """Snapshots of shape (saves + 1, points) from the C++ solver."""
+def solve(initial, nu, dt, steps_per_save, saves=1, output_points=None):
+    """Snapshots of shape (saves + 1, points) from the C++ solver.
+
+    They are on the grid of the initial field unless output_points is given.
+    """
     with tempfile.TemporaryDirectory() as folder:
         source, target = Path(folder, "initial.npy"), Path(folder, "snapshots.npy")
         np.save(source, np.asarray(initial, dtype="<f8")[np.newaxis, :])
         # repr of a Python float reads back as the same double.
         numbers = [repr(float(nu)), repr(float(dt)), steps_per_save, saves]
+        if output_points is not None:
+            numbers.append(output_points)
         run_program("burgers_solve", source, target, *numbers)
         return np.load(target)
 
