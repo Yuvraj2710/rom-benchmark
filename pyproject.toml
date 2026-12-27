@@ -15,7 +15,13 @@ dependencies = ["matplotlib", "numpy>=2"]
 fno = ["torch"]
 
 [dependency-groups]
-dev = ["pydmd", "pytest", "scikit-learn"]
+dev = [
+    "gcovr>=8.9",
+    "pydmd",
+    "pytest",
+    "pytest-cov>=7.1.0",
+    "scikit-learn",
+]
 
 # The default Linux build of torch brings several gigabytes of GPU libraries.
 [tool.uv.sources]
@@ -32,3 +38,13 @@ packages = ["python/rom_benchmark"]
 [tool.pytest.ini_options]
 testpaths = ["tests/python"]
 addopts = "-ra --strict-markers"
+
+# Scripts are counted as well, including those that no test runs. They are not
+# a package, so files that were never imported are only found with this option.
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", "build*/*", ".venv/*"]
+relative_files = true
+
+[tool.coverage.report]
+include_namespace_packages = true
