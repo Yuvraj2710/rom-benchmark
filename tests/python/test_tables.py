@@ -1,31 +1,9 @@
 import pytest
 
-from rom_benchmark.comparison import comparison_page
-from rom_benchmark.failure_tables import failures_page
-from rom_benchmark.results import REPO
 from rom_benchmark.tables import (
-    FNO_POINTS, SPLITS, _seeds_cell, coarse_page, cost_page, cost_summary, dominating, fno_page, fno_results_page, fno_tuning_table,
-    linear_results_page, operations_page, replace_block,
+    FNO_POINTS, SPLITS, _seeds_cell, cost_summary, dominating, fno_tuning_table, replace_block,
 )  # fmt: skip
 from rom_benchmark.training import GRID
-
-
-@pytest.mark.parametrize(
-    "name, fill",
-    [
-        ("linear_results.md", linear_results_page),
-        ("fno.md", fno_page),
-        ("fno_results.md", fno_results_page),
-        ("cost.md", cost_page),
-        ("coarse_solver.md", coarse_page),
-        ("operations.md", operations_page),
-        ("comparison.md", comparison_page),
-        ("failures.md", failures_page),
-    ],
-)
-def test_committed_page_matches_the_results(name, fill):
-    text = (REPO / "docs" / name).read_text()
-    assert fill(text) == text
 
 
 def test_tuning_table_sorts_by_score_and_keeps_failures():

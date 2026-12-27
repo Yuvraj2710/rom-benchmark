@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from rom_benchmark.plotting import MUTED, line, new_figure, save
+from rom_benchmark.plotting import FIGURES, MUTED, line, new_figure, save
 from rom_benchmark.results import REPO, read_results
 
 
@@ -31,6 +31,10 @@ def plot(study, path):
     save(figure, path)
 
 
-if __name__ == "__main__":
+def main(folder):
     data = read_results(REPO / "results/solver_verification.json")["data"]
-    plot(data, REPO / "docs/figures/solver_verification.png")
+    plot(data, folder / "solver_verification.png")
+
+
+if __name__ == "__main__":
+    main(FIGURES)

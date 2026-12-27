@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from rom_benchmark.plotting import line, new_figure, save, share_y
+from rom_benchmark.plotting import FIGURES, line, new_figure, save, share_y
 from rom_benchmark.results import REPO, read_results
 from rom_benchmark.tables import SPLITS, load_costs
 
@@ -14,7 +14,7 @@ def across_machines(timings):
     return 1e3 * float(np.median([t["online"]["median"] for t in timings]))
 
 
-if __name__ == "__main__":
+def main(folder):
     costs = [cost["data"] for cost in load_costs()]
     coarse = read_results(REPO / "results/coarse_solver.json")["data"]["entries"]
     linear = read_results(REPO / "results/evaluation_linear.json")["data"]
@@ -47,4 +47,8 @@ if __name__ == "__main__":
     axes[0].set_ylabel(f"median relative L2 error on {WINDOW}")
     share_y(axes)
     figure.legend(*axes[0].get_legend_handles_labels(), frameon=False, ncols=3, loc="outside upper left")
-    save(figure, REPO / "docs/figures/coarse_error_against_time.png")
+    save(figure, folder / "coarse_error_against_time.png")
+
+
+if __name__ == "__main__":
+    main(FIGURES)

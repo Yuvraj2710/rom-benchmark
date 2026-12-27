@@ -1,6 +1,6 @@
 """Plot results/design_study.json."""
 
-from rom_benchmark.plotting import MUTED, SERIES, line, new_figure, save
+from rom_benchmark.plotting import FIGURES, MUTED, SERIES, line, new_figure, save
 from rom_benchmark.results import REPO, read_results
 
 
@@ -38,6 +38,10 @@ def plot(study, path):
     save(figure, path)
 
 
-if __name__ == "__main__":
+def main(folder):
     data = read_results(REPO / "results/design_study.json")["data"]
-    plot(data, REPO / "docs/figures/design_study.png")
+    plot(data, folder / "design_study.png")
+
+
+if __name__ == "__main__":
+    main(FIGURES)
