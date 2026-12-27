@@ -5,9 +5,9 @@ import pytest
 import torch
 
 from rom_benchmark.burgers import grid, solve
-from rom_benchmark.metrics import relative_l2
+from rom_benchmark.metrics import energy_error, relative_l2
 from rom_benchmark.training import (
-    GRID, Config, Stepper, build, coarsen, predict, refine, relative_loss, train,
+    GRID, Config, Stepper, build, coarsen, energy_loss, predict, refine, relative_loss, train,
 )  # fmt: skip
 
 TINY = Config(width=8, modes=8, layers=2, rate=1e-2, epochs=50)
@@ -161,3 +161,25 @@ def test_the_mean_is_conserved_for_any_weights_and_every_predicted_time():
 
     assert drift(True) < 1e-6
     assert drift(False) > 1e-3
+
+
+def test_energy_loss_is_the_reported_metric(runs):
+    a, b = runs[:, 5], runs[:, 6]
+    expected = np.abs(energy_error(a, b)).mean()
+    assert energy_loss(torch.tensor(a), torch.tensor(b)).item() == pytest.approx(expected, rel=1e-10)
+    # Too much energy in one run must not make up for too little in another.
+    pair = torch.tensor(np.array([0.9 * b[0], 1.1 * b[0]]))
+    assert energy_loss(pair, torch.tensor(b[[0, 0]])).item() == pytest.approx(0.2, rel=1e-6)
+
+
+def test_the_energy_term_lowers_the_energy_error(runs):
+    def error(weight):
+        config = replace(TINY, energy_weight=weight)
+        stepper, _ = train(runs, NU, config, seed=1, device="cpu")
+        # Single steps, because this is what the loss sees.
+        steps = [stepper(torch.tensor(runs[:, i], dtype=torch.float32), torch.tensor(NU).float())
+                 for i in range(20)]  # fmt: skip
+        predicted = torch.stack([s[:, 0] for s in steps], dim=1).detach().numpy()
+        return np.mean(np.abs(energy_error(predicted.astype(float), runs[:, 1:])))
+
+    assert error(10.0) < 0.7 * error(0.0)

@@ -26,6 +26,7 @@ class Config:
     # Records of version 1.0.0 do not have the settings below. The defaults describe them.
     saves_per_call: int = 1  # saved times that one call predicts
     conserve_mean: bool = False
+    energy_weight: float = 0.0  # of the energy error in the loss
 
 
 class Stepper(nn.Module):
@@ -86,6 +87,13 @@ def relative_loss(predicted, target):
     return ((predicted - target).norm(dim=-1) / target.norm(dim=-1)).mean()
 
 
+def energy_loss(predicted, target):
+    """Mean size of the relative energy error, also a reported metric."""
+    # Subtracting two nearly equal energies would lose most digits in single precision.
+    difference = ((predicted - target) * (predicted + target)).sum(dim=-1)
+    return (difference.abs() / target.square().sum(dim=-1)).mean()
+
+
 def _wait(device):
     # Work on the GPU is queued. Without this the clock would stop too early.
     if device == "mps":
@@ -131,7 +139,10 @@ def train(u, nu, config, seed, device=None):
             run = (pairs // starts).to(device)
             step = (pairs % starts).to(device)
             targets = fields[run[:, None], step[:, None] + offsets]
-            loss = relative_loss(stepper(fields[run, step], viscosity[run]), targets)
+            predicted = stepper(fields[run, step], viscosity[run])
+            loss = relative_loss(predicted, targets)
+            if config.energy_weight:
+                loss = loss + config.energy_weight * energy_loss(predicted, targets)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -149,7 +160,7 @@ def train(u, nu, config, seed, device=None):
         "parameters": parameter_count(stepper),
         "optimizer_steps": steps,
         "seconds": seconds,
-        # The last pass may be cut short.
+        # Includes the energy term, if there is one. The last pass may be cut short.
         # JSON has no NaN. None marks an epoch in which training broke down.
         "loss_per_epoch": [x if np.isfinite(x) else None for x in history],
     }

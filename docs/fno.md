@@ -41,13 +41,14 @@ Each run records its configuration, seed, device, number of parameters, optimize
 
 The model starts from the initial field and is applied to its own output, 100 times to reach T and 200 times to reach 2T. It never sees a later snapshot of the run it predicts. Errors therefore accumulate, and a small one-step loss does not guarantee a small error after many steps. The model is not told that the mean of the field is conserved or that its energy must fall.
 
-## Conserving the mean
+## Conserving the mean and penalising energy errors
 
-The equation keeps the mean of the field constant. The network of version 1.0.0 is not told this. One setting changes it, and it is off in all results of version 1.0.0.
+The equation keeps the mean of the field constant, and its energy can only fall. The network of version 1.0.0 is told neither. Two settings change this. Both are off in all results of version 1.0.0.
 
 - **`conserve_mean`** subtracts the mean of the predicted change. The mean of the field then stays constant up to rounding, whatever the weights are.
+- **`energy_weight`** adds the relative energy error of the predicted field, times this weight, to the loss. This rewards a correct energy but does not enforce one. A small change of the energy can also be bought with a larger error of the field, so both errors have to be reported.
 
-Whether this lowers the error has not been measured yet.
+Whether they lower the error has not been measured yet.
 
 ## Several saved times per call
 
