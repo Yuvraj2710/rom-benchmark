@@ -26,7 +26,7 @@ RANKS = [11, 21, 41, 61, 81, 101, 121, 141]
 NU = 0.05  # the work per run does not depend on it
 REPEATS = 15
 OFFLINE_REPEATS = 3
-MAX_LOAD = 2.0  # of 8 cores on the recorded machine; the timings use one
+MAX_LOAD = 2.0  # the timings use one core, so the rest must be close to idle
 
 
 def require_quiet_machine():
