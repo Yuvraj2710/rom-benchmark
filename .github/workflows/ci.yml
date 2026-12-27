@@ -61,6 +61,7 @@ jobs:
           files: coverage-python.xml
           flags: python
           disable_search: true
+          plugins: noop
       - name: Upload C++ coverage
         uses: codecov/codecov-action@v7.2.0
         with:
@@ -68,3 +69,4 @@ jobs:
           files: coverage-cpp.xml
           flags: cpp
           disable_search: true
+          plugins: noop
