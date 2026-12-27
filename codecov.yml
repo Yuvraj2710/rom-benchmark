@@ -1,0 +1,11 @@
+# Coverage is reported, not enforced: a high number does not show that the
+# tests check the right things.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+comment: false
