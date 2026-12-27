@@ -5,6 +5,7 @@ from rom_benchmark.comparison import (
 )  # fmt: skip
 from rom_benchmark.failure_tables import failures_page
 from rom_benchmark.results import REPO
+from rom_benchmark.retest import retest_page
 from rom_benchmark.tables import (
     _coarse_seconds, _range, coarse_page, cost_page, cost_summary, fno_page, fno_results_page,
     linear_results_page, load_costs, operations_page, replace_block,
@@ -55,6 +56,7 @@ PAGES = {
     "docs/operations.md": operations_page,
     "docs/comparison.md": comparison_page,
     "docs/failures.md": failures_page,
+    "docs/retest.md": retest_page,
 }
 
 
