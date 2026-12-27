@@ -32,10 +32,13 @@ The settings are in [benchmark.py](../python/rom_benchmark/benchmark.py). Every 
 | `validation` | 0.02 to 0.10 | own stream | All tuning |
 | `test_interpolation` | 0.02 to 0.10 | test stream | Unseen viscosities inside the training range |
 | `test_extrapolation` | 0.01 to 0.02 | test stream, same fields | Viscosities below the training range |
+| `new_test_interpolation` | 0.02 to 0.10 | new test stream | As above, for models improved after the first test |
+| `new_test_extrapolation` | 0.01 to 0.02 | new test stream, same fields | As above, for models improved after the first test |
 
 - Viscosities are the midpoints of equal intervals, so no value appears in two splits and the end values are never used.
-- Run i of both test splits starts from the same field. The difference in error between them is then due to viscosity alone.
+- Run i of both splits of a test pair starts from the same field. The difference in error between them is then due to viscosity alone.
 - "Interpolation" refers to viscosity. The initial fields are unseen in every test, so no test repeats a training run at a new viscosity.
+- The new pair exists because the first one has been seen. Its rules are in [tuning.md](tuning.md#models-improved-after-the-first-test).
 - Time extrapolation uses the part (T, 2T] of a run. Nothing from that part of any run may be used for fitting or tuning.
 
 ## Generate and check
