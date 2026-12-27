@@ -31,3 +31,40 @@ jobs:
         run: uv run --locked --extra fno pytest
       - name: Check that tables and figures match the results
         run: uv run --locked --extra fno python scripts/build_report.py --check
+
+  # A separate build, because counting lines slows the solver down and the
+  # tests above should run the program that the results come from.
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ROM_BUILD_DIR: ${{ github.workspace }}/build-coverage
+      COVERAGE_CORE: sysmon
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build C++ with coverage
+        run: >
+          cmake -S cpp -B build-coverage -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="--coverage -fprofile-update=atomic -O1"
+          && cmake --build build-coverage --parallel 4
+      - name: Test C++
+        run: ctest --test-dir build-coverage --output-on-failure --no-tests=error
+      - name: Test Python
+        run: uv run --locked --extra fno pytest --cov --cov-report=term --cov-report=xml:coverage-python.xml
+      - name: Collect C++ coverage
+        run: uv run --locked --extra fno gcovr --txt --xml coverage-cpp.xml
+      - name: Upload Python coverage
+        uses: codecov/codecov-action@v7.2.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage-python.xml
+          flags: python
+          disable_search: true
+      - name: Upload C++ coverage
+        uses: codecov/codecov-action@v7.2.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage-cpp.xml
+          flags: cpp
+          disable_search: true
