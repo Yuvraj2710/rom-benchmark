@@ -9,3 +9,9 @@ coverage:
       default:
         informational: true
 comment: false
+
+# C++ compilers add branches for exceptions to ordinary lines. Lines are counted
+# as covered when they run, as for Python, where branches are not measured.
+parsers:
+  cobertura:
+    partials_as_hits: true
