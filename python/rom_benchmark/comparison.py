@@ -31,7 +31,7 @@ def growth(curve, window):
     return curve[end] / curve[middle]
 
 
-def _linear(measured, window):
+def linear_row(measured, window):
     windows = {metric: measured["windows"][metric][window] for metric in COLUMNS}
     return {"runs": [windows], "growth": [growth(measured["relative_l2_over_time"]["median"], window)]}
 
@@ -54,16 +54,16 @@ def collect():
     )
     table = {}
     for split, window in TASKS:
-        seeds = [_linear(m, window) for m in fno[split]["fno"]]
+        seeds = [linear_row(m, window) for m in fno[split]["fno"]]
         rows = {
-            "POD-Galerkin": _linear(linear[split]["pod_galerkin"], window),
+            "POD-Galerkin": linear_row(linear[split]["pod_galerkin"], window),
             "FNO": {key: [x for s in seeds for x in s[key]] for key in ("runs", "growth")},
         }
         # DMD and the held field start from the run itself, so on [0, T] they
         # predict nothing.
         if window == "(T, 2T]":
-            rows["DMD"] = _linear(linear[split]["dmd"], window)
-            rows[PERSISTENCE] = _linear(linear[split]["persistence"], window)
+            rows["DMD"] = linear_row(linear[split]["dmd"], window)
+            rows[PERSISTENCE] = linear_row(linear[split]["persistence"], window)
         rows["Coarse solver"] = _coarse(match, split, window)
         table[split, window] = rows
     return table, match["config"]
