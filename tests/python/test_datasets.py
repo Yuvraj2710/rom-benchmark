@@ -44,6 +44,10 @@ def test_first_run_matches_the_recorded_dataset(name, tmp_path):
     assert np.max(np.abs(np.subtract(fingerprint(u), recorded))) < PLATFORM_TOLERANCE
 
 
+def test_every_split_is_recorded():
+    assert set(read_results(MANIFEST)["data"]) == set(SPLITS)
+
+
 def test_recorded_datasets_are_physical():
     for name, split in read_results(MANIFEST)["data"].items():
         assert split["sanity"]["max_abs_mean"] < 1e-14, name
