@@ -29,3 +29,5 @@ jobs:
         run: ctest --test-dir build --output-on-failure --no-tests=error
       - name: Test Python
         run: uv run --locked --extra fno pytest
+      - name: Check that tables and figures match the results
+        run: uv run --locked --extra fno python scripts/build_report.py --check
