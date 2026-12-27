@@ -44,7 +44,7 @@ All fields are random sums of ten modes with the same spectrum. The test fields 
 
 ### Extrapolation in one direction
 
-Only viscosities below the training range were tested, down to half its lower end. Lower values and values above the range were not. Below it, both test splits use the same 64 fields. That isolates the effect of viscosity, but it does not give two independent samples of fields.
+Only viscosities below the training range were tested, down to half its lower end. Lower values and values above the range were not. Both splits of a test pair use the same fields. That isolates the effect of viscosity, but it does not give two independent samples of fields.
 
 ## The methods
 
@@ -66,7 +66,7 @@ Only viscosities below the training range were tested, down to half its lower en
 ## The statistics
 
 - **There is one training set,** from one random seed. The spread given for the FNO covers its initial weights and the order of its data. It does not cover the choice of training runs, for any method.
-- **Each test has 64 runs.** That is enough for a typical error. The maximum is the worst of these runs and not a bound on what can happen.
+- **Each test has 64 runs.** The main statements were checked again on 128 new runs per test ([retest.md](retest.md)). The maximum is the worst of the runs and not a bound on what can happen.
 - **The reference data comes from the solver used as the baseline.** Both share the same method, so very small errors of the coarse solver show agreement and not accuracy. The solver was checked against exact solutions separately ([solver.md](solver.md)), and the typical relative L2 errors of all surrogates are far larger than the error of the reference.
 
 ## What remains
