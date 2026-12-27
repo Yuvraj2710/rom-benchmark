@@ -4,7 +4,7 @@ A benchmark of three surrogate-modeling methods for fluid-type PDEs: POD-Galerki
 
 The aim is a comparison of accuracy, cost and failure under extrapolation that a reader can check. It is not meant to show that one method wins.
 
-The full-order solver is [verified](docs/solver.md) and the [datasets](docs/datasets.md) can be regenerated. All three surrogates have been tuned on validation data and measured on the test sets: [POD-Galerkin and DMD](docs/linear_results.md) and the [FNO](docs/fno_results.md). The [cost](docs/cost.md) of the full solver and the three surrogates has been measured. POD-Galerkin is faster than the accurate reference solver, but [the same solver on a coarse grid](docs/coarse_solver.md) is faster still and has a lower typical error. The FNO is slower than the reference solver on one CPU thread. Timings of programs in different languages are only indicative, so [operation counts](docs/operations.md) are given as well.
+The full-order solver is [verified](docs/solver.md) and the [datasets](docs/datasets.md) can be regenerated. All three surrogates have been tuned on validation data and measured on the test sets: [POD-Galerkin and DMD](docs/linear_results.md) and the [FNO](docs/fno_results.md). The [cost](docs/cost.md) of the full solver and the three surrogates has been measured. POD-Galerkin is faster than the accurate reference solver, but [the same solver on a coarse grid](docs/coarse_solver.md) is faster still and has a lower typical error. The FNO is slower than the reference solver on one CPU thread. Timings of programs in different languages are only indicative, so [operation counts](docs/operations.md) are given as well. [All methods on all tasks](docs/comparison.md) are compared on one page.
 
 ## Build and test
 
