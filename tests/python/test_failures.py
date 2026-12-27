@@ -41,7 +41,7 @@ def test_linear_map_error_shows_a_change_of_dynamics_inside_the_span():
 def test_one_step_errors_restart_from_the_truth():
     class Zero(torch.nn.Module):
         def forward(self, u, nu):
-            return 0 * u
+            return 0 * u[:, None]
 
     u = np.array([0.5 ** np.arange(4)[:, None] * np.sin(X)])
     # Keeping the field when it should halve is an error of one at every step.

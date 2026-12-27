@@ -77,7 +77,7 @@ def test_network_converges_under_grid_refinement():
     with torch.no_grad():
         finest = model(smooth(1024)[:1], nu)
         errors = [
-            (model(smooth(n)[:1], nu) - finest[:, :: 1024 // n]).abs().max() for n in (16, 32, 64)
+            (model(smooth(n)[:1], nu) - finest[..., :: 1024 // n]).abs().max() for n in (16, 32, 64)
         ]
     assert errors[1] < errors[0] / 10
     assert errors[2] < 1e-10
@@ -118,9 +118,10 @@ def test_gradients_match_finite_differences():
     )
 
 
-def test_parameter_count():
+@pytest.mark.parametrize("outputs", [1, 4])
+def test_parameter_count(outputs):
     width, modes, layers = 8, 6, 3
     lift = 3 * width
     layer = 2 * width**2 * modes + width**2 + width
-    head = 2 * width * (width + 1) + 2 * width + 1
-    assert parameter_count(FNO(width, modes, layers)) == lift + layers * layer + head
+    head = 2 * width * (width + 1) + (2 * width + 1) * outputs
+    assert parameter_count(FNO(width, modes, layers, outputs)) == lift + layers * layer + head

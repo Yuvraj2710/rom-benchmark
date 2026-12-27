@@ -43,7 +43,7 @@ def train_part(config, u, nu, count, draw, folder=WEIGHTS, device=None):
     path = folder / f"seed_{draw}.json"
     if path.exists():
         record = read_results(path)["data"]
-        if record["runs"] != runs.tolist() or record["config"] != vars(config):
+        if record["runs"] != runs.tolist() or Config(**record["config"]) != config:
             raise ValueError(f"{path} belongs to another training")
         return record
     record = train_seeds(config, u[runs], nu[runs], [draw], folder, device)[0]

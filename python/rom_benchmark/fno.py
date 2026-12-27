@@ -45,18 +45,18 @@ class Layer(nn.Module):
 
 
 class FNO(nn.Module):
-    """Maps a field and its viscosity to a field on the same grid."""
+    """Maps a field and its viscosity to one or more fields on the same grid."""
 
-    def __init__(self, width, modes, layers):
+    def __init__(self, width, modes, layers, outputs=1):
         super().__init__()
         self.lift = nn.Conv1d(2, width, 1)
         self.layers = nn.ModuleList(Layer(width, modes) for _ in range(layers))
         self.head = nn.Sequential(
-            nn.Conv1d(width, 2 * width, 1), nn.GELU(), nn.Conv1d(2 * width, 1, 1)
+            nn.Conv1d(width, 2 * width, 1), nn.GELU(), nn.Conv1d(2 * width, outputs, 1)
         )
 
     def forward(self, u, nu):
-        """u has shape (batch, points) and nu has shape (batch,)."""
+        """u[batch, x] and nu[batch] give fields [batch, output, x]."""
         low, high = SPLITS["train"]["nu"]
         scaled = (2 * nu - low - high) / (high - low)  # training range to [-1, 1]
         v = self.lift(torch.stack([u, scaled[:, None].expand_as(u)], dim=1))
@@ -64,7 +64,7 @@ class FNO(nn.Module):
             v = layer(v)
             if i < len(self.layers) - 1:
                 v = nn.functional.gelu(v)
-        return self.head(v)[:, 0]
+        return self.head(v)
 
 
 def parameter_count(model):

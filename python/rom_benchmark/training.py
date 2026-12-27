@@ -1,4 +1,4 @@
-"""Train the FNO to advance a field by one saved time, and roll it out."""
+"""Train the FNO to advance a field by one or more saved times, and roll it out."""
 
 import time
 from dataclasses import asdict, dataclass
@@ -23,10 +23,12 @@ class Config:
     layers: int
     rate: float
     epochs: int
+    # Saved times that one call predicts. Records without it are from networks with one.
+    saves_per_call: int = 1
 
 
 class Stepper(nn.Module):
-    """Adds a learned change to the field.
+    """Adds learned changes to the field, one for each saved time that it predicts.
 
     One step changes the field by about one percent. A network that predicts
     the field itself would spend its accuracy on reproducing its input.
@@ -38,7 +40,13 @@ class Stepper(nn.Module):
         self.register_buffer("scale", torch.as_tensor(scale, dtype=torch.float32))
 
     def forward(self, u, nu):
-        return u + self.scale * self.network(u, nu)
+        return u[:, None] + self.scale.reshape(-1, 1) * self.network(u, nu)
+
+
+def build(config, scale):
+    """The untrained network of a configuration. scale has one value per predicted time."""
+    network = FNO(config.width, config.modes, config.layers, config.saves_per_call)
+    return Stepper(network, scale)
 
 
 def default_device():
@@ -84,37 +92,48 @@ def train(u, nu, config, seed, device=None):
 
     Validation data plays no part here. The weights after the last epoch are
     the result, so nothing is selected inside a run.
+
+    An epoch is one pass over the starting fields. A network that predicts
+    several times has slightly fewer of them, because its last target must lie
+    in the data. It still takes the optimizer steps of a network with one.
     """
     device = device or default_device()
     fields = coarsen(u)
     runs, saves = fields.shape[0], fields.shape[1] - 1
-    scale = float(np.sqrt(np.mean(np.diff(fields, axis=1) ** 2)))
+    ahead = config.saves_per_call
+    # Later times differ more from the start, so each has its own scale.
+    scale = [np.sqrt(np.mean((fields[:, k:] - fields[:, :-k]) ** 2)) for k in range(1, ahead + 1)]
     # Initial weights and batches are drawn on the CPU, so that a seed means the
     # same on every device and the global generator is left alone.
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
-        stepper = Stepper(FNO(config.width, config.modes, config.layers), scale).to(device)
+        stepper = build(config, scale).to(device)
     shuffle = torch.Generator().manual_seed(seed)
     fields, viscosity = _tensor(fields, device), _tensor(nu, device)
-    count = runs * saves
-    steps = config.epochs * -(-count // BATCH)
+    starts = saves - ahead + 1
+    count = runs * starts
+    steps = config.epochs * -(-runs * saves // BATCH)
+    offsets = torch.arange(1, ahead + 1, device=device)
     optimizer = torch.optim.Adam(stepper.parameters(), lr=config.rate)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps)
-    losses = []
+    losses, done = [], 0
     _wait(device)
     start = time.perf_counter()
-    for _ in range(config.epochs):
+    while done < steps:
+        batches = torch.randperm(count, generator=shuffle).split(BATCH)[: steps - done]
         total = torch.zeros((), device=device)
-        for pairs in torch.randperm(count, generator=shuffle).split(BATCH):
-            run = (pairs // saves).to(device)
-            step = (pairs % saves).to(device)
-            loss = relative_loss(stepper(fields[run, step], viscosity[run]), fields[run, step + 1])
+        for pairs in batches:
+            run = (pairs // starts).to(device)
+            step = (pairs % starts).to(device)
+            targets = fields[run[:, None], step[:, None] + offsets]
+            loss = relative_loss(stepper(fields[run, step], viscosity[run]), targets)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
             schedule.step()
             total += loss.detach() * len(pairs)
-        losses.append(total / count)
+        losses.append(total / sum(len(pairs) for pairs in batches))
+        done += len(batches)
     _wait(device)
     seconds = time.perf_counter() - start
     history = torch.stack(losses).cpu().tolist()
@@ -125,7 +144,7 @@ def train(u, nu, config, seed, device=None):
         "parameters": parameter_count(stepper),
         "optimizer_steps": steps,
         "seconds": seconds,
-        # JSON has no NaN. None marks an epoch in which training broke down.
+        # The last pass may be cut short. JSON has no NaN. None marks an epoch in which training broke down.
         "loss_per_epoch": [x if np.isfinite(x) else None for x in history],
     }
 
@@ -134,10 +153,11 @@ def predict(stepper, initial, nu, saves=SAVES):
     """Fields u[run, time, x] from the initial fields alone, on their own grid."""
     device = stepper.scale.device
     u, viscosity = _tensor(coarsen(initial), device), _tensor(nu, device)
-    states = [u]
+    states, known = [u[:, None]], 0
     with torch.no_grad():
-        for _ in range(saves):
-            u = stepper(u, viscosity)
-            states.append(u)
-    rollout = torch.stack(states, dim=1).cpu().numpy().astype(float)
+        while known < saves:
+            states.append(stepper(states[-1][:, -1], viscosity))
+            known += states[-1].shape[1]
+    # The last call may reach beyond the last time asked for.
+    rollout = torch.cat(states, dim=1)[:, : saves + 1].cpu().numpy().astype(float)
     return refine(rollout, initial.shape[-1])

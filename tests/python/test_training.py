@@ -34,7 +34,7 @@ class Double(torch.nn.Module):
     """A network whose output is known: the field times viscosity."""
 
     def forward(self, u, nu):
-        return u * nu[:, None]
+        return (u * nu[:, None])[:, None]
 
 
 def test_rollout_applies_the_step_repeatedly_from_the_initial_field():
@@ -111,3 +111,39 @@ def test_a_seed_fixes_the_result_and_leaves_the_global_generator_alone(runs):
 def test_a_broken_rollout_gets_an_infinite_error(runs):
     prediction = predict(Stepper(Double(), 1e30), runs[:, 0], NU, saves=3)
     assert np.all(np.isinf(relative_l2(prediction, runs[:, :4])[:, -1]))
+
+
+class Lines(torch.nn.Module):
+    """Predicts three times at once: the field plus 1, 2 and 3 times the scale."""
+
+    def forward(self, u, nu):
+        return torch.ones(len(u), 3, u.shape[-1])
+
+
+@pytest.mark.parametrize("saves", [2, 3, 7])
+def test_rollout_with_several_times_per_call_restarts_from_the_last_one(saves):
+    initial = np.array([np.sin(grid(GRID)), np.cos(grid(GRID))])
+    prediction = predict(Stepper(Lines(), [1.0, 2.0, 3.0]), initial, np.ones(2), saves)
+    expected = initial[:, None] + np.arange(saves + 1)[:, None]
+    assert np.allclose(prediction, expected, rtol=0, atol=1e-5)
+
+
+def test_training_with_several_times_per_call(runs, trained):
+    config = replace(TINY, saves_per_call=4)
+    stepper, record = train(runs, NU, config, seed=1, device="cpu")
+    # 68 starting fields instead of 80, but the same number of optimizer steps.
+    assert record["optimizer_steps"] == trained[1]["optimizer_steps"]
+    changes = [np.sqrt(np.mean((runs[:, k:] - runs[:, :-k]) ** 2)) for k in (1, 2, 3, 4)]
+    assert stepper.scale.numpy() == pytest.approx(changes, rel=1e-3)
+    unseen = small_runs([0.5, 1.5, 2.5, 3.5])
+    error = relative_l2(predict(stepper, unseen[:, 0], NU, saves=20), unseen)
+    persistence = relative_l2(unseen[:, :1], unseen)
+    # Every time, because targets in the wrong order would spoil only some of them.
+    assert np.all(np.median(error, axis=0)[1:] < 0.5 * np.median(persistence, axis=0)[1:])
+
+
+def test_the_last_pass_is_cut_to_the_number_of_steps(runs):
+    config = replace(TINY, epochs=3, saves_per_call=18)
+    # 12 starting fields give one batch, 80 pairs would give two.
+    _, record = train(runs, NU, config, seed=1, device="cpu")
+    assert record["optimizer_steps"] == len(record["loss_per_epoch"]) == 6

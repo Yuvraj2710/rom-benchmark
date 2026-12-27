@@ -41,6 +41,16 @@ Each run records its configuration, seed, device, number of parameters, optimize
 
 The model starts from the initial field and is applied to its own output, 100 times to reach T and 200 times to reach 2T. It never sees a later snapshot of the run it predicts. Errors therefore accumulate, and a small one-step loss does not guarantee a small error after many steps. The model is not told that the mean of the field is conserved or that its energy must fall.
 
+## Several saved times per call
+
+`saves_per_call` sets how many saved times one call predicts. All results of version 1.0.0 use one. With more, the last layer has one output channel per time, and the next call starts from the last predicted field.
+
+- **Same training length.** The network takes as many optimizer steps as one with a single time, although slightly fewer fields can serve as a start.
+- **Scale and loss.** Each predicted time has its own scale, because later fields differ more from the start. The loss is the mean over the predicted times.
+- **Cost.** A call costs almost the same, so the work per run falls nearly in proportion to the number of calls. The interpolation to the output grid stays the same.
+
+Whether this changes the accuracy has not been measured yet.
+
 ## Tuning
 
 [fno_tuning.py](../python/rom_benchmark/fno_tuning.py) tries 20 configurations, the budget that every method has.

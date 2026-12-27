@@ -60,3 +60,12 @@ def test_evaluation_reports_every_seed(runs, trained, monkeypatch):
         assert len(set(medians)) == 2
         assert split["grid"]["(T, 2T]"]["max"] < 1e-12
     json.dumps([records, result], allow_nan=False)
+
+
+def test_a_model_with_several_times_per_call_is_restored(runs, tmp_path):
+    config = Config(4, 4, 2, 1e-2, 1, saves_per_call=3)
+    (record,) = train_seeds(config, runs, NU, seeds=(1,), folder=tmp_path, device="cpu")
+    # A record read from a file, as in the evaluation.
+    stepper = load_stepper(json.loads(json.dumps(record)), tmp_path, "cpu")
+    assert predict(stepper, runs[:, 0], NU, saves=5).shape == runs[:, :6].shape
+    assert stepper.scale.shape == (3,)
