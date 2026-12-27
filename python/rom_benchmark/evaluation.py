@@ -35,8 +35,9 @@ METRICS = {
 class PodGalerkin:
     """Keeps the training basis, so that every rank uses the same SVD."""
 
-    def __init__(self):
-        self.modes, _ = pod(training_snapshots(load_split("train")[0]))
+    def __init__(self, u=None):
+        """u[run, time, x] is the training data, by default the whole train split."""
+        self.modes, _ = pod(training_snapshots(load_split("train")[0] if u is None else u))
         self._models = {}
 
     def model(self, rank):
