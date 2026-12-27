@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 from rom_benchmark.benchmark import T
+from rom_benchmark.coarse import cheapest, work
 from rom_benchmark.results import REPO, read_results
 
 SPLITS = {"test_interpolation": "Interpolation", "test_extrapolation": "Extrapolation"}
@@ -247,3 +248,109 @@ def cost_page(text):
     text = replace_block(text, "online", online)
     text = replace_block(text, "offline", offline)
     return replace_block(text, "ranks", cost_rank_table(costs))
+
+
+def _score_of(record):
+    return min(t["score"] for t in record["trials"] if t["score"] is not None)
+
+
+def _describe(config):
+    steps = config["steps_per_save"]
+    return f"{config['points']} points, {steps} step{'s' if steps > 1 else ''} per saved time"
+
+
+def _coarse_seconds(cost, config):
+    entries = cost["data"]["coarse"]
+    return next(
+        _median(e["online"]) for e in entries
+        if (e["points"], e["steps_per_save"]) == (config["points"], config["steps_per_save"])
+    )  # fmt: skip
+
+
+def _range(values, form):
+    return f"{min(values):{form}} to {max(values):{form}}"
+
+
+def coarse_match_table(entries, scores, costs):
+    """The matched baseline of each surrogate and what it costs."""
+    rows = [
+        "| Surrogate | Its score | Matched coarse solver | Its score | Surrogate (ms) "
+        "| Coarse solver (ms) | Coarse solver faster by |",
+        "|---" * 7 + "|",
+    ]
+    for method, value in scores.items():
+        match = cheapest(entries, value)
+        seconds = [_coarse_seconds(cost, match["config"]) for cost in costs]
+        online, factor = "not measured", "not measured"
+        if method == "POD-Galerkin":
+            own = [cost_summary(cost["data"])["online"] for cost in costs]
+            online = _range([1e3 * t for t in own], ".0f")
+            factor = _range([a / b for a, b in zip(own, seconds)], ".0f") + " times"
+        rows.append(
+            f"| {method} | {value:.1e} | {_describe(match['config'])} | {match['score']:.1e} "
+            f"| {online} | {_range([1e3 * t for t in seconds], '.1f')} | {factor} |"
+        )
+    return "\n".join(rows)
+
+
+CASES = [(split, window) for split in SPLITS for window in ("[0, T]", "(T, 2T]")]
+
+
+def dominating(entries, reference):
+    """Least work with lower median and maximum test errors in every case.
+
+    This looks at test errors, so it describes the results and selects nothing.
+    """
+    def better(entry):
+        return all(
+            entry["splits"][s]["relative_l2"][w][key] < reference[s]["windows"]["relative_l2"][w][key]
+            for s, w in CASES for key in ("median", "max")
+        )  # fmt: skip
+
+    return min(filter(better, entries), key=lambda e: work(e["config"]))
+
+
+def coarse_error_table(rows):
+    lines = [
+        "| Method | " + " | ".join(f"{SPLITS[s]}, {w}" for s, w in CASES) + " |",
+        "|---" * (len(CASES) + 1) + "|",
+    ]
+    return "\n".join([*lines, *(f"| {name} | " + " | ".join(c) + " |" for name, c in rows)])
+
+
+def coarse_page(text):
+    """The page docs/coarse_solver.md with its tables filled in."""
+    def data(name):
+        return read_results(REPO / f"results/{name}.json")["data"]
+
+    entries, linear, fno = (data(n) for n in ("coarse_solver", "evaluation_linear", "evaluation_fno"))
+    entries, costs = entries["entries"], load_costs()
+    scores = {
+        "POD-Galerkin": _score_of(data("tuning_linear")["pod_galerkin"]),
+        "FNO": _score_of(data("tuning_fno")["fno"]),
+    }
+    galerkin = {split: linear["splits"][split]["pod_galerkin"] for split in SPLITS}
+    match = cheapest(entries, scores["POD-Galerkin"])
+    strict = dominating(entries, galerkin)
+    rows = [
+        ("POD-Galerkin", [_cell(galerkin[s]["windows"]["relative_l2"][w]) for s, w in CASES]),
+        ("FNO", [
+            _seeds_cell([m["windows"]["relative_l2"][w] for m in fno["splits"][s]["fno"]])
+            for s, w in CASES
+        ]),
+        *(
+            (_describe(e["config"]), [_cell(e["splits"][s]["relative_l2"][w]) for s, w in CASES])
+            for e in (match, strict)
+        ),
+    ]  # fmt: skip
+    own = [cost_summary(cost["data"])["online"] for cost in costs]
+    seconds = [_coarse_seconds(cost, strict["config"]) for cost in costs]
+    factor = _range([a / b for a, b in zip(own, seconds)], ".0f")
+    note = (
+        f"The least work that gives lower median and maximum errors than POD-Galerkin in all "
+        f"four columns is {_describe(strict['config'])}. It is {factor} times faster than "
+        f"POD-Galerkin."
+    )
+    text = replace_block(text, "match", coarse_match_table(entries, scores, costs))
+    text = replace_block(text, "errors", coarse_error_table(rows))
+    return replace_block(text, "strict", note)
