@@ -13,7 +13,8 @@ import numpy as np
 
 from rom_benchmark.benchmark import DT, POINTS, SAVE_EVERY, SEED, SPLITS, T
 from rom_benchmark.burgers import random_fields, run_program
-from rom_benchmark.datasets import SAVES, load_split
+from rom_benchmark.coarse import configurations, resample
+from rom_benchmark.datasets import SAVES, STORED_POINTS, load_split
 from rom_benchmark.design import DESIGN_SPLIT
 from rom_benchmark.dmd import fit
 from rom_benchmark.evaluation import LAST
@@ -56,15 +57,19 @@ def _clock(function, repeats):
     return result, spread(seconds)
 
 
-def time_cpp(initial, nu, dt, repeats, model=None, saves=SAVES):
-    """One run over all saved times, with the solver of the C++ library."""
+def time_cpp(initial, nu, dt, repeats, model=None, saves=SAVES, output_points=None):
+    """One run over all saved times, with the solver of the C++ library.
+
+    A model selects the reduced solver. Output points apply to the full one.
+    """
     with tempfile.TemporaryDirectory() as folder:
         def store(name, array):
             path = Path(folder, f"{name}.npy")
             np.save(path, np.ascontiguousarray(np.atleast_2d(array)))
             return path
 
-        files = [] if model is None else [
+        extra = [] if output_points is None else [output_points]
+        files = extra if model is None else [
             store("basis", model.basis), store("rates", model.rates),
             store("quadratic", model.quadratic),
         ]  # fmt: skip
@@ -86,7 +91,7 @@ def dmd_bytes(model):
 def cost_study(chosen, repeats=REPEATS):
     load_before = require_quiet_machine()
     field = random_fields(SEED, DESIGN_SPLIT, 1, POINTS)[0]
-    stored = field[:: POINTS // 1024]
+    stored = field[:: POINTS // STORED_POINTS]
 
     train = load_split("train")[0]
     snapshots = training_snapshots(train)
@@ -108,6 +113,13 @@ def cost_study(chosen, repeats=REPEATS):
         "load_average": {"before": load_before, "after": os.getloadavg()[0]},
         "chosen": chosen,
         "full": {"online": time_cpp(field, NU, DT, repeats), "points": POINTS, "dt": DT},
+        "coarse": [
+            {**config, "online": time_cpp(
+                resample(field, config["points"]), NU, SAVE_EVERY / config["steps_per_save"],
+                repeats, output_points=STORED_POINTS,
+            )}
+            for config in configurations()
+        ],
         "pod_galerkin": {"svd": svd, "dt": ROM_DT, "by_rank": by_rank},
         "dmd": {"fit": dmd_fit, "online": dmd_online, "bytes": dmd_bytes(dmd)},
         # Training runs end at T, half of a full run.

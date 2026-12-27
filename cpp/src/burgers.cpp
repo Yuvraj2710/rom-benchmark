@@ -40,6 +40,16 @@ Eigen::VectorXd BurgersSolver::to_grid(const Spectrum& spectrum) const {
   return u;
 }
 
+Eigen::VectorXd BurgersSolver::state(int points) const {
+  if (points % 2 != 0 || points / 2 <= cutoff_)
+    throw std::invalid_argument("the output grid must be even and hold every kept mode");
+  Spectrum padded = Spectrum::Zero(points / 2 + 1);
+  padded.head(cutoff_ + 1) = spectrum_.head(cutoff_ + 1) * static_cast<double>(points);
+  Eigen::VectorXd u(points);
+  fft_.inv(u.data(), padded.data(), points);
+  return u;
+}
+
 void BurgersSolver::set_state(const Eigen::VectorXd& u) { spectrum_ = to_spectrum(u); }
 
 BurgersSolver::Spectrum BurgersSolver::nonlinear_term(const Spectrum& spectrum) const {

@@ -90,6 +90,19 @@ TEST_CASE("time stepping converges at fourth order") {
   REQUIRE(order < 4.2);
 }
 
+TEST_CASE("the state can be read on a finer and a coarser grid") {
+  rom::BurgersSolver solver({32, 0.1, 0.01});
+  const auto field = [](int points) -> Eigen::VectorXd {
+    const Eigen::ArrayXd x = grid(points);
+    return 0.5 + 2.0 * (3.0 * x).cos() - (10.0 * x).sin();
+  };
+  solver.set_state(field(32));
+  for (const int points : {22, 32, 48, 256}) REQUIRE(max_error(solver.state(points), field(points)) < 1e-13);
+  // Mode 10 needs more than 20 points.
+  REQUIRE_THROWS_AS(solver.state(20), std::invalid_argument);
+  REQUIRE_THROWS_AS(solver.state(33), std::invalid_argument);
+}
+
 TEST_CASE("invalid input is refused") {
   REQUIRE_THROWS_AS(rom::BurgersSolver({33, 0.1, 0.01}), std::invalid_argument);
   REQUIRE_THROWS_AS(rom::BurgersSolver({32, 0.0, 0.01}), std::invalid_argument);

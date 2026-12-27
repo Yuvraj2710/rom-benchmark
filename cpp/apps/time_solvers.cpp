@@ -27,14 +27,16 @@ void report(int repeats, const std::function<double()>& run) {
 }
 
 // From an initial field to all saved fields, including the set-up of the solver.
+// The fields have as many points as the output has columns.
 double full_run(const Eigen::VectorXd& initial, double nu, double dt, int steps_per_save, int saves,
                 rom::RowMatrix& fields) {
   rom::BurgersSolver solver({static_cast<int>(initial.size()), nu, dt});
   solver.set_state(initial);
-  fields.row(0) = solver.state().transpose();
+  const int points = static_cast<int>(fields.cols());
+  fields.row(0) = solver.state(points).transpose();
   for (int i = 1; i <= saves; ++i) {
     solver.advance(steps_per_save);
-    fields.row(i) = solver.state().transpose();
+    fields.row(i) = solver.state(points).transpose();
   }
   return fields(saves, 0);
 }
@@ -53,9 +55,9 @@ double reduced_run(rom::ReducedModel& model, const rom::RowMatrix& basis, const 
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 7 && argc != 10) {
+  if (argc != 7 && argc != 8 && argc != 10) {
     std::cerr << "usage: time_solvers <initial.npy> <nu> <dt> <steps_per_save> <saves> <repeats>"
-                 " [<basis.npy> <rates.npy> <quadratic.npy>]\n";
+                 " [<output_points> | <basis.npy> <rates.npy> <quadratic.npy>]\n";
     return 2;
   }
   try {
@@ -63,8 +65,9 @@ int main(int argc, char** argv) {
     const double nu = std::stod(argv[2]), dt = std::stod(argv[3]);
     const int steps = std::stoi(argv[4]), saves = std::stoi(argv[5]), repeats = std::stoi(argv[6]);
     if (steps < 1 || saves < 1 || repeats < 1) throw std::runtime_error("counts must be positive");
-    rom::RowMatrix fields(saves + 1, initial.size());
-    if (argc == 7) {
+    const Eigen::Index output_points = argc == 8 ? std::stoi(argv[7]) : initial.size();
+    rom::RowMatrix fields(saves + 1, output_points);
+    if (argc != 10) {
       report(repeats, [&] { return full_run(initial, nu, dt, steps, saves, fields); });
     } else {
       const rom::RowMatrix basis = rom::read_npy(argv[7]);
