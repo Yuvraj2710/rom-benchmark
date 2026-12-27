@@ -9,6 +9,7 @@ from rom_benchmark.retest import retest_page
 from rom_benchmark.tables import (
     _coarse_seconds, _range, coarse_page, cost_page, cost_summary, fno_page, fno_results_page,
     linear_results_page, load_costs, operations_page, replace_block,
+    training_size_page,
 )  # fmt: skip
 
 
@@ -57,6 +58,7 @@ PAGES = {
     "docs/comparison.md": comparison_page,
     "docs/failures.md": failures_page,
     "docs/retest.md": retest_page,
+    "docs/training_size.md": training_size_page,
 }
 
 

@@ -49,7 +49,7 @@ Only viscosities below the training range were tested, down to half its lower en
 ## The methods
 
 - **One version of each method was tested.** Not tested are, among others, POD-Galerkin with shifted or local bases, parametric DMD, and an FNO trained on several steps at once or with the equation in its loss. A negative result for one version is not a negative result for the family.
-- **The size of the training set was never varied.** All results use 256 runs. More data could help the FNO, and it might do well with less. How the methods rank for little data is unknown.
+- **The size of the training set was varied only downwards,** from 256 to 32 runs and inside the training range ([training_size.md](training_size.md)). The error of the FNO was still falling at 256 runs, so more data could help it. All other results use 256 runs.
 - **The search was small.** Twenty configurations per method find a good one, not the best one. An equal number of configurations is also not equal effort, since one FNO training costs far more than one POD rank ([tuning.md](tuning.md)).
 - **The rank of POD-Galerkin was capped at 81** for reasons of cost. A higher rank is more accurate and slower.
 - **DMD solves a different task.** It sees the run up to T, which the others do not, and it cannot predict a new run at all. Its numbers should not be ranked against theirs without this in mind.
@@ -65,7 +65,7 @@ Only viscosities below the training range were tested, down to half its lower en
 
 ## The statistics
 
-- **There is one training set,** from one random seed. The spread given for the FNO covers its initial weights and the order of its data. It does not cover the choice of training runs, for any method.
+- **There is one training set,** from one random seed. The spread given for the FNO covers its initial weights and the order of its data. It does not cover the choice of training runs, for any method. Only the study of smaller training sets draws several subsets, all from this one set.
 - **Each test has 64 runs.** The main statements were checked again on 128 new runs per test ([retest.md](retest.md)). The maximum is the worst of the runs and not a bound on what can happen.
 - **The reference data comes from the solver used as the baseline.** Both share the same method, so very small errors of the coarse solver show agreement and not accuracy. The solver was checked against exact solutions separately ([solver.md](solver.md)), and the typical relative L2 errors of all surrogates are far larger than the error of the reference.
 
