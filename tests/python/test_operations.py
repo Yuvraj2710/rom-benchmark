@@ -36,14 +36,20 @@ def test_dmd_follows_from_the_mode_matrix():
     assert operations.dmd_forecast(2, 5, 32) == 8 * 5 * fit(run, 2).modes.size
 
 
-@pytest.mark.parametrize("shape", [(6, 5, 3, 32), (4, 9, 2, 64)])
+@pytest.mark.parametrize("shape", [(6, 5, 3, 32), (4, 9, 2, 64), (4, 9, 2, 64, 3)])
 def test_fno_products_agree_with_the_counter_of_torch(shape):
-    width, modes, layers, points = shape
+    width, modes, layers, points, *outputs = shape
     with FlopCounterMode(display=False) as counter, torch.no_grad():
-        FNO(width, modes, layers)(torch.zeros(1, points), torch.tensor([0.05]))
+        FNO(width, modes, layers, *outputs)(torch.zeros(1, points), torch.tensor([0.05]))
     counts = {str(op): n for op, n in counter.get_flop_counts()["Global"].items()}
     real = sum(n for op, n in counts.items() if "conv" in op)
     # The counter treats complex numbers as real ones: 2 operations instead of 8.
     spectral = 4 * sum(n for op, n in counts.items() if "conv" not in op)
     transforms = layers * 2 * width * operations.transform(points)
     assert operations.fno_step(*shape) == pytest.approx(real + spectral + transforms)
+
+
+def test_fno_with_several_times_per_call_needs_fewer_calls():
+    one, four = (operations.fno(6, 5, 3, 32, 10, 64, outputs) for outputs in (1, 4))
+    saved = 10 * operations.fno_step(6, 5, 3, 32) - 3 * operations.fno_step(6, 5, 3, 32, 4)
+    assert one - four == saved > 0

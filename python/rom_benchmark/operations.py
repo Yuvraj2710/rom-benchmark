@@ -39,15 +39,16 @@ def dmd_forecast(rank, saves, output_points):
     return COMPLEX_PRODUCT * rank * output_points * saves
 
 
-def fno_step(width, modes, layers, points):
+def fno_step(width, modes, layers, points, outputs=1):
     spectral = 2 * width * transform(points) + COMPLEX_PRODUCT * width**2 * modes
     layer = spectral + matrix_product(width, width, points)
     lift = matrix_product(width, 2, points)
-    head = matrix_product(2 * width, width, points) + matrix_product(1, 2 * width, points)
+    head = matrix_product(2 * width, width, points) + matrix_product(outputs, 2 * width, points)
     return lift + layers * layer + head
 
 
-def fno(width, modes, layers, points, saves, output_points):
+def fno(width, modes, layers, points, saves, output_points, outputs=1):
     # Interpolation to the output grid is one transform each way per saved time.
     output = (saves + 1) * (transform(points) + transform(output_points))
-    return saves * fno_step(width, modes, layers, points) + output
+    calls = -(-saves // outputs)
+    return calls * fno_step(width, modes, layers, points, outputs) + output
