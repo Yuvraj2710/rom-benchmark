@@ -1,6 +1,7 @@
 # rom-benchmark
 
 [![CI](https://github.com/Yuvraj2710/rom-benchmark/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yuvraj2710/rom-benchmark/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage](https://codecov.io/gh/Yuvraj2710/rom-benchmark/branch/main/graph/badge.svg)](https://codecov.io/gh/Yuvraj2710/rom-benchmark)
 
 When is a surrogate model worth using instead of the solver it was trained on? This benchmark compares POD-Galerkin, dynamic mode decomposition (DMD) and the Fourier neural operator (FNO) on the one-dimensional viscous Burgers equation, for accuracy, cost and failure outside the training range.
 
