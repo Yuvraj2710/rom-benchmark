@@ -59,3 +59,19 @@ def test_cheapest_meets_the_target_with_least_work():
     assert cheapest(entries, 0.001) == entries[2]
     assert cheapest(entries, 1e-9) is None
     assert work(entries[0]["config"]) < work(entries[1]["config"])
+
+
+def test_study_records_the_error_at_the_middle_and_end_of_both_windows(monkeypatch):
+    times = np.arange(coarse.SAVES + 1)
+    u = np.array([np.exp(-0.001 * times[:, None]) * a * field(64) for a in (1.0, 0.5)])
+    # An error that grows in time by a known amount.
+    monkeypatch.setattr(coarse, "load_split", lambda name: (u, np.array([0.1, 0.1])))
+    monkeypatch.setattr(
+        coarse, "predict_coarse",
+        lambda initial, nu, config, saves=coarse.SAVES: u[:, : saves + 1]
+        * (1 + 0.001 * times[: saves + 1, None]),
+    )  # fmt: skip
+    monkeypatch.setattr(coarse, "configurations", lambda: [{"points": 64, "steps_per_save": 1}])
+    (entry,) = coarse.coarse_study()["entries"]
+    for errors in entry["median_error_at"].values():
+        assert np.allclose(errors, [0.05, 0.1, 0.15, 0.2])
