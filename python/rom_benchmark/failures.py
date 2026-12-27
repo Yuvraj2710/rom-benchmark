@@ -40,10 +40,11 @@ def beyond(u, cutoff):
 
 
 def seen_subspace_error(u, rank):
-    """Error of the best approximation of the later fields by what DMD can form.
+    """Error of projecting the later fields onto the leading directions of the seen ones.
 
-    The DMD modes lie in the span of the snapshots it saw. The leading left
-    singular vectors describe that span at the same rank.
+    DMD predicts combinations of such directions. Its modes span a slightly
+    different space of the same rank, so this is close to a lower bound of its
+    error but not exactly one.
     """
     errors = []
     for run in u:
