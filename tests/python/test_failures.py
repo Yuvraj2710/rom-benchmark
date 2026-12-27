@@ -8,7 +8,7 @@ from rom_benchmark.coarse import predict_coarse
 from rom_benchmark.datasets import SAVES
 from rom_benchmark.evaluation import LAST
 from rom_benchmark.failures import (
-    beyond, one_step_errors, profile, seen_subspace_error, steepest, viscosity_variants, wrong_viscosity,
+    beyond, linear_map_error, one_step_errors, profile, seen_subspace_error, steepest, viscosity_variants, wrong_viscosity,
 )  # fmt: skip
 from rom_benchmark.training import Stepper
 
@@ -28,6 +28,14 @@ def test_subspace_error_is_zero_inside_and_one_outside_the_seen_span():
     outside = np.where(STEPS <= LAST, np.sin(X), np.cos(X))
     errors = seen_subspace_error(np.array([inside, outside]), 1)
     assert errors == pytest.approx([0, 1], abs=1e-10)
+
+
+def test_linear_map_error_shows_a_change_of_dynamics_inside_the_span():
+    decay = np.where(STEPS <= LAST, 0.99**STEPS, 0.99**LAST * 0.9 ** (STEPS - LAST))
+    steady, changed = 0.99**STEPS * np.sin(X), decay * np.sin(X)
+    assert linear_map_error(steady, 1) == pytest.approx((0, 0), abs=1e-12)
+    # The map still multiplies by 0.99 when the field is multiplied by 0.9.
+    assert linear_map_error(changed, 1) == pytest.approx((0, 0.1), abs=1e-12)
 
 
 def test_one_step_errors_restart_from_the_truth():

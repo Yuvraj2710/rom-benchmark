@@ -52,6 +52,22 @@ def seen_subspace_error(u, rank):
     return np.array(errors)
 
 
+def linear_map_error(run, rank):
+    """Error of single steps of the DMD map from the true field, on seen and later times.
+
+    Only the part inside the seen span is counted. It is not caused by missing
+    modes, so it shows whether the map still describes the dynamics.
+    """
+    seen = run[EARLY]
+    left, values, right = np.linalg.svd(seen[:-1].T, full_matrices=False)
+    left = left[:, :rank]
+    reduced = left.T @ seen[1:].T @ right[:rank].T / values[:rank]
+    states = run @ left
+    errors = np.linalg.norm(states[:-1] @ reduced.T - states[1:], axis=1)
+    errors /= np.linalg.norm(run[1:], axis=1)
+    return float(np.mean(errors[:LAST])), float(np.mean(errors[LAST:]))
+
+
 def one_step(stepper, fields, nu):
     """Prediction of the next saved time on the grid of the network."""
     device = stepper.scale.device
@@ -164,6 +180,7 @@ def failure_study(folder=WEIGHTS):
             "projection": _means(relative_l2(project(u, basis), u)),
             "beyond_coarse_grid": _means(beyond(u, (config["points"] - 1) // 3)),
             "dmd_subspace": seen_subspace_error(u, chosen["dmd"]["rank"]).tolist(),
+            "dmd_map_error": [linear_map_error(r, chosen["dmd"]["rank"]) for r in u],
             "dmd_largest_eigenvalue": [float(g) for g in growth],
             "fno_one_step": np.mean(steps[:, :, :LAST], axis=2).tolist(),
             # Above one, the rollout amplifies the errors of its steps.
