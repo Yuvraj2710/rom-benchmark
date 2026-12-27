@@ -2,14 +2,16 @@ import os
 
 import numpy as np
 import pytest
+import torch
 
 from rom_benchmark.burgers import grid
 from rom_benchmark.cost import (
-    dmd_bytes, galerkin_bytes, require_quiet_machine, spread, time_cpp,
+    dmd_bytes, galerkin_bytes, require_quiet_machine, spread, time_cpp, time_fno,
 )  # fmt: skip
 from rom_benchmark.dmd import fit
 from rom_benchmark.galerkin import assemble
 from rom_benchmark.pod import fourier_basis
+from rom_benchmark.training import GRID, Config
 
 FIELD = np.sin(grid(64))
 
@@ -44,3 +46,10 @@ def test_spread():
 def test_a_coarse_solver_can_be_timed_with_output_on_a_finer_grid():
     timing = time_cpp(FIELD, 0.1, 0.01, 3, saves=5, output_points=256)
     assert timing["repeats"] == 3 and timing["min"] > 0
+
+
+def test_the_network_is_timed_on_one_thread_and_the_setting_is_restored():
+    before = torch.get_num_threads()
+    timing = time_fno(np.sin(grid(GRID)), 0.05, Config(4, 4, 2, 1e-3, 1), 3, saves=2)
+    assert timing["repeats"] == 3 and timing["min"] > 0
+    assert torch.get_num_threads() == before
