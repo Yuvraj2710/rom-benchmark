@@ -7,7 +7,7 @@ import torch
 from rom_benchmark.burgers import grid, solve
 from rom_benchmark.metrics import relative_l2
 from rom_benchmark.training import (
-    GRID, Config, Stepper, coarsen, predict, refine, relative_loss, train,
+    GRID, Config, Stepper, build, coarsen, predict, refine, relative_loss, train,
 )  # fmt: skip
 
 TINY = Config(width=8, modes=8, layers=2, rate=1e-2, epochs=50)
@@ -147,3 +147,17 @@ def test_the_last_pass_is_cut_to_the_number_of_steps(runs):
     # 12 starting fields give one batch, 80 pairs would give two.
     _, record = train(runs, NU, config, seed=1, device="cpu")
     assert record["optimizer_steps"] == len(record["loss_per_epoch"]) == 6
+
+
+def test_the_mean_is_conserved_for_any_weights_and_every_predicted_time():
+    initial = 0.3 + np.array([np.sin(grid(GRID)), np.cos(3 * grid(GRID))])
+
+    def drift(conserve):
+        torch.manual_seed(1)
+        config = replace(TINY, saves_per_call=2, conserve_mean=conserve)
+        prediction = predict(build(config, [1.0, 2.0]), initial, NU[:2], saves=20)
+        assert np.max(np.abs(prediction[:, -1] - initial)) > 0.01
+        return np.max(np.abs(prediction.mean(axis=-1) - 0.3))
+
+    assert drift(True) < 1e-6
+    assert drift(False) > 1e-3
