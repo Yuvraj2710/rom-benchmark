@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from rom_benchmark.plotting import INK, line, new_figure, save, share_y
+from rom_benchmark.plotting import line, new_figure, save, share_y
 from rom_benchmark.results import REPO, read_results
 from rom_benchmark.tables import SPLITS, load_costs
 
@@ -41,9 +41,8 @@ if __name__ == "__main__":
         for r, xi, yi in zip(ranks, x, y):
             ax.annotate(f"rank {r}", (xi, yi), xytext=(7, 4), textcoords="offset points", fontsize=8)
         seeds = [m["windows"]["relative_l2"][WINDOW]["median"] for m in fno["splits"][split]["fno"]]
-        ax.axhline(np.mean(seeds), color=INK, linestyle=":", linewidth=1.5,
-                   label="FNO error (time not measured)")  # fmt: skip
-        ax.set(xscale="log", yscale="log", xlabel="time per run (ms)", xlim=(0.4, 200))
+        line(ax, [across_machines([c["fno"] for c in costs])], [np.mean(seeds)], 1, "FNO")
+        ax.set(xscale="log", yscale="log", xlabel="time per run (ms)", xlim=(0.4, 900))
         ax.set_title(f"{title} in viscosity", loc="left", fontsize=11)
     axes[0].set_ylabel(f"median relative L2 error on {WINDOW}")
     share_y(axes)

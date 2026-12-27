@@ -4,11 +4,14 @@ import math
 
 import numpy as np
 
-from rom_benchmark.benchmark import T
+from rom_benchmark import operations
+from rom_benchmark.benchmark import DT, POINTS, SAVE_EVERY, STORED_POINTS, T
 from rom_benchmark.coarse import cheapest, work
 from rom_benchmark.results import REPO, read_results
 
 SPLITS = {"test_interpolation": "Interpolation", "test_extrapolation": "Extrapolation"}
+# The grid of training.py, repeated here so that the tables do not need PyTorch.
+FNO_POINTS = 512
 COLUMNS = {
     "relative_l2": "Relative L2", "energy": "Energy", "slope": "Largest slope",
     "front": "Front position",
@@ -193,14 +196,16 @@ def cost_summary(data):
         "svd": _median(galerkin["svd"]), "assembly": _median(model["assembly"]),
         # Runs after which the reduced model has paid for its offline cost.
         "break_even": math.ceil(offline / (full - online)) if online < full else None,
+        "fno": _median(data["fno"]["online"]),
         "dmd_fit": _median(data["dmd"]["fit"]), "dmd_online": _median(data["dmd"]["online"]),
     }  # fmt: skip
 
 
 def cost_machine_tables(costs):
     online = [
-        "| Machine | Full solver (s) | POD-Galerkin (s) | Speedup | DMD forecast (s) |",
-        "|---" * 5 + "|",
+        "| Machine | Reference solver (s) | POD-Galerkin (s) | Speedup | FNO (s) | Speedup "
+        "| DMD forecast (s) |",
+        "|---" * 7 + "|",
     ]
     offline = [
         "| Machine | Training runs (s) | SVD (s) | Assembly (s) | Runs to break even | DMD fit (s) |",
@@ -210,7 +215,7 @@ def cost_machine_tables(costs):
         c = cost_summary(cost["data"])
         online.append(
             f"| {i}: {cost['provenance']['hardware']['cpu']} | {c['full']:.3f} | {c['online']:.3f} "
-            f"| {c['speedup']:.1f} | {c['dmd_online']:.1e} |"
+            f"| {c['speedup']:.1f} | {c['fno']:.3f} | {c['full'] / c['fno']:.1f} | {c['dmd_online']:.1e} |"
         )
         offline.append(
             f"| {i} | {c['generation']:.0f} | {c['svd']:.1f} | {c['assembly']:.3f} "
@@ -281,11 +286,10 @@ def coarse_match_table(entries, scores, costs):
     for method, value in scores.items():
         match = cheapest(entries, value)
         seconds = [_coarse_seconds(cost, match["config"]) for cost in costs]
-        online, factor = "not measured", "not measured"
-        if method == "POD-Galerkin":
-            own = [cost_summary(cost["data"])["online"] for cost in costs]
-            online = _range([1e3 * t for t in own], ".0f")
-            factor = _range([a / b for a, b in zip(own, seconds)], ".0f") + " times"
+        key = {"POD-Galerkin": "online", "FNO": "fno"}[method]
+        own = [cost_summary(cost["data"])[key] for cost in costs]
+        online = _range([1e3 * t for t in own], ".0f")
+        factor = _range([a / b for a, b in zip(own, seconds)], ".0f") + " times"
         rows.append(
             f"| {method} | {value:.1e} | {_describe(match['config'])} | {match['score']:.1e} "
             f"| {online} | {_range([1e3 * t for t in seconds], '.1f')} | {factor} |"
@@ -354,3 +358,60 @@ def coarse_page(text):
     text = replace_block(text, "match", coarse_match_table(entries, scores, costs))
     text = replace_block(text, "errors", coarse_error_table(rows))
     return replace_block(text, "strict", note)
+
+
+def operation_rows(costs, tuning_fno, grids):
+    """Label, stored numbers, operations and seconds per machine of every method."""
+    data = costs[0]["data"]
+    rank, galerkin = data["chosen"]["pod_galerkin"]["rank"], data["pod_galerkin"]
+    stored = next(e["bytes"] for e in galerkin["by_rank"] if e["rank"] == rank) // 8
+    c = data["chosen"]["fno"]
+    parameters = next(t["parameters"] for t in tuning_fno["training"] if t["config"] == c)
+    saves = round(2 * T / SAVE_EVERY)
+    summaries = [cost_summary(cost["data"]) for cost in costs]
+
+    def seconds(key):
+        return [s[key] for s in summaries]
+
+    def coarse(points):
+        config = {"points": points, "steps_per_save": 1}
+        count = operations.full_solver(points, 1, saves, STORED_POINTS)
+        return _describe(config), 0, count, [_coarse_seconds(cost, config) for cost in costs]
+
+    return [
+        (f"Reference solver, {POINTS} points", 0,
+         operations.full_solver(POINTS, round(SAVE_EVERY / DT), saves, POINTS), seconds("full")),
+        *(coarse(points) for points in grids),
+        (f"POD-Galerkin, rank {rank}", stored,
+         operations.pod_galerkin(rank, round(SAVE_EVERY / galerkin["dt"]), saves, STORED_POINTS),
+         seconds("online")),
+        ("FNO", parameters,
+         operations.fno(c["width"], c["modes"], c["layers"], FNO_POINTS, saves, STORED_POINTS),
+         seconds("fno")),
+        (f"DMD forecast, rank {data['chosen']['dmd']['rank']}", data["dmd"]["bytes"] // 8,
+         operations.dmd_forecast(data["chosen"]["dmd"]["rank"], saves // 2, STORED_POINTS),
+         seconds("dmd_online")),
+    ]  # fmt: skip
+
+
+def operations_table(rows):
+    lines = [
+        "| Method | Stored numbers | Operations (millions) | Relative to the reference "
+        "| Time (ms) | Operations per second (billions) |",
+        "|---" * 6 + "|",
+    ]
+    reference = rows[0][2]
+    for label, stored, count, seconds in rows:
+        lines.append(
+            f"| {label} | {stored} | {count / 1e6:.0f} | {count / reference:.2g} "
+            f"| {_range([1e3 * t for t in seconds], '.3g')} "
+            f"| {_range([count / t / 1e9 for t in seconds], '.1f')} |"
+        )
+    return "\n".join(lines)
+
+
+def operations_page(text):
+    """The page docs/operations.md with its table filled in."""
+    tuning = read_results(REPO / "results/tuning_fno.json")["data"]["fno"]
+    rows = operation_rows(load_costs(), tuning, (96, 192))
+    return replace_block(text, "operations", operations_table(rows))

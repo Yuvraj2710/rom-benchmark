@@ -1,7 +1,9 @@
 """Fill the tables in the docs from the results files."""
 
 from rom_benchmark.results import REPO
-from rom_benchmark.tables import coarse_page, cost_page, fno_page, fno_results_page, linear_results_page
+from rom_benchmark.tables import (
+    coarse_page, cost_page, fno_page, fno_results_page, linear_results_page, operations_page,
+)  # fmt: skip
 
 if __name__ == "__main__":
     pages = {
@@ -10,6 +12,7 @@ if __name__ == "__main__":
         "fno_results.md": fno_results_page,
         "cost.md": cost_page,
         "coarse_solver.md": coarse_page,
+        "operations.md": operations_page,
     }
     for name, fill in pages.items():
         page = REPO / "docs" / name
