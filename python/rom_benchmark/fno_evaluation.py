@@ -9,11 +9,10 @@ import torch
 from rom_benchmark.benchmark import SEED
 from rom_benchmark.datasets import DATA, checksum, load_split, times
 from rom_benchmark.evaluation import LAST, TEST_SPLITS, measure
-from rom_benchmark.fno import FNO
 from rom_benchmark.metrics import relative_l2
 from rom_benchmark.projection import by_window
 from rom_benchmark.training import (
-    Config, Stepper, coarsen, default_device, predict, refine, train,
+    Config, build, coarsen, default_device, predict, refine, train,
 )  # fmt: skip
 
 # None of these is the seed used for tuning, whose score helped to win the choice.
@@ -47,9 +46,9 @@ def load_stepper(run, folder=WEIGHTS, device=None):
     path = _path(folder, run["seed"])
     if checksum(path) != run["sha256"]:
         raise ValueError(f"{path} is not the file that was recorded")
-    config = Config(**run["config"])
-    stepper = Stepper(FNO(config.width, config.modes, config.layers), 1.0)
-    stepper.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+    weights = torch.load(path, map_location="cpu", weights_only=True)
+    stepper = build(Config(**run["config"]), weights["scale"])
+    stepper.load_state_dict(weights)
     return stepper.to(device or default_device())
 
 

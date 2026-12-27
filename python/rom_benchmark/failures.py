@@ -73,7 +73,7 @@ def one_step(stepper, fields, nu):
     """Prediction of the next saved time on the grid of the network."""
     device = stepper.scale.device
     with torch.no_grad():
-        return stepper(_tensor(coarsen(fields), device), _tensor(nu, device)).cpu().numpy()
+        return stepper(_tensor(coarsen(fields), device), _tensor(nu, device))[:, 0].cpu().numpy()
 
 
 def one_step_errors(stepper, u, nu):
