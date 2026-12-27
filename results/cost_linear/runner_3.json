@@ -1,0 +1,212 @@
+{
+  "data": {
+    "chosen": {
+      "dmd": {
+        "rank": 26
+      },
+      "pod_galerkin": {
+        "damping": 0.0,
+        "rank": 81
+      }
+    },
+    "dmd": {
+      "bytes": 426816,
+      "fit": {
+        "max": 0.007558304999975007,
+        "median": 0.007045400000038171,
+        "min": 0.007016265999936877,
+        "repeats": 15
+      },
+      "online": {
+        "max": 0.0012072279999983948,
+        "median": 0.0010851609999917855,
+        "min": 0.0010806329999013542,
+        "repeats": 15
+      }
+    },
+    "full": {
+      "dt": 0.002,
+      "online": {
+        "max": 0.253279,
+        "median": 0.251582,
+        "min": 0.250899,
+        "repeats": 15
+      },
+      "points": 2048
+    },
+    "load_average": {
+      "after": 0.7646484375,
+      "before": 0.42626953125
+    },
+    "pod_galerkin": {
+      "by_rank": [
+        {
+          "assembly": {
+            "max": 0.0009578440000268529,
+            "median": 0.0007641329999614754,
+            "min": 0.0007252410000546661,
+            "repeats": 3
+          },
+          "bytes": 96008,
+          "online": {
+            "max": 0.000659809,
+            "median": 0.000646885,
+            "min": 0.000625645,
+            "repeats": 15
+          },
+          "rank": 11
+        },
+        {
+          "assembly": {
+            "max": 0.001999464000050466,
+            "median": 0.001789242000086233,
+            "min": 0.0017833509999718444,
+            "repeats": 3
+          },
+          "bytes": 211008,
+          "online": {
+            "max": 0.00203905,
+            "median": 0.00191169,
+            "min": 0.00189027,
+            "repeats": 15
+          },
+          "rank": 21
+        },
+        {
+          "assembly": {
+            "max": 0.008176297000090926,
+            "median": 0.006543434999912279,
+            "min": 0.006291135999958897,
+            "repeats": 3
+          },
+          "bytes": 618608,
+          "online": {
+            "max": 0.00912084,
+            "median": 0.00893487,
+            "min": 0.00890211,
+            "repeats": 15
+          },
+          "rank": 41
+        },
+        {
+          "assembly": {
+            "max": 0.0207539610000822,
+            "median": 0.01824317399996289,
+            "min": 0.017678832999990846,
+            "repeats": 3
+          },
+          "bytes": 1423008,
+          "online": {
+            "max": 0.0339189,
+            "median": 0.0293781,
+            "min": 0.0261799,
+            "repeats": 15
+          },
+          "rank": 61
+        },
+        {
+          "assembly": {
+            "max": 0.03604281299999457,
+            "median": 0.0340738259999398,
+            "min": 0.0340552719999323,
+            "repeats": 3
+          },
+          "bytes": 2816208,
+          "online": {
+            "max": 0.0663131,
+            "median": 0.0659715,
+            "min": 0.0655201,
+            "repeats": 15
+          },
+          "rank": 81
+        },
+        {
+          "assembly": {
+            "max": 0.06217710199996418,
+            "median": 0.060822018000067146,
+            "min": 0.06070920899992416,
+            "repeats": 3
+          },
+          "bytes": 4990208,
+          "online": {
+            "max": 0.131194,
+            "median": 0.129731,
+            "min": 0.129358,
+            "repeats": 15
+          },
+          "rank": 101
+        },
+        {
+          "assembly": {
+            "max": 0.09279130400000213,
+            "median": 0.09243714499996258,
+            "min": 0.09233432399992125,
+            "repeats": 3
+          },
+          "bytes": 8137008,
+          "online": {
+            "max": 0.214782,
+            "median": 0.211521,
+            "min": 0.210591,
+            "repeats": 15
+          },
+          "rank": 121
+        },
+        {
+          "assembly": {
+            "max": 0.13673668299998099,
+            "median": 0.13213895100000173,
+            "min": 0.13165838599991275,
+            "repeats": 3
+          },
+          "bytes": 12448608,
+          "online": {
+            "max": 0.351522,
+            "median": 0.343706,
+            "min": 0.342319,
+            "repeats": 15
+          },
+          "rank": 141
+        }
+      ],
+      "dt": 0.01,
+      "svd": {
+        "max": 2.891887130999976,
+        "median": 2.879270914000017,
+        "min": 2.8682758190000186,
+        "repeats": 3
+      }
+    },
+    "training_runs": {
+      "count": 256,
+      "end_time": 2.0
+    }
+  },
+  "provenance": {
+    "cpp": {
+      "build_type": "Release",
+      "compiler": "GNU 13.3.0",
+      "eigen": "5.0.1",
+      "flags": "-O3 -DNDEBUG -ffp-contract=off"
+    },
+    "git": {
+      "dirty": false,
+      "tree": "18958e225b75a20be0137eb20409fcd63a1910b4"
+    },
+    "hardware": {
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "logical_cores": 4,
+      "machine": "x86_64",
+      "memory_bytes": 16760320000,
+      "system": "Linux 7.0.0-1020-azure"
+    },
+    "libraries": {
+      "numpy": "2.5.5",
+      "pydmd": "2025.8.1",
+      "scikit-learn": "1.10.0",
+      "torch": null
+    },
+    "python": "3.12.3",
+    "seed": 2026
+  }
+}
