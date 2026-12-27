@@ -1,5 +1,7 @@
 # rom-benchmark
 
+[![CI](https://github.com/Yuvraj2710/rom-benchmark/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yuvraj2710/rom-benchmark/actions/workflows/ci.yml?query=branch%3Amain)
+
 When is a surrogate model worth using instead of the solver it was trained on? This benchmark compares POD-Galerkin, dynamic mode decomposition (DMD) and the Fourier neural operator (FNO) on the one-dimensional viscous Burgers equation, for accuracy, cost and failure outside the training range.
 
 **For this problem, none of the three is worth using.** The same solver on a coarse grid is faster than POD-Galerkin and the FNO, needs no training data, and has a lower typical error inside the training range of viscosity. With a somewhat finer grid it is more accurate than every surrogate on every task and still faster.
