@@ -1,0 +1,42 @@
+name: Cost
+
+# Runs when started by hand, and when this file changes.
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/cost.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    # Times are only comparable within one machine, so every job measures all
+    # methods. The copies show how much the numbers vary between machines.
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2, 3, 4, 5]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build C++
+        run: cmake -S cpp -B build && cmake --build build --parallel 4
+      - name: Generate the datasets
+        run: uv run --locked python scripts/generate_data.py
+      - name: Wait until the load of the earlier steps has faded
+        run: |
+          for i in $(seq 60); do
+            awk '{exit !($1 < 0.5)}' /proc/loadavg && break
+            sleep 10
+          done
+          cat /proc/loadavg
+      - name: Measure
+        run: uv run --locked python scripts/measure_cost.py
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: cost-${{ matrix.copy }}
+          path: results/cost_linear.json
+          if-no-files-found: error
