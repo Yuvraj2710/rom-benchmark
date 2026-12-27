@@ -16,6 +16,8 @@ from rom_benchmark.tuning import score
 
 GRIDS = [64, 96, 128, 192, 256, 384, 512, 768, 1024]
 STEPS_PER_SAVE = [1, 2, 4, 10]
+# Saved times at the middle and the end of [0, T] and of (T, 2T].
+GROWTH_TIMES = [LAST // 2, LAST, 3 * LAST // 2, 2 * LAST]
 
 
 def configurations():
@@ -72,12 +74,19 @@ def coarse_study():
     for config in configurations():
         predicted = predict_coarse(validation[:, 0], nu, config, LAST)
         value = score(predicted[:, 1:], validation[:, 1:])
-        splits = {
-            name: measure(predict_coarse(np.array(t[:, 0]), test_nu, config), np.asarray(t))["windows"]
+        measured = {
+            name: measure(predict_coarse(np.array(t[:, 0]), test_nu, config), np.asarray(t))
             for name, (t, test_nu) in tests.items()
         }
-        entries.append(
-            {"config": config, "score": value if np.isfinite(value) else None, "splits": splits}
-        )
+        entries.append({
+            "config": config,
+            "score": value if np.isfinite(value) else None,
+            "splits": {name: m["windows"] for name, m in measured.items()},
+            # The whole curves of all configurations would make a large file.
+            "median_error_at": {
+                name: [m["relative_l2_over_time"]["median"][i] for i in GROWTH_TIMES]
+                for name, m in measured.items()
+            },
+        })  # fmt: skip
         print(config, f"{value:.2e}", flush=True)
     return {"output_points": STORED_POINTS, "entries": entries}
