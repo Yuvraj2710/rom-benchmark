@@ -16,13 +16,15 @@ def test_no_viscosity_appears_in_two_splits():
     for a, b in combinations(nu, 2):
         gaps = np.abs(nu[a][:, np.newaxis] - nu[b])
         assert gaps.min() > 1e-5, (a, b)
-    assert nu["test_extrapolation"].max() < nu["train"].min()
+    for name in ("test_extrapolation", "new_test_extrapolation"):
+        assert nu[name].max() < nu["train"].min()
 
 
-def test_only_the_two_test_splits_share_fields():
+def test_only_the_two_splits_of_a_test_pair_share_fields():
     streams = {name: s["field_split"] for name, s in SPLITS.items()}
     assert streams["test_interpolation"] == streams["test_extrapolation"]
-    assert len(set(streams.values())) == 3
+    assert streams["new_test_interpolation"] == streams["new_test_extrapolation"]
+    assert len(set(streams.values())) == 4
 
 
 def test_same_bytes_for_any_number_of_threads(tmp_path):
@@ -32,7 +34,7 @@ def test_same_bytes_for_any_number_of_threads(tmp_path):
     assert one == three
 
 
-@pytest.mark.parametrize("name", SPLITS)
+@pytest.mark.parametrize("name", read_results(MANIFEST)["data"])
 def test_first_run_matches_the_recorded_dataset(name, tmp_path):
     generate_split(name, tmp_path, count=1)
     u, _ = load_split(name, tmp_path)
