@@ -2,7 +2,8 @@ import pytest
 
 from rom_benchmark.results import REPO
 from rom_benchmark.tables import (
-    _seeds_cell, fno_page, fno_results_page, fno_tuning_table, linear_results_page, replace_block,
+    _seeds_cell, cost_page, cost_summary, fno_page, fno_results_page, fno_tuning_table,
+    linear_results_page, replace_block,
 )  # fmt: skip
 
 
@@ -12,6 +13,7 @@ from rom_benchmark.tables import (
         ("linear_results.md", linear_results_page),
         ("fno.md", fno_page),
         ("fno_results.md", fno_results_page),
+        ("cost.md", cost_page),
     ],
 )
 def test_committed_page_matches_the_results(name, fill):
@@ -44,3 +46,25 @@ def test_seeds_cell_shows_spread_worst_run_and_failures():
     assert _seeds_cell(good) == "2.0e-01 ± 1e-01 / 3.0e+00"
     bad = {"median": None, "max": None, "broken": 40}
     assert _seeds_cell([*good, bad]) == "infinite / infinite (40 broken)"
+
+
+def test_break_even_counts_training_data_and_is_absent_when_never_faster():
+    def data(online):
+        def time(seconds):
+            return {"median": seconds}
+
+        by_rank = [{"rank": 5, "assembly": time(1.0), "online": time(online)}]
+        return {
+            "chosen": {"pod_galerkin": {"rank": 5}},
+            "full": {"online": time(2.0)},
+            "pod_galerkin": {"svd": time(3.0), "by_rank": by_rank},
+            "dmd": {"fit": time(0.1), "online": time(0.1)},
+            "training_runs": {"count": 10, "end_time": 2.0},
+        }
+
+    # Ten runs to T cost 10 s. With SVD and assembly 14 s, saving 1.5 s per run.
+    summary = cost_summary(data(0.5))
+    assert summary["generation"] == 10
+    assert summary["speedup"] == 4
+    assert summary["break_even"] == 10
+    assert cost_summary(data(2.5))["break_even"] is None

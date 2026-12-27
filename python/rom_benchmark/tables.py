@@ -1,7 +1,10 @@
 """Markdown tables written from results files into marked places in the docs."""
 
+import math
+
 import numpy as np
 
+from rom_benchmark.benchmark import T
 from rom_benchmark.results import REPO, read_results
 
 SPLITS = {"test_interpolation": "Interpolation", "test_extrapolation": "Extrapolation"}
@@ -162,3 +165,85 @@ def fno_results_page(text):
     for name, content in blocks.items():
         text = replace_block(text, name, content)
     return text
+
+
+def load_costs():
+    """One results file per machine."""
+    paths = sorted((REPO / "results/cost_linear").glob("*.json"))
+    return [read_results(path) for path in paths]
+
+
+def _median(timing):
+    return timing["median"]
+
+
+def cost_summary(data):
+    """Costs of the chosen models on one machine, in seconds, with the derived numbers."""
+    rank = data["chosen"]["pod_galerkin"]["rank"]
+    galerkin = data["pod_galerkin"]
+    model = next(entry for entry in galerkin["by_rank"] if entry["rank"] == rank)
+    full, online = _median(data["full"]["online"]), _median(model["online"])
+    training = data["training_runs"]
+    # A run has equal steps, so its time is proportional to its end time.
+    generation = training["count"] * full * training["end_time"] / (2 * T)
+    offline = generation + _median(galerkin["svd"]) + _median(model["assembly"])
+    return {
+        "full": full, "online": online, "speedup": full / online, "generation": generation,
+        "svd": _median(galerkin["svd"]), "assembly": _median(model["assembly"]),
+        # Runs after which the reduced model has paid for its offline cost.
+        "break_even": math.ceil(offline / (full - online)) if online < full else None,
+        "dmd_fit": _median(data["dmd"]["fit"]), "dmd_online": _median(data["dmd"]["online"]),
+    }  # fmt: skip
+
+
+def cost_machine_tables(costs):
+    online = [
+        "| Machine | Full solver (s) | POD-Galerkin (s) | Speedup | DMD forecast (s) |",
+        "|---" * 5 + "|",
+    ]
+    offline = [
+        "| Machine | Training runs (s) | SVD (s) | Assembly (s) | Runs to break even | DMD fit (s) |",
+        "|---" * 6 + "|",
+    ]
+    for i, cost in enumerate(costs, start=1):
+        c = cost_summary(cost["data"])
+        online.append(
+            f"| {i}: {cost['provenance']['hardware']['cpu']} | {c['full']:.3f} | {c['online']:.3f} "
+            f"| {c['speedup']:.1f} | {c['dmd_online']:.1e} |"
+        )
+        offline.append(
+            f"| {i} | {c['generation']:.0f} | {c['svd']:.1f} | {c['assembly']:.3f} "
+            f"| {c['break_even'] or 'never'} | {c['dmd_fit']:.1e} |"
+        )
+    return "\n".join(online), "\n".join(offline)
+
+
+def _speedup(value):
+    return f"{value:.0f}" if value >= 10 else f"{value:.1f}"
+
+
+def cost_rank_table(costs):
+    """Ranges over machines of the median times."""
+    rows = [
+        "| Rank | Stored model (MB) | Time per run (s) | Speedup over the full solver |",
+        "|---" * 4 + "|",
+    ]
+    fulls = [_median(cost["data"]["full"]["online"]) for cost in costs]
+    for entries in zip(*(cost["data"]["pod_galerkin"]["by_rank"] for cost in costs), strict=True):
+        times = [_median(entry["online"]) for entry in entries]
+        speedups = [full / time for full, time in zip(fulls, times)]
+        rows.append(
+            f"| {entries[0]['rank']} | {entries[0]['bytes'] / 1e6:.2f} "
+            f"| {min(times):.4f} to {max(times):.4f} "
+            f"| {_speedup(min(speedups))} to {_speedup(max(speedups))} |"
+        )
+    return "\n".join(rows)
+
+
+def cost_page(text):
+    """The page docs/cost.md with its tables filled in."""
+    costs = load_costs()
+    online, offline = cost_machine_tables(costs)
+    text = replace_block(text, "online", online)
+    text = replace_block(text, "offline", offline)
+    return replace_block(text, "ranks", cost_rank_table(costs))
