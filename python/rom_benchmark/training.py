@@ -23,8 +23,9 @@ class Config:
     layers: int
     rate: float
     epochs: int
-    # Saved times that one call predicts. Records without it are from networks with one.
-    saves_per_call: int = 1
+    # Records of version 1.0.0 do not have the settings below. The defaults describe them.
+    saves_per_call: int = 1  # saved times that one call predicts
+    conserve_mean: bool = False
 
 
 class Stepper(nn.Module):
@@ -34,19 +35,23 @@ class Stepper(nn.Module):
     the field itself would spend its accuracy on reproducing its input.
     """
 
-    def __init__(self, network, scale):
+    def __init__(self, network, scale, conserve_mean=False):
         super().__init__()
         self.network = network
+        self.conserve_mean = conserve_mean
         self.register_buffer("scale", torch.as_tensor(scale, dtype=torch.float32))
 
     def forward(self, u, nu):
-        return u[:, None] + self.scale.reshape(-1, 1) * self.network(u, nu)
+        change = self.network(u, nu)
+        if self.conserve_mean:
+            change = change - change.mean(dim=-1, keepdim=True)
+        return u[:, None] + self.scale.reshape(-1, 1) * change
 
 
 def build(config, scale):
     """The untrained network of a configuration. scale has one value per predicted time."""
     network = FNO(config.width, config.modes, config.layers, config.saves_per_call)
-    return Stepper(network, scale)
+    return Stepper(network, scale, config.conserve_mean)
 
 
 def default_device():
@@ -144,7 +149,8 @@ def train(u, nu, config, seed, device=None):
         "parameters": parameter_count(stepper),
         "optimizer_steps": steps,
         "seconds": seconds,
-        # The last pass may be cut short. JSON has no NaN. None marks an epoch in which training broke down.
+        # The last pass may be cut short.
+        # JSON has no NaN. None marks an epoch in which training broke down.
         "loss_per_epoch": [x if np.isfinite(x) else None for x in history],
     }
 

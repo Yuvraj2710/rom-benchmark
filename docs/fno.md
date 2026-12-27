@@ -41,6 +41,14 @@ Each run records its configuration, seed, device, number of parameters, optimize
 
 The model starts from the initial field and is applied to its own output, 100 times to reach T and 200 times to reach 2T. It never sees a later snapshot of the run it predicts. Errors therefore accumulate, and a small one-step loss does not guarantee a small error after many steps. The model is not told that the mean of the field is conserved or that its energy must fall.
 
+## Conserving the mean
+
+The equation keeps the mean of the field constant. The network of version 1.0.0 is not told this. One setting changes it, and it is off in all results of version 1.0.0.
+
+- **`conserve_mean`** subtracts the mean of the predicted change. The mean of the field then stays constant up to rounding, whatever the weights are.
+
+Whether this lowers the error has not been measured yet.
+
 ## Several saved times per call
 
 `saves_per_call` sets how many saved times one call predicts. All results of version 1.0.0 use one. With more, the last layer has one output channel per time, and the next call starts from the last predicted field.
