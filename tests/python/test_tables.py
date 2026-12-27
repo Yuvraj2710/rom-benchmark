@@ -2,9 +2,10 @@ import pytest
 
 from rom_benchmark.results import REPO
 from rom_benchmark.tables import (
-    SPLITS, _seeds_cell, coarse_page, cost_page, cost_summary, dominating, fno_page, fno_results_page, fno_tuning_table,
-    linear_results_page, replace_block,
+    FNO_POINTS, SPLITS, _seeds_cell, coarse_page, cost_page, cost_summary, dominating, fno_page, fno_results_page, fno_tuning_table,
+    linear_results_page, operations_page, replace_block,
 )  # fmt: skip
+from rom_benchmark.training import GRID
 
 
 @pytest.mark.parametrize(
@@ -15,6 +16,7 @@ from rom_benchmark.tables import (
         ("fno_results.md", fno_results_page),
         ("cost.md", cost_page),
         ("coarse_solver.md", coarse_page),
+        ("operations.md", operations_page),
     ],
 )
 def test_committed_page_matches_the_results(name, fill):
@@ -59,6 +61,7 @@ def test_break_even_counts_training_data_and_is_absent_when_never_faster():
             "chosen": {"pod_galerkin": {"rank": 5}},
             "full": {"online": time(2.0)},
             "pod_galerkin": {"svd": time(3.0), "by_rank": by_rank},
+            "fno": {"online": time(1.0)},
             "dmd": {"fit": time(0.1), "online": time(0.1)},
             "training_runs": {"count": 10, "end_time": 2.0},
         }
@@ -84,3 +87,7 @@ def test_dominating_needs_every_median_and_maximum_to_be_lower():
     reference = {s: {"windows": {"relative_l2": errors(0.1, 0.5)}} for s in SPLITS}
     entries = [entry(64, 0.01, 0.6), entry(256, 0.01, 0.1), entry(128, 0.05, 0.4)]
     assert dominating(entries, reference) == entries[2]
+
+
+def test_the_tables_count_the_fno_on_its_own_grid():
+    assert FNO_POINTS == GRID

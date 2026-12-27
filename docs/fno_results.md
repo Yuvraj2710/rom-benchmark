@@ -54,7 +54,7 @@ Relative L2 error, median and maximum over the runs.
 | 2031 | 1500 | 126 / 113 | 2.7e-04 / 2.5e-03 | 3.6e-04 / 5.9e-03 | 8.1e-03 / 5.0e-02 | 1.5e-02 / 9.2e-02 |
 <!-- end seeds -->
 
-The training times were measured while other programs used the machine, as the load averages on 8 cores show. They are not a clean cost measurement.
+The training times were measured while other programs used the machine, as the load averages on 8 cores show. They are not a clean cost measurement. The time of a prediction is in [cost.md](cost.md).
 
 ## What the results show
 
