@@ -1,5 +1,6 @@
 import pytest
 
+from rom_benchmark.comparison import comparison_page
 from rom_benchmark.results import REPO
 from rom_benchmark.tables import (
     FNO_POINTS, SPLITS, _seeds_cell, coarse_page, cost_page, cost_summary, dominating, fno_page, fno_results_page, fno_tuning_table,
@@ -17,6 +18,7 @@ from rom_benchmark.training import GRID
         ("cost.md", cost_page),
         ("coarse_solver.md", coarse_page),
         ("operations.md", operations_page),
+        ("comparison.md", comparison_page),
     ],
 )
 def test_committed_page_matches_the_results(name, fill):
