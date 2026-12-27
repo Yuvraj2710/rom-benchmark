@@ -8,6 +8,7 @@ from rom_benchmark.burgers import grid
 from rom_benchmark.datasets import SAVES
 from rom_benchmark.evaluation import LAST
 from rom_benchmark.fno_evaluation import train_seeds
+from rom_benchmark.results import REPO, read_results
 from rom_benchmark.training import GRID, Config
 from rom_benchmark.training_size import DRAWS, SIZES, same_steps, study, subset, train_part
 
@@ -72,3 +73,46 @@ def test_study_reports_every_size_and_draw(fields, tmp_path, monkeypatch):
     # The waves span two modes, which every subset contains.
     assert result["errors"][4]["linear"][0]["projection"]["max"] < 1e-10
     json.dumps(result, allow_nan=False)
+
+
+@pytest.fixture(scope="module")
+def results():
+    return read_results(REPO / "results/training_size.json")["data"]
+
+
+def medians(results, method):
+    """Medians of every draw, smallest size first."""
+    ordered = [results["errors"][size] for size in sorted(results["errors"], key=int)]
+    if method == "fno":
+        return [[e["median"] for e in errors["fno"]] for errors in ordered]
+    return [[e[method]["median"] for e in errors["linear"]] for errors in ordered]
+
+
+def test_statements_about_the_fno_hold(results):
+    fno = medians(results, "fno")
+    assert all(max(more) < min(fewer) for fewer, more in zip(fno, fno[1:]))
+    assert 9 < np.mean(fno[0]) / np.mean(fno[-1]) < 13
+    gains = [np.mean(fewer) / np.mean(more) for fewer, more in zip(fno, fno[1:])]
+    assert min(gains) == gains[-1]
+
+
+def test_statements_about_pod_galerkin_hold(results):
+    galerkin, projection = medians(results, "pod_galerkin"), medians(results, "projection")
+    means = [np.mean(m) for m in galerkin]
+    assert means == sorted(means)
+    assert max(galerkin[0]) - min(galerkin[0]) > max(means) - min(means)
+    assert sum(m < galerkin[-1][0] for m in galerkin[0]) == 2
+    assert max(galerkin[0]) < min(medians(results, "fno")[-1])
+    assert all(g < 1.1 * p for a, b in zip(galerkin, projection) for g, p in zip(a, b))
+    first, last = (results["errors"][n] for n in ("32", "256"))
+    worst = [e["pod_galerkin"]["max"] for e in first["linear"]]
+    assert max(e["max"] for e in last["fno"]) < min(worst)
+    assert max(e["max"] for e in last["fno"]) < last["linear"][0]["pod_galerkin"]["max"]
+
+
+def test_the_loss_is_lowest_with_the_fewest_runs(results):
+    full = read_results(REPO / "results/training_fno.json")["data"]["runs"]
+    mean = {n: np.mean([r["loss_per_epoch"][-1] for r in t]) for n, t in results["trainings"].items()}
+    mean["256"] = np.mean([r["loss_per_epoch"][-1] for r in full if r["seed"] in results["draws"]])
+    assert mean["32"] < mean["64"] < mean["128"] < mean["256"]
+    assert {r["optimizer_steps"] for t in results["trainings"].values() for r in t} == {40000}

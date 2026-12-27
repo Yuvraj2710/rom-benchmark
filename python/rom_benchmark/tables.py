@@ -6,6 +6,7 @@ import numpy as np
 
 from rom_benchmark import operations
 from rom_benchmark.benchmark import DT, POINTS, SAVE_EVERY, STORED_POINTS, T
+from rom_benchmark.benchmark import SPLITS as SPLIT_SETTINGS
 from rom_benchmark.coarse import cheapest, work
 from rom_benchmark.results import REPO, read_results
 
@@ -415,3 +416,42 @@ def operations_page(text):
     tuning = read_results(REPO / "results/tuning_fno.json")["data"]["fno"]
     rows = operation_rows(load_costs(), tuning, (96, 192))
     return replace_block(text, "operations", operations_table(rows))
+
+
+def training_size_table(data):
+    """Median and maximum over validation runs, one value per draw of the training runs."""
+
+    def cell(summaries, key):
+        values = ["infinite" if s[key] is None else f"{s[key]:.1e}" for s in summaries]
+        return ", ".join(values)
+
+    methods = {"POD-Galerkin": "pod_galerkin", "Projection (best possible)": "projection"}
+    rows = ["| Training runs | Method | Median | Maximum |", "|---|---|---|---|"]
+    for size, errors in sorted(data["errors"].items(), key=lambda item: int(item[0])):
+        summaries = {label: [e[key] for e in errors["linear"]] for label, key in methods.items()}
+        summaries["FNO"] = errors["fno"]
+        rows += [
+            f"| {size} | {label} | {cell(s, 'median')} | {cell(s, 'max')} |"
+            for label, s in summaries.items()
+        ]
+    return "\n".join(rows)
+
+
+def training_loss_table(data, full):
+    """Loss of the FNO after its last epoch, on the pairs it was trained on."""
+    trainings = {int(size): runs for size, runs in data["trainings"].items()}
+    full = [run for run in full if run["seed"] in data["draws"]]
+    trainings[SPLIT_SETTINGS["train"]["count"]] = full
+    rows = ["| Training runs | Epochs | Loss after the last epoch |", "|---|---|---|"]
+    for size, runs in sorted(trainings.items()):
+        losses = ", ".join(f"{run['loss_per_epoch'][-1]:.1e}" for run in runs)
+        rows.append(f"| {size} | {runs[0]['config']['epochs']} | {losses} |")
+    return "\n".join(rows)
+
+
+def training_size_page(text):
+    """The page docs/training_size.md with its tables filled in."""
+    data = read_results(REPO / "results/training_size.json")["data"]
+    full = read_results(REPO / "results/training_fno.json")["data"]["runs"]
+    text = replace_block(text, "errors", training_size_table(data))
+    return replace_block(text, "loss", training_loss_table(data, full))

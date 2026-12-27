@@ -27,6 +27,7 @@ Errors are medians over 64 test runs, for the FNO averaged over five training se
 - **POD-Galerkin** is the most accurate surrogate overall. Its error is almost entirely that of its basis, which has too few modes for steep fronts. It is faster than the accurate reference solver, but not faster than a solver of equal accuracy ([cost](docs/coarse_solver.md)).
 - **The FNO** places fronts best inside the training range without knowing the equation. It does the most arithmetic and is slower than the reference solver on one thread. Its error grows for low viscosities and for fronts steeper than those in training.
 - **DMD** can only continue a run that it has already seen. It is good for short forecasts and fails when the later flow contains new shapes.
+- **The FNO needs far more data than POD-Galerkin.** Its typical error falls by about a factor of ten from 32 to 256 training runs, while that of POD-Galerkin does not fall ([training size](docs/training_size.md)).
 - **Lower viscosity is much harder than later time** for POD-Galerkin and the FNO.
 
 [Why the worst runs fail](docs/failures.md) tests an explanation for each method and lists the ones that were rejected.
@@ -81,6 +82,7 @@ run scripts/evaluate_fno.py
 run scripts/study_coarse.py
 run scripts/study_failures.py
 run scripts/retest_models.py
+run scripts/study_training_size.py  # hours, even on a GPU
 ```
 
 The cost measurement is `scripts/measure_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs it on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
