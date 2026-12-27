@@ -28,7 +28,7 @@ Errors are medians over 64 test runs, for the FNO averaged over five training se
 
 [Why the worst runs fail](docs/failures.md) tests an explanation for each method and lists the ones that were rejected.
 
-A smooth, periodic, one-dimensional problem is the best case for a spectral solver. The result does not carry over to flows where one solver step is expensive.
+A smooth, periodic, one-dimensional problem is the best case for a spectral solver. The result does not carry over to flows where one solver step is expensive. [What this benchmark does not show](docs/limitations.md) lists this and the other limits.
 
 ## How far the numbers can be trusted
 
