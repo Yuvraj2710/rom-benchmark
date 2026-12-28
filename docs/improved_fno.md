@@ -34,6 +34,8 @@ The 20 percent stand for the effect of the seed. The published configuration, tr
 
 The chosen configuration is trained on all training runs with five seeds that were not used before, 2032 to 2036. It is then measured once on the two new test splits and compared with version 1.0.0, also if it is not better. If the published configuration wins, there is nothing new to test, and the result is that none of the changes helped.
 
+The search left one thing open: when a difference in this last test counts. The following was added after the search and before the first of the five trainings. For each task and error, the medians over the runs are averaged over the seeds. One model is called better only if its average is lower by more than two standard deviations over the seeds of either model, as in [comparison.md](comparison.md). All tasks and errors are reported, not only those with a clear result.
+
 ## What this search cannot show
 
 - One seed per configuration cannot separate small differences. The rule for ties limits the damage but does not remove it.
