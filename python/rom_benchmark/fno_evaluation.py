@@ -52,10 +52,10 @@ def load_stepper(run, folder=WEIGHTS, device=None):
     return stepper.to(device or default_device())
 
 
-def evaluate(runs, folder=WEIGHTS, device=None):
+def evaluate(runs, folder=WEIGHTS, device=None, names=TEST_SPLITS):
     """Test errors of every seed, and the error of the grid the FNO works on."""
     splits = {}
-    for name in TEST_SPLITS:
+    for name in names:
         u, nu = load_split(name)
         u = np.asarray(u)
         splits[name] = {
