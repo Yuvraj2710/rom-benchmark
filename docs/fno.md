@@ -50,6 +50,15 @@ The equation keeps the mean of the field constant, and its energy can only fall.
 
 Whether they lower the error has not been measured yet.
 
+## Training on rollouts
+
+The network is trained on single calls and then applied to its own output many times. `calls_per_example` lets training do the same: the network is called that many times in a row, each time on its own last output, and the loss is the mean over all predicted times. The gradient passes through all calls. All results of version 1.0.0 use one call.
+
+- **Same number of optimizer steps, not the same work.** The training time grows in proportion to the number of calls. The time per prediction does not change.
+- **The gain may be small.** The errors of the published network add up over a run but are not amplified ([failures.md](failures.md)), and a rollout helps most against errors that grow.
+
+Whether this changes the accuracy has not been measured yet.
+
 ## Several saved times per call
 
 `saves_per_call` sets how many saved times one call predicts. All results of version 1.0.0 use one. With more, the last layer has one output channel per time, and the next call starts from the last predicted field.

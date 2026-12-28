@@ -7,7 +7,8 @@ import torch
 from rom_benchmark.burgers import grid, solve
 from rom_benchmark.metrics import energy_error, relative_l2
 from rom_benchmark.training import (
-    GRID, Config, Stepper, build, coarsen, energy_loss, predict, refine, relative_loss, train,
+    GRID, Config, Stepper, build, coarsen, energy_loss, predict, refine, relative_loss, roll,
+    train,
 )  # fmt: skip
 
 TINY = Config(width=8, modes=8, layers=2, rate=1e-2, epochs=50)
@@ -183,3 +184,38 @@ def test_the_energy_term_lowers_the_energy_error(runs):
         return np.mean(np.abs(energy_error(predicted.astype(float), runs[:, 1:])))
 
     assert error(10.0) < 0.7 * error(0.0)
+
+
+def test_the_gradient_passes_through_every_call_of_a_rollout():
+    class Growth(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.rate = torch.nn.Parameter(torch.tensor(0.5))
+
+        def forward(self, u, nu):
+            return self.rate * u[:, None]
+
+    network = Growth()
+    fields = roll(Stepper(network, 1.0), torch.ones(1, 1), torch.ones(1), 3)
+    assert fields[0, :, 0].tolist() == pytest.approx([1.5, 1.5**2, 1.5**3])
+    fields[0, -1, 0].backward()
+    assert network.rate.grad.item() == pytest.approx(3 * 1.5**2)
+
+
+@pytest.mark.parametrize("ahead", [1, 2])
+def test_training_on_rollouts(runs, trained, ahead):
+    config = replace(TINY, calls_per_example=3, saves_per_call=ahead)
+    stepper, record = train(runs, NU, config, seed=1, device="cpu")
+    assert record["optimizer_steps"] == trained[1]["optimizer_steps"]
+    assert stepper.scale.numel() == ahead
+    unseen = small_runs([0.5, 1.5, 2.5, 3.5])
+    error = relative_l2(predict(stepper, unseen[:, 0], NU, saves=20), unseen)
+    persistence = relative_l2(unseen[:, :1], unseen)
+    assert np.all(np.median(error, axis=0)[1:] < 0.5 * np.median(persistence, axis=0)[1:])
+
+
+def test_the_longest_rollout_uses_the_last_saved_time(runs):
+    config = replace(TINY, epochs=1, calls_per_example=5, saves_per_call=4)
+    # One starting field per run is left, and its last target is the last field.
+    _, record = train(runs, NU, config, seed=1, device="cpu")
+    assert all(np.isfinite(record["loss_per_epoch"]))
