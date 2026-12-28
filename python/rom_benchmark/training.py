@@ -27,6 +27,7 @@ class Config:
     saves_per_call: int = 1  # saved times that one call predicts
     conserve_mean: bool = False
     energy_weight: float = 0.0  # of the energy error in the loss
+    calls_per_example: int = 1  # length of the rollouts in training
 
 
 class Stepper(nn.Module):
@@ -53,6 +54,15 @@ def build(config, scale):
     """The untrained network of a configuration. scale has one value per predicted time."""
     network = FNO(config.width, config.modes, config.layers, config.saves_per_call)
     return Stepper(network, scale, config.conserve_mean)
+
+
+def roll(stepper, u, nu, calls):
+    """Fields [batch, time, x] from repeated calls, each starting from the last field."""
+    fields = []
+    for _ in range(calls):
+        fields.append(stepper(u, nu))
+        u = fields[-1][:, -1]
+    return torch.cat(fields, dim=1)
 
 
 def default_device():
@@ -106,9 +116,9 @@ def train(u, nu, config, seed, device=None):
     Validation data plays no part here. The weights after the last epoch are
     the result, so nothing is selected inside a run.
 
-    An epoch is one pass over the starting fields. A network that predicts
-    several times has slightly fewer of them, because its last target must lie
-    in the data. It still takes the optimizer steps of a network with one.
+    An epoch is one pass over the starting fields. With several target times
+    there are slightly fewer of them, because the last target must lie in the
+    data. The number of optimizer steps does not depend on this.
     """
     device = device or default_device()
     fields = coarsen(u)
@@ -123,10 +133,11 @@ def train(u, nu, config, seed, device=None):
         stepper = build(config, scale).to(device)
     shuffle = torch.Generator().manual_seed(seed)
     fields, viscosity = _tensor(fields, device), _tensor(nu, device)
-    starts = saves - ahead + 1
+    reach = ahead * config.calls_per_example
+    starts = saves - reach + 1
     count = runs * starts
     steps = config.epochs * -(-runs * saves // BATCH)
-    offsets = torch.arange(1, ahead + 1, device=device)
+    offsets = torch.arange(1, reach + 1, device=device)
     optimizer = torch.optim.Adam(stepper.parameters(), lr=config.rate)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps)
     losses, done = [], 0
@@ -139,7 +150,7 @@ def train(u, nu, config, seed, device=None):
             run = (pairs // starts).to(device)
             step = (pairs % starts).to(device)
             targets = fields[run[:, None], step[:, None] + offsets]
-            predicted = stepper(fields[run, step], viscosity[run])
+            predicted = roll(stepper, fields[run, step], viscosity[run], config.calls_per_example)
             loss = relative_loss(predicted, targets)
             if config.energy_weight:
                 loss = loss + config.energy_weight * energy_loss(predicted, targets)
@@ -170,11 +181,9 @@ def predict(stepper, initial, nu, saves=SAVES):
     """Fields u[run, time, x] from the initial fields alone, on their own grid."""
     device = stepper.scale.device
     u, viscosity = _tensor(coarsen(initial), device), _tensor(nu, device)
-    states, known = [u[:, None]], 0
+    calls = -(-saves // stepper.scale.numel())
     with torch.no_grad():
-        while known < saves:
-            states.append(stepper(states[-1][:, -1], viscosity))
-            known += states[-1].shape[1]
-    # The last call may reach beyond the last time asked for.
-    rollout = torch.cat(states, dim=1)[:, : saves + 1].cpu().numpy().astype(float)
+        # The last call may reach beyond the last time asked for.
+        later = roll(stepper, u, viscosity, calls)[:, :saves]
+    rollout = torch.cat([u[:, None], later], dim=1).cpu().numpy().astype(float)
     return refine(rollout, initial.shape[-1])
