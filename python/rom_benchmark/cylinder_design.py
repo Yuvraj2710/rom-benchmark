@@ -106,9 +106,17 @@ def resolution_study(end, pool):
     reference = list(pool.map(lambda i: fields(FINEST, i), numbers))
     flow.energy_factors  # computed once here and not by several threads
 
+    def worst(case, i):
+        """None if the solution blows up."""
+        try:
+            return float(np.max(velocity_error(flow, fields(case, i), reference[i])))
+        except RuntimeError as error:
+            if "not finite" not in str(error):
+                raise
+            return None
+
     def errors(case):
-        found = pool.map(lambda i: velocity_error(flow, fields(case, i), reference[i]), numbers)
-        return [float(np.max(e)) for e in found]
+        return list(pool.map(lambda i: worst(case, i), numbers))
 
     def series(name, values, case):
         return {name: list(values), "errors": [errors(case(v)) for v in values]}
@@ -124,7 +132,10 @@ def resolution_study(end, pool):
 
 def coarsest(series, name):
     """None means that no candidate meets the tolerance."""
-    return next((v for v, e in zip(series[name], series["errors"]) if max(e) < TOLERANCE), None)
+    for value, errors in zip(series[name], series["errors"]):
+        if None not in errors and max(errors) < TOLERANCE:
+            return value
+    return None
 
 
 def design_study():

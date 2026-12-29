@@ -40,3 +40,5 @@ def test_the_coarsest_setting_within_the_tolerance_wins():
     good, bad = TOLERANCE / 2, TOLERANCE * 2
     assert coarsest({"rings": [1, 2, 3], "errors": [[good, bad], [good, good], [good]]}, "rings") == 2
     assert coarsest({"rings": [1], "errors": [[bad]]}, "rings") is None
+    # A run that blew up has no error, and its setting is never chosen.
+    assert coarsest({"rings": [1, 2], "errors": [[good, None], [good]]}, "rings") == 2
