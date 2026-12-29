@@ -23,7 +23,7 @@ struct CylinderForces {
   double drag, lift;  // coefficients, with the diameter as reference length
 };
 
-// Vorticity and streamfunction, Fourier in the angle, second-order differences
+// Vorticity and streamfunction, Fourier in the angle, fourth-order differences
 // in log(r), second-order backward differences in time.
 // docs/cylinder_solver.md explains the choice.
 class CylinderSolver {
@@ -66,18 +66,20 @@ class CylinderSolver {
     void solve(Modes& values) const;
   };
   // Implicit diffusion for one weight of the new time level, and the response
-  // to vorticity at the wall that is needed for the no-slip condition.
+  // to vorticity at the wall that is needed for the conditions there.
   struct Diffusion {
     Tridiagonal matrix;
     Modes response;
-    Eigen::ArrayXcd slip;
+    Eigen::ArrayXcd wall;
   };
 
   Diffusion diffusion(double weight) const;
   Modes poisson(const Modes& vorticity, double stream) const;
-  Eigen::ArrayXcd wall_slip(const Modes& vorticity, const Modes& streamfunction) const;
+  Eigen::ArrayXcd wall_condition(const Modes& vorticity, const Modes& streamfunction) const;
   Modes explicit_terms() const;
-  Modes radial_difference(const Modes& f) const;
+  Modes averaged(const Modes& g) const;
+  Eigen::ArrayXcd wall_derivative(const Modes& f) const;
+  Modes radial_derivative(const Modes& f) const;
   Field to_grid(const Modes& modes) const;
   Modes to_modes(const Field& field) const;
   void step();

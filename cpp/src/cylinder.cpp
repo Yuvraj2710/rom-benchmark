@@ -62,73 +62,99 @@ CylinderSolver::CylinderSolver(const CylinderConfig& config)
       first_{{0, 0}, {}, {}},
       later_{{0, 0}, {}, {}} {
   fft_.SetFlag(Eigen::FFT<double>::HalfSpectrum);
-  const double h2 = spacing_ * spacing_;
+  const double part = spacing_ * spacing_ / 12.0;
   const int last = config_.rings - 1;
-  laplace_.lower.rightCols(last) = 1.0 / h2;
-  laplace_.upper.middleCols(1, last - 1) = 1.0 / h2;
-  for (int j = 1; j <= last; ++j) laplace_.diagonal.col(j) = -2.0 / h2 - wavenumbers_.square();
+  const Eigen::ArrayXd squares = wavenumbers_.square();
+  for (int j = 1; j <= last; ++j) {
+    laplace_.lower.col(j) = laplace_.upper.col(j) = 1.0 - part * squares;
+    laplace_.diagonal.col(j) = -2.0 - 10.0 * part * squares;
+  }
   laplace_.diagonal.col(0) = 1.0;
   // Outside the grid the flow has no vorticity, so mode m of the disturbance
-  // falls like r^-m. This replaces the point beyond the last ring.
-  laplace_.lower.col(last) = 2.0 / h2;
-  laplace_.diagonal.col(last) -= 2.0 * wavenumbers_ / spacing_;
+  // falls like r^-m. This gives the point beyond the last ring.
+  laplace_.diagonal.col(last) += laplace_.upper.col(last) * (-spacing_ * wavenumbers_).exp();
+  laplace_.upper.col(last) = 0.0;
   laplace_.factorise();
   first_ = diffusion(1.0 / config_.dt);
   later_ = diffusion(1.5 / config_.dt);
   set_vorticity(Field::Zero(config_.angles, config_.rings));
 }
 
+// Both equations in the radius have the form y'' = f y + g in log(r). With the
+// weights 1, 10, 1 of the right-hand side (Numerov), three points give fourth order.
+CylinderSolver::Modes CylinderSolver::averaged(const Modes& g) const {
+  const Eigen::Index inner = g.cols() - 2;
+  Modes result = Modes::Zero(g.rows(), g.cols());
+  result.middleCols(1, inner) =
+      spacing_ * spacing_ / 12.0 * (g.leftCols(inner) + 10.0 * g.middleCols(1, inner) + g.rightCols(inner));
+  return result;
+}
+
 CylinderSolver::Diffusion CylinderSolver::diffusion(double weight) const {
   Diffusion d{{wavenumbers_.size(), config_.rings}, Modes::Zero(wavenumbers_.size(), config_.rings), {}};
-  const double h2 = spacing_ * spacing_;
+  const double part = spacing_ * spacing_ / 12.0;
+  const auto factor = [&](int j) -> Eigen::ArrayXd {
+    return wavenumbers_.square() + weight * config_.reynolds * radii_[j] * radii_[j];
+  };
   for (int j = 1; j < config_.rings - 1; ++j) {
-    const double viscosity = 1.0 / (config_.reynolds * radii_[j] * radii_[j]);
-    d.matrix.lower.col(j) = d.matrix.upper.col(j) = -viscosity / h2;
-    d.matrix.diagonal.col(j) = weight + viscosity * (2.0 / h2 + wavenumbers_.square());
+    d.matrix.lower.col(j) = 1.0 - part * factor(j - 1);
+    d.matrix.diagonal.col(j) = -2.0 - 10.0 * part * factor(j);
+    d.matrix.upper.col(j) = 1.0 - part * factor(j + 1);
   }
   // Vorticity is given at the wall and zero at the outer ring.
   d.matrix.diagonal.col(0) = d.matrix.diagonal.col(config_.rings - 1) = 1.0;
-  // The mean is different. The pressure must return to its value after one turn
-  // around the wall, which means that the mean normal derivative is zero.
-  const double wall = 1.0 / (config_.reynolds * wall_radius * wall_radius);
-  d.matrix.diagonal(0, 0) = weight + 2.0 * wall / h2;
-  d.matrix.upper(0, 0) = -2.0 * wall / h2;
   d.matrix.factorise();
 
   d.response.col(0) = 1.0;
-  d.response(0, 0) = 0.0;
   d.matrix.solve(d.response);
-  d.slip = wall_slip(d.response, poisson(d.response, 0.0));
+  d.wall = wall_condition(d.response, poisson(d.response, 0.0));
   return d;
 }
 
 CylinderSolver::Modes CylinderSolver::poisson(const Modes& vorticity, double stream) const {
   const int last = config_.rings - 1;
-  Modes psi = -(vorticity.rowwise() * radii_.square().transpose().cast<std::complex<double>>());
-  psi.col(0) = 0.0;
+  const Modes load = -(vorticity.rowwise() * radii_.square().transpose().cast<std::complex<double>>());
+  Modes psi = averaged(load);
+  // The vorticity ends at the last ring.
+  psi.col(last) = spacing_ * spacing_ / 12.0 * (load.col(last - 1) + 10.0 * load.col(last));
   // The free stream is r sin(angle), whose first mode grows instead of falling.
-  psi(1, last) += imaginary * stream * 2.0 * radii_[last] / spacing_;
+  psi(1, last) += imaginary * stream * (1.0 - spacing_ * spacing_ / 12.0) * radii_[last] * std::sinh(spacing_);
+  const Eigen::RowVectorXcd mean = psi.row(0);
   laplace_.solve(psi);
   // The mean follows from the wall alone, where it and its derivative are zero.
+  // The first step is a Taylor series with differences of the load.
   const double h2 = spacing_ * spacing_;
-  const auto load = [&](int j) { return h2 * radii_[j] * radii_[j] * vorticity(0, j); };
   psi(0, 0) = 0.0;
-  psi(0, 1) = -0.5 * load(0);
-  for (int j = 1; j < last; ++j) psi(0, j + 1) = 2.0 * psi(0, j) - psi(0, j - 1) - load(j);
+  psi(0, 1) = h2 / 360.0 * (97.0 * load(0, 0) + 114.0 * load(0, 1) - 39.0 * load(0, 2) + 8.0 * load(0, 3));
+  for (int j = 1; j < last; ++j) psi(0, j + 1) = 2.0 * psi(0, j) - psi(0, j - 1) + mean[j];
   return psi;
 }
 
-// Zero if the fluid sticks to the wall: the equation for the streamfunction at
-// the wall, with the point inside the cylinder replaced by its mirror image.
-Eigen::ArrayXcd CylinderSolver::wall_slip(const Modes& vorticity, const Modes& streamfunction) const {
-  return 2.0 * streamfunction.col(1) / (spacing_ * spacing_) + wall_radius * wall_radius * vorticity.col(0);
+// Zero if the fluid sticks to the wall and the pressure returns to its value
+// after one turn around it. The first is a condition on the derivative of the
+// streamfunction, the second on that of the mean vorticity.
+Eigen::ArrayXcd CylinderSolver::wall_condition(const Modes& vorticity, const Modes& streamfunction) const {
+  Eigen::ArrayXcd result = wall_derivative(streamfunction);
+  result[0] = wall_derivative(vorticity)[0];
+  return result;
 }
 
-CylinderSolver::Modes CylinderSolver::radial_difference(const Modes& f) const {
-  const Eigen::Index inner = f.cols() - 2;
+Eigen::ArrayXcd CylinderSolver::wall_derivative(const Modes& f) const {
+  return (-25.0 * f.col(0) + 48.0 * f.col(1) - 36.0 * f.col(2) + 16.0 * f.col(3) - 3.0 * f.col(4)) /
+         (12.0 * spacing_);
+}
+
+CylinderSolver::Modes CylinderSolver::radial_derivative(const Modes& f) const {
+  const Eigen::Index last = f.cols() - 1, inner = f.cols() - 4;
   Modes result = Modes::Zero(f.rows(), f.cols());
-  result.middleCols(1, inner) = (f.rightCols(inner) - f.leftCols(inner)) / (2.0 * spacing_);
-  return result;
+  result.middleCols(2, inner) =
+      8.0 * (f.middleCols(3, inner) - f.middleCols(1, inner)) - (f.rightCols(inner) - f.leftCols(inner));
+  // Next to the edges the five points are not centred. On the edges the
+  // derivative is not needed, because nothing is carried along there.
+  result.col(1) = -3.0 * f.col(0) - 10.0 * f.col(1) + 18.0 * f.col(2) - 6.0 * f.col(3) + f.col(4);
+  result.col(last - 1) = 3.0 * f.col(last) + 10.0 * f.col(last - 1) - 18.0 * f.col(last - 2) +
+                         6.0 * f.col(last - 3) - f.col(last - 4);
+  return result / (12.0 * spacing_);
 }
 
 CylinderSolver::Field CylinderSolver::to_grid(const Modes& modes) const {
@@ -169,8 +195,8 @@ CylinderSolver::Modes CylinderSolver::explicit_terms() const {
     return f.colwise() * (imaginary * wavenumbers_.cast<std::complex<double>>());
   };
   const Field convection =
-      to_grid(angle_derivative(streamfunction_)) * to_grid(radial_difference(vorticity_)) -
-      to_grid(radial_difference(streamfunction_)) * to_grid(angle_derivative(vorticity_));
+      to_grid(angle_derivative(streamfunction_)) * to_grid(radial_derivative(vorticity_)) -
+      to_grid(radial_derivative(streamfunction_)) * to_grid(angle_derivative(vorticity_));
   Modes terms = to_modes(convection);
   for (int j = 0; j < config_.rings; ++j)
     terms.col(j) = -terms.col(j) / (radii_[j] * radii_[j]) - damping_[j] * vorticity_.col(j);
@@ -183,18 +209,13 @@ void CylinderSolver::step() {
                                 previous_terms_)
                         : Modes(vorticity_ / config_.dt + terms);
   if (source_) next += to_modes(source_(time_ + config_.dt));
-  const std::complex<double> mean = next(0, 0);
-  next.col(0) = 0.0;
-  next(0, 0) = mean;
-  next.col(config_.rings - 1) = 0.0;
+  next = averaged(-config_.reynolds * (next.rowwise() * radii_.square().transpose().cast<std::complex<double>>()));
 
   const Diffusion& diffusion = started_ ? later_ : first_;
   diffusion.matrix.solve(next);
-  // The wall vorticity is the one for which the fluid sticks to the wall. The
-  // mean has no slip by construction.
+  // The wall vorticity is the one for which the conditions at the wall hold.
   Eigen::ArrayXcd wall = Eigen::ArrayXcd::Zero(next.rows());
-  wall.segment(1, cutoff_) =
-      -(wall_slip(next, poisson(next, 1.0)) / diffusion.slip).segment(1, cutoff_);
+  wall.head(cutoff_ + 1) = -(wall_condition(next, poisson(next, 1.0)) / diffusion.wall).head(cutoff_ + 1);
   next += diffusion.response.colwise() * wall;
 
   previous_vorticity_ = std::exchange(vorticity_, next);
@@ -210,12 +231,7 @@ void CylinderSolver::advance(int steps) {
 }
 
 CylinderForces CylinderSolver::forces() const {
-  const auto first = vorticity_.row(1);
-  const std::complex<double> wall = first[0];
-  // Fourth order. With second order this difference has most of the error of the drag.
-  const std::complex<double> slope =
-      (-25.0 * first[0] + 48.0 * first[1] - 36.0 * first[2] + 16.0 * first[3] - 3.0 * first[4]) /
-      (12.0 * spacing_);
+  const std::complex<double> wall = vorticity_(1, 0), slope = wall_derivative(vorticity_)[1];
   // Friction acts through the wall vorticity, pressure through its derivative
   // in log(r). Both only need the first mode, whose integrals with cos and sin
   // are 2 pi times its real part and minus 2 pi times its imaginary part.
