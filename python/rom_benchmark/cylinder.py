@@ -36,7 +36,11 @@ class History:
     drag: np.ndarray
     lift: np.ndarray
     wake: np.ndarray
-    last: np.ndarray  # vorticity at the end
+    fields: np.ndarray  # vorticity [time, ring, angle], from the initial one on
+
+    @property
+    def last(self):
+        return self.fields[-1]
 
 
 def disturbance(grid):
@@ -45,18 +49,21 @@ def disturbance(grid):
     return 0.5 * np.exp(-((x - 1.0) ** 2 + (y - 0.3) ** 2) / 0.05)
 
 
-def solve(grid, reynolds, dt, end, save_every, initial=None):
-    """Forces and wake length up to a time, from rest or from a vorticity field."""
+def solve(grid, reynolds, dt, end, save_every, initial=None, saves_per_field=None):
+    """Forces and wake length up to a time, from rest or from a vorticity field.
+
+    Only the first and the last field are kept unless a number of saves is given.
+    """
     initial = np.zeros((grid.rings, grid.angles)) if initial is None else initial
     steps, saves = round(save_every / dt), round(end / save_every)
     if not np.isclose(steps * dt, save_every) or not np.isclose(saves * save_every, end):
         raise ValueError("the times do not fit together")
     with tempfile.TemporaryDirectory() as name:
-        source, history, last = (Path(name, f"{x}.npy") for x in ("initial", "history", "last"))
+        source, history, fields = (Path(name, f"{x}.npy") for x in ("initial", "history", "fields"))
         np.save(source, np.ascontiguousarray(initial, dtype="<f8"))
-        run_program("cylinder_solve", source, history, grid.outer, grid.sponge, repr(float(reynolds)),
-                    repr(float(dt)), steps, saves, last)  # fmt: skip
-        return History(*np.load(history).T, last=np.load(last))
+        run_program("cylinder_solve", source, history, fields, grid.outer, grid.sponge,
+                    repr(float(reynolds)), repr(float(dt)), steps, saves, saves_per_field or saves)  # fmt: skip
+        return History(*np.load(history).T, np.load(fields).reshape(-1, grid.rings, grid.angles))
 
 
 def cycles(time, signal):
