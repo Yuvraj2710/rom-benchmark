@@ -31,6 +31,9 @@ target_link_libraries(reduced_solve PRIVATE rom)
 add_executable(local_solve apps/local_solve.cpp)
 target_link_libraries(local_solve PRIVATE rom)
 
+add_executable(time_local apps/time_local.cpp)
+target_link_libraries(time_local PRIVATE rom)
+
 add_executable(time_solvers apps/time_solvers.cpp)
 target_link_libraries(time_solvers PRIVATE rom)
 

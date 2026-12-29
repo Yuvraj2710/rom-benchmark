@@ -20,6 +20,9 @@ from rom_benchmark.design import DESIGN_SPLIT
 from rom_benchmark.dmd import fit
 from rom_benchmark.evaluation import LAST
 from rom_benchmark.galerkin import assemble
+from rom_benchmark.local_bases import PUBLISHED, time_run
+from rom_benchmark.local_bases import build as build_local
+from rom_benchmark.local_bases import predict as predict_local
 from rom_benchmark.pod import pod, training_snapshots
 from rom_benchmark.stability import ROM_DT
 from rom_benchmark.training import Config, build, predict
@@ -148,3 +151,32 @@ def cost_study(chosen, repeats=REPEATS):
         # Training runs end at T, half of a full run.
         "training_runs": {"count": SPLITS["train"]["count"], "end_time": T},
     }
+
+
+def local_cost_study(chosen, repeats=REPEATS):
+    """The chosen separate bases, one basis, and the two coarse solvers of the comparison."""
+    load_before = require_quiet_machine()
+    field = random_fields(SEED, DESIGN_SPLIT, 1, POINTS)[0]
+    stored = field[:: POINTS // STORED_POINTS]
+    snapshots = training_snapshots(load_split("train")[0])
+    models = {}
+    for name, config in (("published", PUBLISHED), ("chosen", chosen)):
+        local, offline = _clock(lambda: build_local(snapshots, config), OFFLINE_REPEATS)
+        groups = predict_local(local, stored[np.newaxis], np.array([NU]))[1][0]
+        models[name] = {
+            "config": config, "offline": offline,
+            "online": spread(time_run(local, stored, NU, repeats)),
+            "switches": int(np.sum(np.diff(groups) != 0)),
+            "bytes": sum(galerkin_bytes(m) for m in local.models),
+        }  # fmt: skip
+    # The program that timed version 1.0.0, to show that both programs agree.
+    plain = time_cpp(stored, NU, ROM_DT, repeats, build_local(snapshots, PUBLISHED).models[0])
+    return {
+        "load_average": {"before": load_before, "after": os.getloadavg()[0]},
+        "models": models, "plain": plain,
+        "coarse": {
+            str(points): time_cpp(resample(field, points), NU, SAVE_EVERY, repeats,
+                                  output_points=STORED_POINTS)
+            for points in (96, 192)
+        },
+    }  # fmt: skip

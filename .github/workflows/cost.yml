@@ -3,6 +3,12 @@ name: Cost
 # Started by hand. The results are committed after a check.
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: What to measure
+        type: choice
+        options: [measure_cost, measure_local_cost]
+        default: measure_cost
 
 permissions:
   contents: read
@@ -32,9 +38,9 @@ jobs:
           done
           cat /proc/loadavg
       - name: Measure
-        run: uv run --locked --extra fno python scripts/measure_cost.py
+        run: uv run --locked --extra fno python scripts/${{ inputs.script }}.py
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: cost-${{ matrix.copy }}
-          path: results/cost_linear.json
+          path: results/cost_l*.json
           if-no-files-found: error
