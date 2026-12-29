@@ -8,7 +8,7 @@ from importlib import metadata
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-LIBRARIES = ("numpy", "scikit-learn", "pydmd", "torch")
+LIBRARIES = ("numpy", "scipy", "scikit-learn", "pydmd", "torch")
 GENERATED = (":!results", ":!docs/figures")
 PROVENANCE_KEYS = ("seed", "git", "python", "libraries", "cpp", "hardware")
 
