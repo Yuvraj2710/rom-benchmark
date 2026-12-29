@@ -37,7 +37,7 @@ The budget is 20 configurations. At most 15 are used. Every trial has the seed o
 
 ## Training
 
-Adam with a rate of 0.01 that falls to zero, 6000 steps with 256 fields each in round 1, and 4000 steps with 128 starting fields each in rounds 2 and 3. The loss is the error divided by the size of the exact wavenumbers above 31, averaged over the fields. Smooth and steep fields then count alike. All computations use double precision, because the errors reached are below what single precision can hold.
+Adam with a rate of 0.01 that falls to zero, 6000 steps with 256 fields each in round 1, and 4000 steps with 128 starting fields each in rounds 2 and 3. The loss is the error divided by the size of the exact wavenumbers above 31, averaged over the fields. Smooth and steep fields then count alike. A ten-millionth of the size of the field is added to the divisor. This is about the error of the time step, and without it the smoothest fields would dominate the loss. All computations use double precision, because the errors reached are below what single precision can hold.
 
 ## Choice
 
