@@ -20,6 +20,8 @@ from rom_benchmark.design import DESIGN_SPLIT
 from rom_benchmark.dmd import fit
 from rom_benchmark.evaluation import LAST
 from rom_benchmark.galerkin import assemble
+from rom_benchmark.learned_correction import PLAIN, formula_rows
+from rom_benchmark.learned_correction import POINTS as CORRECTED_POINTS
 from rom_benchmark.local_bases import PUBLISHED, time_run
 from rom_benchmark.local_bases import build as build_local
 from rom_benchmark.local_bases import predict as predict_local
@@ -32,6 +34,7 @@ RANKS = [11, 21, 41, 61, 81, 101, 121, 141]
 NU = 0.05  # the work per run does not depend on it
 REPEATS = 15
 OFFLINE_REPEATS = 3
+ROUNDS = 20  # in which the corrected and the plain solvers take turns
 MAX_LOAD = 2.0  # the timings use one core, so the rest must be close to idle
 
 
@@ -62,8 +65,8 @@ def _clock(function, repeats):
     return result, spread(seconds)
 
 
-def time_cpp(initial, nu, dt, repeats, model=None, saves=SAVES, output_points=None):
-    """One run over all saved times, with the solver of the C++ library.
+def _cpp_seconds(initial, nu, dt, repeats, model=None, saves=SAVES, output_points=None):
+    """Seconds of every repetition of one run over all saved times, in the C++ library.
 
     A model selects the reduced solver. Output points apply to the full one.
     """
@@ -82,7 +85,23 @@ def time_cpp(initial, nu, dt, repeats, model=None, saves=SAVES, output_points=No
             "time_solvers", store("initial", initial), nu, dt, round(SAVE_EVERY / dt), saves,
             repeats, *files,
         )  # fmt: skip
-    return spread(json.loads(output)["seconds"])
+    return json.loads(output)["seconds"]
+
+
+def time_cpp(*arguments, **options):
+    """The spread of the seconds of _cpp_seconds, which takes the same arguments."""
+    return spread(_cpp_seconds(*arguments, **options))
+
+
+def _corrected_seconds(initial, nu, filters, repeats, saves=SAVES, output_points=STORED_POINTS):
+    """The same for the corrected solver, with one row of filters."""
+    with tempfile.TemporaryDirectory() as folder:
+        paths = [Path(folder, f"{name}.npy") for name in ("initial", "filters")]
+        for path, array in zip(paths, (initial, filters)):
+            np.save(path, np.atleast_2d(np.asarray(array, dtype="<f8")))
+        output = run_program("time_corrected", paths[0], nu, paths[1], SAVE_EVERY, saves, repeats,
+                             output_points)  # fmt: skip
+    return json.loads(output)["seconds"]
 
 
 def galerkin_bytes(model):
@@ -179,4 +198,39 @@ def local_cost_study(chosen, repeats=REPEATS):
                                   output_points=STORED_POINTS)
             for points in (96, 192)
         },
+    }  # fmt: skip
+
+
+def in_turn(methods, rounds):
+    """The spread of every method over all rounds. A method gives a list of seconds.
+
+    The machine can become slower or faster during the measurement. Each round
+    starts with another method, so that this affects all of them alike.
+    """
+    seconds = {name: [] for name in methods}
+    names = list(methods)
+    for i in range(rounds):
+        first = i % len(names)
+        for name in names[first:] + names[:first]:
+            seconds[name] += methods[name]()
+    return {name: spread(values) for name, values in seconds.items()}
+
+
+def correction_cost_study(filters, rounds=ROUNDS, repeats=REPEATS):
+    """The learned correction, the formula and the plain solvers of the comparison."""
+    load_before = require_quiet_machine()
+    field = random_fields(SEED, DESIGN_SPLIT, 1, POINTS)[0]
+    coarse = resample(field, CORRECTED_POINTS)
+
+    def plain(points):
+        initial = resample(field, points)
+        return lambda: _cpp_seconds(initial, NU, SAVE_EVERY, repeats, output_points=STORED_POINTS)
+
+    methods = {str(points): plain(points) for points in PLAIN}
+    methods["formula"] = lambda: _corrected_seconds(coarse, NU, formula_rows(NU), repeats)
+    methods["learned"] = lambda: _corrected_seconds(coarse, NU, filters, repeats)
+    online = in_turn(methods, rounds)
+    return {
+        "load_average": {"before": load_before, "after": os.getloadavg()[0]},
+        "rounds": rounds, "online": online,
     }  # fmt: skip

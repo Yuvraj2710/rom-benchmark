@@ -4,12 +4,15 @@ import numpy as np
 import pytest
 import torch
 
+from rom_benchmark import cost
 from rom_benchmark.burgers import grid
 from rom_benchmark.cost import (
-    dmd_bytes, galerkin_bytes, require_quiet_machine, spread, time_cpp, time_fno,
+    correction_cost_study, dmd_bytes, galerkin_bytes, in_turn, require_quiet_machine, spread,
+    time_cpp, time_fno,
 )  # fmt: skip
 from rom_benchmark.dmd import fit
 from rom_benchmark.galerkin import assemble
+from rom_benchmark.learned_correction import PLAIN, formula_rows
 from rom_benchmark.pod import fourier_basis
 from rom_benchmark.training import GRID, Config
 
@@ -53,3 +56,17 @@ def test_the_network_is_timed_on_one_thread_and_the_setting_is_restored():
     timing = time_fno(np.sin(grid(GRID)), 0.05, Config(4, 4, 2, 1e-3, 1), 3, saves=2)
     assert timing["repeats"] == 3 and timing["min"] > 0
     assert torch.get_num_threads() == before
+
+
+def test_methods_take_turns_and_each_round_starts_with_another():
+    order = []
+    methods = {name: lambda name=name: order.append(name) or [1.0, 3.0] for name in "abc"}
+    assert in_turn(methods, 3)["b"] == {"median": 2.0, "min": 1.0, "max": 3.0, "repeats": 6}
+    assert "".join(order) == "abcbcacab"
+
+
+def test_the_corrected_solver_is_timed_next_to_the_plain_ones(monkeypatch):
+    monkeypatch.setattr(cost, "require_quiet_machine", lambda: 0.0)
+    online = correction_cost_study(formula_rows(cost.NU), rounds=2, repeats=2)["online"]
+    assert set(online) == {*map(str, PLAIN), "formula", "learned"}
+    assert all(t["repeats"] == 4 and t["min"] > 0 for t in online.values())
