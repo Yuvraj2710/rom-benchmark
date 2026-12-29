@@ -12,7 +12,7 @@ from rom_benchmark.tables import replace_block
 STEADY, PERIODIC = 40, 100  # Reynolds numbers
 END = 150.0
 SETTLED = 0.7  # part of the run that is left out before anything is measured
-SPACING = np.log(30 / WALL) / 159  # of log(r), for grids with other outer radii
+SPACING = np.log(30 / WALL) / 112  # of log(r), for grids with other outer radii
 
 
 def domain(angles, sponge):
@@ -23,13 +23,13 @@ def domain(angles, sponge):
 
 # Each series varies one thing. The steps are the largest round ones that are stable.
 STEADY_SERIES = {
-    "rings": [(Grid(128, n), 0.01) for n in (80, 113, 160, 226)],
+    "rings": [(Grid(192, n), 0.005) for n in (57, 80, 113, 160)],
     "domain": [(domain(256, s), 0.005) for s in (10.0, 20.0, 40.0, 80.0)],
 }
 PERIODIC_SERIES = {
-    "rings": [(Grid(192, n), 0.005) for n in (80, 113, 160, 226)],
-    "angles": [(Grid(n, 160), 0.005) for n in (64, 96, 128, 192, 256)],
-    "time step": [(Grid(128, 160), dt) for dt in (0.01, 0.005, 0.0025)],
+    "rings": [(Grid(192, n), 0.005) for n in (57, 80, 113, 160, 226)],
+    "angles": [(Grid(n, 113), 0.005) for n in (64, 96, 128, 192, 256)],
+    "time step": [(Grid(128, 113), dt) for dt in (0.01, 0.005, 0.0025)],
     "domain": [(domain(256, s), 0.005) for s in (10.0, 20.0, 40.0)],
 }
 
