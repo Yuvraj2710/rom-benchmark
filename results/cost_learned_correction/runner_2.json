@@ -1,0 +1,80 @@
+{
+  "data": {
+    "load_average": {
+      "after": 0.703125,
+      "before": 0.6767578125
+    },
+    "online": {
+      "128": {
+        "max": 0.00269419,
+        "median": 0.0022866600000000003,
+        "min": 0.00224345,
+        "repeats": 300
+      },
+      "144": {
+        "max": 0.00291656,
+        "median": 0.00242013,
+        "min": 0.00236433,
+        "repeats": 300
+      },
+      "160": {
+        "max": 0.00264725,
+        "median": 0.00242867,
+        "min": 0.00238084,
+        "repeats": 300
+      },
+      "192": {
+        "max": 0.00303754,
+        "median": 0.002808885,
+        "min": 0.00275307,
+        "repeats": 300
+      },
+      "96": {
+        "max": 0.00198794,
+        "median": 0.00191109,
+        "min": 0.00185421,
+        "repeats": 300
+      },
+      "formula": {
+        "max": 0.00348029,
+        "median": 0.0027164800000000003,
+        "min": 0.00263773,
+        "repeats": 300
+      },
+      "learned": {
+        "max": 0.0032234,
+        "median": 0.0028507949999999997,
+        "min": 0.00277413,
+        "repeats": 300
+      }
+    },
+    "rounds": 20
+  },
+  "provenance": {
+    "cpp": {
+      "build_type": "Release",
+      "compiler": "GNU 13.3.0",
+      "eigen": "5.0.1",
+      "flags": "-O3 -DNDEBUG -ffp-contract=off"
+    },
+    "git": {
+      "dirty": false,
+      "tree": "420eb8908626ece72c22ccc2afafa79955015b3a"
+    },
+    "hardware": {
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "logical_cores": 4,
+      "machine": "x86_64",
+      "memory_bytes": 16464277504,
+      "system": "Linux 7.0.0-1018-aws"
+    },
+    "libraries": {
+      "numpy": "2.5.5",
+      "pydmd": "2025.8.1",
+      "scikit-learn": "1.10.0",
+      "torch": "2.16.0+cpu"
+    },
+    "python": "3.12.3",
+    "seed": 2026
+  }
+}
