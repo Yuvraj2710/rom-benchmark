@@ -1118,6 +1118,7 @@ source = { editable = "." }
 dependencies = [
     { name = "matplotlib" },
     { name = "numpy" },
+    { name = "scipy" },
 ]
 
 [package.optional-dependencies]
@@ -1139,6 +1140,7 @@ dev = [
 requires-dist = [
     { name = "matplotlib" },
     { name = "numpy", specifier = ">=2" },
+    { name = "scipy" },
     { name = "torch", marker = "sys_platform == 'linux' and extra == 'fno'", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torch", marker = "sys_platform != 'linux' and extra == 'fno'" },
 ]
