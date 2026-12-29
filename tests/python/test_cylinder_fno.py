@@ -9,9 +9,10 @@ from rom_benchmark import cylinder_fno_search  # noqa: E402
 from rom_benchmark.cylinder import Grid  # noqa: E402
 from rom_benchmark.cylinder_fields import Flow, to_modes  # noqa: E402
 from rom_benchmark.cylinder_fno import (  # noqa: E402
-    GRID, Config, SpectralConv, Stepper, VelocityNorm, predict, train,
+    GRID, Config, SpectralConv, Stepper, VelocityNorm, loss_of, predict, train,
 )  # fmt: skip
 from rom_benchmark.cylinder_fno_search import BASE, STAGES, load, save, search  # noqa: E402
+from rom_benchmark.results import read_results  # noqa: E402
 
 SMALL = Config(width=4, modes=4, radial_modes=3, layers=2, rate=1e-3, epochs=1, saves_per_call=2)
 
@@ -76,10 +77,24 @@ def test_the_search_keeps_the_best_of_every_stage_within_the_budget():
         return 1 / config.width + 100 * config.rate
 
     best = search(run)
-    assert len(tried) == 1 + 2 * len(STAGES) + 2 <= cylinder_fno_search.BUDGET
-    assert tried[0] == BASE and (best.width, best.rate) == (40, 5e-4)
+    stopped = read_results(cylinder_fno_search.STOPPED)["data"]["trials"]
+    assert len(tried) == 1 + 2 * len(STAGES) <= cylinder_fno_search.BUDGET - len(stopped)
+    assert len(set(tried)) == len(tried)
+    assert tried[0] == BASE and (best.width, best.rate) == (40, 1e-3)
     assert (best.modes, best.layers, best.epochs) == (BASE.modes, BASE.layers, BASE.epochs)
 
 
 def test_a_failed_trial_is_never_chosen():
     assert search(lambda config: 1.0 if config == BASE else np.inf) == BASE
+
+
+def test_the_loss_sees_small_structures_that_the_velocity_hides(fields):
+    stepper = Stepper(SMALL, fields[0, 0], np.ones(GRID.rings), np.ones((2, GRID.rings)))
+    norm, scale, target = VelocityNorm(), torch.ones(1), torch.zeros(1, 1, GRID.rings, GRID.angles)
+    angle = 2 * np.pi * torch.arange(GRID.angles) / GRID.angles
+    smooth, rough = (torch.zeros_like(target) + torch.sin(k * angle) for k in (1, 40))
+    velocity = [float(norm(w)) for w in (smooth, rough)]
+    total = [float(loss_of(stepper, norm, w, target, scale)) for w in (smooth, rough)]
+    assert velocity[1] < 0.1 * velocity[0]
+    # The vorticity of both is equally large, a sine with a mean square of one half.
+    assert np.allclose(np.subtract(total, velocity), 0.5**0.5, rtol=1e-4)

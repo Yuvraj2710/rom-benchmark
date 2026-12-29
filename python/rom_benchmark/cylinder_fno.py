@@ -133,6 +133,18 @@ class VelocityNorm(nn.Module):
         return scaled.square().sum((-3, -2, -1)).sqrt()
 
 
+def loss_of(stepper, norm, predicted, targets, scale):
+    """Relative errors of velocity and vorticity, averaged over the batch and the saved times.
+
+    The velocity is what the benchmark measures, but small structures of the
+    vorticity hardly change it. Without the second term they grow from call to
+    call until the prediction blows up.
+    """
+    error = predicted - targets
+    vorticity = (error / stepper.size).square().mean((-2, -1)).sqrt()
+    return (norm(error) / scale[:, None]).mean() + vorticity.mean()
+
+
 def coarsen(fields):
     return move(fields, STORED, GRID)
 
@@ -183,7 +195,7 @@ def train(fields, reynolds, config, seed, device=None, steps=None):
             run, first = (pairs // starts).to(device), (pairs % starts).to(device)
             targets = data[run[:, None], first[:, None] + offsets]
             predicted = roll(stepper, data[run, first], number[run], config.calls_per_example)
-            loss = (norm(predicted - targets) / scale[run][:, None]).mean()
+            loss = loss_of(stepper, norm, predicted, targets, scale[run])
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
