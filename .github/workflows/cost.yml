@@ -7,7 +7,7 @@ on:
       script:
         description: What to measure
         type: choice
-        options: [measure_cost, measure_local_cost]
+        options: [measure_cost, measure_local_cost, measure_correction_cost]
         default: measure_cost
 
 permissions:
