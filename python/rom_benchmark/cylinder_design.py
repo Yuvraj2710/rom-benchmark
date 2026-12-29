@@ -16,6 +16,7 @@ from rom_benchmark.cylinder_fields import Flow, move, to_modes
 TRAINED = (60.0, 140.0)  # Reynolds numbers of the training range
 BELOW_3D = 180.0  # real wakes become three-dimensional at about 190
 FIRST = 100.0  # Reynolds number of the shedding that every start is made from
+SPIN = 150.0  # time from rest to settled shedding
 WAIT = (50.0, 58.0)  # time at the first Reynolds number, over more than one period
 # A random stream used for nothing else, so no choice is made on test data.
 DESIGN_STREAM = 9
@@ -49,7 +50,7 @@ def start(stream, index):
 @cache
 def settled_field(grid, dt):
     """Periodic shedding, which every other start is made from."""
-    return solve(grid, FIRST, dt, 150, 150, disturbance(grid)).last
+    return solve(grid, FIRST, dt, SPIN, SPIN, disturbance(grid)).last
 
 
 def initial_field(grid, dt, stream, index):
