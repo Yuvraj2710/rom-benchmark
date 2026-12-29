@@ -1,0 +1,97 @@
+{
+  "data": {
+    "coarse": {
+      "192": {
+        "max": 0.00403983,
+        "median": 0.00398125,
+        "min": 0.00397715,
+        "repeats": 15
+      },
+      "96": {
+        "max": 0.00273025,
+        "median": 0.00268225,
+        "min": 0.00266143,
+        "repeats": 15
+      }
+    },
+    "load_average": {
+      "after": 0.87109375,
+      "before": 0.501953125
+    },
+    "models": {
+      "chosen": {
+        "bytes": 11264832,
+        "config": {
+          "groups": 4,
+          "growth": 1.0
+        },
+        "offline": {
+          "max": 4.765976009000042,
+          "median": 4.74315485599999,
+          "min": 4.733619523000016,
+          "repeats": 3
+        },
+        "online": {
+          "max": 0.0707883,
+          "median": 0.0672353,
+          "min": 0.0666961,
+          "repeats": 15
+        },
+        "switches": 4
+      },
+      "published": {
+        "bytes": 2816208,
+        "config": {
+          "groups": 1,
+          "growth": 1.0
+        },
+        "offline": {
+          "max": 3.364280641999983,
+          "median": 3.3268373450000013,
+          "min": 3.303227471000014,
+          "repeats": 3
+        },
+        "online": {
+          "max": 0.0672709,
+          "median": 0.0663859,
+          "min": 0.0660748,
+          "repeats": 15
+        },
+        "switches": 0
+      }
+    },
+    "plain": {
+      "max": 0.067251,
+      "median": 0.0662747,
+      "min": 0.0659586,
+      "repeats": 15
+    }
+  },
+  "provenance": {
+    "cpp": {
+      "build_type": "Release",
+      "compiler": "GNU 13.3.0",
+      "eigen": "5.0.1",
+      "flags": "-O3 -DNDEBUG -ffp-contract=off"
+    },
+    "git": {
+      "dirty": false,
+      "tree": "37b37193ed2da8ec2c5b1e6504fb915bc6a4f0da"
+    },
+    "hardware": {
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "logical_cores": 4,
+      "machine": "x86_64",
+      "memory_bytes": 16760320000,
+      "system": "Linux 7.0.0-1020-azure"
+    },
+    "libraries": {
+      "numpy": "2.5.5",
+      "pydmd": "2025.8.1",
+      "scikit-learn": "1.10.0",
+      "torch": "2.16.0+cpu"
+    },
+    "python": "3.12.3",
+    "seed": 2026
+  }
+}
