@@ -1,6 +1,6 @@
 # A learned correction for the coarse solver
 
-The solver with 96 points is the fastest method here, but its grid holds only 31 wavenumbers, too few for steep fronts ([coarse_solver.md](coarse_solver.md)). A small learned term is added to it. It is only useful if it beats finer grids of the plain solver at equal cost, so it is compared with up to 192 points and not only with 96. The rules below were written before the first trial. They add to those in [tuning.md](tuning.md#models-improved-after-the-first-test).
+The solver with 96 points is the fastest method here, but its grid holds only 31 wavenumbers, too few for steep fronts ([coarse_solver.md](coarse_solver.md)). A small learned term is added to it. It is only useful if it beats finer grids of the plain solver at equal cost, so it is compared with up to 192 points and not only with 96. It lowers the errors of the 96 points a lot, but a plain solver with 160 or 192 points is the better choice on every task, although the rules below call the correction useful on one of them ([result](#result)). The rules were written before the first trial. They add to those in [tuning.md](tuning.md#models-improved-after-the-first-test).
 
 ## What was known before
 
@@ -57,3 +57,136 @@ The chosen configuration is trained on all training runs with five seeds that we
 - **Accuracy.** For each task and error, the medians over the runs are averaged over the seeds. A difference counts only if it is larger than two standard deviations over the seeds. The largest errors are reported next to them.
 - **Cost.** The correction is part of the C++ solver and is timed on the machines of [cost.md](cost.md), with one thread. All methods are timed in turn, many times, because the differences between them are small. The filters are computed before the run and are not part of the time.
 - **Useful or not.** The correction is useful for a task if no plain solver from the list is at least as fast and also at least as accurate in the median relative L2 error. A plain solver counts as at least as fast if its median time is not longer on at least three of the five machines. It counts as at least as accurate unless the correction is better by more than two standard deviations over the seeds.
+
+## Result
+
+### Search
+
+Fifteen of the 20 configurations were used, and none failed. In round 1 the predicted wavenumbers were added to the output of the solver with 96 points. For the last column, the exact lower wavenumbers took the place of the solver, as in the stopping rule.
+
+<!-- begin round one -->
+| Form | Score, all viscosities | Exact lower wavenumbers, below 0.04 |
+|---|---|---|
+| Product, divided by viscosity | 4.2e-06 | 1.2e-04 |
+| Product, filters depend on viscosity | 4.2e-06 | 1.2e-04 |
+| Cubic, divided by viscosity | 4.2e-06 | 6.6e-05 |
+| Cubic, filters depend on viscosity | 4.2e-06 | 6.6e-05 |
+| Pointwise, divided by viscosity | 7.9e-06 | 7.7e-04 |
+| Pointwise, filters depend on viscosity | 7.9e-06 | 7.9e-04 |
+<!-- end round one -->
+
+The solver with 128 points has an error of 7.5e-04 on the same 8 runs, so the stopping rule did not apply. The cubic form is the most accurate with exact input, but does not fit into the work limit together with its effect on the solver.
+
+Rounds 2 and 3, next to the controls:
+
+<!-- begin search -->
+| Model | Score, all viscosities | Score, low viscosity |
+|---|---|---|
+| 96 points | 2.4e-05 | 2.2e-03 |
+| 128 points | 1.0e-06 | 3.7e-04 |
+| 144 points | 3.3e-07 | 1.6e-04 |
+| 160 points | 1.8e-07 | 6.2e-05 |
+| 192 points | 1.8e-07 | 1.3e-05 |
+| Formula, no training | 1.1e-06 | 1.1e-04 |
+| Product, divided by viscosity, 1 step | 5.2e-07 | not measured |
+| Product, divided by viscosity, 4 steps | 5.1e-07 | not measured |
+| **Product, divided by viscosity, 16 steps** (chosen) | 4.8e-07 | 9.2e-05 |
+| Product, filters depend on viscosity, 1 step | 4.9e-07 | not measured |
+| Product, filters depend on viscosity, 4 steps | 4.5e-07 | 1.5e-04 |
+| Product, filters depend on viscosity, 16 steps | 4.6e-07 | 1.4e-04 |
+<!-- end search -->
+
+- **The six configurations of round 2 are close together.** The best three went on to round 3, and there the field divided by the viscosity, trained over 16 steps, had the lowest score.
+- **The solver with 160 points already had the lower score in both columns** before the test.
+
+### Test
+
+Median and largest error over the 128 runs of each new test split. For the learned correction, the median is averaged over the five seeds and given with its standard deviation, and the largest error is that of all seeds. No run broke.
+
+<!-- begin test -->
+| Task | Error | 96 points | 128 points | 144 points | 160 points | 192 points | Formula | Learned |
+|---|---|---|---|---|---|---|---|---|
+| Unseen field and viscosity | Relative L2 | 1.8e-05 / 1.8e-02 | 6.5e-07 / 6.1e-03 | 2.1e-07 / 3.9e-03 | 1.5e-07 / 2.2e-03 | 1.5e-07 / 9.4e-04 | 6.5e-07 / 3.1e-03 | 3.7e-07 ± 2e-09 / 2.4e-03 |
+| Unseen field and viscosity | Energy | 1.5e-08 / 3.9e-04 | 1.2e-08 / 6.2e-05 | 1.2e-08 / 2.8e-05 | 1.2e-08 / 1.0e-05 | 1.2e-08 / 2.2e-06 | 1.3e-08 / 5.0e-05 | 1.3e-08 ± 4e-10 / 4.0e-05 |
+| Unseen field and viscosity | Largest slope | 2.6e-04 / 1.0e-01 | 1.1e-05 / 4.5e-02 | 2.3e-06 / 3.1e-02 | 7.6e-07 / 2.0e-02 | 7.0e-07 / 9.9e-03 | 4.1e-06 / 6.6e-03 | 3.7e-06 ± 1e-07 / 7.9e-03 |
+| Unseen field and viscosity | Front position | 1.8e-05 / 7.5e-04 | 1.3e-06 / 3.0e-04 | 4.6e-07 / 2.0e-04 | 3.5e-07 / 1.3e-04 | 2.7e-07 / 6.1e-05 | 1.6e-06 / 4.6e-04 | 1.2e-06 ± 3e-08 / 4.4e-04 |
+| Viscosity below the training range | Relative L2 | 1.9e-02 / 7.8e-02 | 6.8e-03 / 4.0e-02 | 4.3e-03 / 3.0e-02 | 2.6e-03 / 2.2e-02 | 1.1e-03 / 1.3e-02 | 4.6e-03 / 3.9e-02 | 3.5e-03 ± 3e-05 / 3.0e-02 |
+| Viscosity below the training range | Energy | 2.8e-04 / 5.5e-03 | 4.4e-05 / 1.4e-03 | 2.1e-05 / 8.1e-04 | 8.0e-06 / 4.5e-04 | 1.3e-06 / 1.9e-04 | 3.4e-05 / 1.7e-03 | 3.5e-05 ± 3e-06 / 1.6e-03 |
+| Viscosity below the training range | Largest slope | 1.3e-01 / 3.2e-01 | 6.5e-02 / 2.2e-01 | 4.7e-02 / 1.9e-01 | 3.1e-02 / 1.5e-01 | 1.6e-02 / 1.1e-01 | 1.4e-02 / 1.1e-01 | 1.4e-02 ± 2e-04 / 1.1e-01 |
+| Viscosity below the training range | Front position | 4.6e-04 / 5.3e-03 | 1.9e-04 / 6.1e-04 | 1.3e-04 / 4.4e-04 | 8.3e-05 / 3.1e-04 | 4.4e-05 / 1.9e-04 | 2.8e-04 / 1.8e-03 | 2.9e-04 ± 4e-06 / 1.6e-03 |
+| Time beyond training | Relative L2 | 1.3e-06 / 1.4e-02 | 3.0e-08 / 4.2e-03 | 2.4e-08 / 2.5e-03 | 2.2e-08 / 1.3e-03 | 2.1e-08 / 4.6e-04 | 3.0e-08 / 1.2e-03 | 2.5e-08 ± 4e-11 / 8.1e-04 |
+| Time beyond training | Energy | 1.2e-08 / 2.7e-04 | 8.1e-09 / 3.3e-05 | 8.1e-09 / 1.3e-05 | 8.1e-09 / 4.8e-06 | 8.1e-09 / 9.0e-07 | 8.1e-09 / 2.0e-05 | 9.7e-09 ± 3e-10 / 2.1e-05 |
+| Time beyond training | Largest slope | 2.0e-05 / 9.3e-02 | 2.4e-07 / 3.7e-02 | 1.3e-07 / 2.4e-02 | 8.7e-08 / 1.4e-02 | 7.6e-08 / 6.0e-03 | 1.5e-07 / 2.9e-03 | 1.1e-07 ± 4e-09 / 4.7e-03 |
+| Time beyond training | Front position | 1.3e-06 / 6.3e-04 | 4.1e-08 / 1.2e-04 | 2.2e-08 / 6.0e-05 | 2.1e-08 / 2.5e-05 | 1.7e-08 / 6.5e-06 | 5.3e-08 / 5.3e-04 | 3.7e-08 ± 4e-09 / 4.3e-04 |
+| Both | Relative L2 | 1.4e-02 / 7.5e-02 | 4.8e-03 / 3.9e-02 | 2.9e-03 / 2.9e-02 | 1.5e-03 / 2.1e-02 | 5.6e-04 / 1.2e-02 | 2.0e-03 / 3.1e-02 | 1.4e-03 ± 9e-06 / 2.3e-02 |
+| Both | Energy | 1.4e-04 / 4.2e-03 | 2.7e-05 / 8.4e-04 | 1.3e-05 / 4.9e-04 | 5.4e-06 / 2.8e-04 | 1.4e-06 / 1.0e-04 | 1.8e-05 / 8.1e-04 | 8.5e-05 ± 3e-06 / 1.8e-03 |
+| Both | Largest slope | 1.1e-01 / 3.5e-01 | 4.5e-02 / 2.4e-01 | 3.0e-02 / 2.0e-01 | 1.8e-02 / 1.6e-01 | 7.6e-03 / 1.1e-01 | 6.6e-03 / 1.0e-01 | 7.7e-03 ± 2e-04 / 1.0e-01 |
+| Both | Front position | 2.5e-04 / 8.2e-03 | 6.6e-05 / 2.6e-03 | 4.2e-05 / 2.3e-03 | 2.6e-05 / 5.0e-04 | 1.1e-05 / 2.5e-04 | 1.1e-04 / 4.9e-03 | 1.1e-04 ± 3e-06 / 2.9e-03 |
+<!-- end test -->
+
+What the learned correction is, compared with each control:
+
+<!-- begin verdict -->
+| Task | Error | Against 96 points | Against 128 points | Against 144 points | Against 160 points | Against 192 points | Against the formula |
+|---|---|---|---|---|---|---|---|
+| Unseen field and viscosity | Relative L2 | better | better | worse | worse | worse | better |
+| Unseen field and viscosity | Energy | better | worse | worse | worse | worse | no clear difference |
+| Unseen field and viscosity | Largest slope | better | better | worse | worse | worse | better |
+| Unseen field and viscosity | Front position | better | no clear difference | worse | worse | worse | better |
+| Viscosity below the training range | Relative L2 | better | better | better | worse | worse | better |
+| Viscosity below the training range | Energy | better | better | worse | worse | worse | no clear difference |
+| Viscosity below the training range | Largest slope | better | better | better | better | better | worse |
+| Viscosity below the training range | Front position | better | worse | worse | worse | worse | worse |
+| Time beyond training | Relative L2 | better | better | worse | worse | worse | better |
+| Time beyond training | Energy | better | worse | worse | worse | worse | worse |
+| Time beyond training | Largest slope | better | better | better | worse | worse | better |
+| Time beyond training | Front position | better | no clear difference | worse | worse | worse | better |
+| Both | Relative L2 | better | better | better | better | worse | better |
+| Both | Energy | better | worse | worse | worse | worse | worse |
+| Both | Largest slope | better | better | better | better | no clear difference | worse |
+| Both | Front position | better | worse | worse | worse | worse | no clear difference |
+<!-- end verdict -->
+
+- **The error of the solver with 96 points falls strongly,** in relative L2 norm by a factor of about 5 to 50, depending on the task. The correction is also ahead of 128 points in this error everywhere.
+- **The solver with 192 points has the lower relative L2 error on every task,** below the training range by a factor of 2.5 to 3. The solver with 160 points is ahead on three tasks. On the fourth, low viscosity at later times, the correction is 7 percent better in the median, but its largest error is higher.
+- **Learning adds something to the formula, but not much.** The relative L2 error is lower by a factor of 1.2 to 1.8. Several other errors do not improve. The energy error at low viscosity and later times is even about five times larger than with the formula.
+- **Slopes gain the most.** Below the training range the largest slope is about as accurate as with 192 points, because the added wavenumbers sharpen the fronts.
+- **Front positions gain little.** Below the training range the solver with 128 points already places the fronts better.
+
+### Cost and use
+
+<!-- begin time -->
+| Method | Time per run (ms) | Time relative to the learned correction | Machines on which it is at least as fast | Operations (millions) |
+|---|---|---|---|---|
+| 96 points | 1.66 to 2.73 | 0.67 to 0.69 | 5 of 5 | 7.7 |
+| 128 points | 2.01 to 3.26 | 0.80 to 0.83 | 5 of 5 | 8.7 |
+| 144 points | 2.09 to 3.49 | 0.85 to 0.88 | 5 of 5 | 9.3 |
+| 160 points | 2.07 to 3.43 | 0.85 to 0.87 | 5 of 5 | 9.8 |
+| 192 points | 2.48 to 4.03 | 0.99 to 1.03 | 1 of 5 | 11.0 |
+| Formula | 2.30 to 3.82 | 0.95 to 0.96 | 5 of 5 | 10.3 |
+| Learned correction | 2.42 to 4.00 | 1 |  | 10.8 |
+<!-- end time -->
+
+Times are ranges over five hosted machines, one thread, measured in a separate series ([results/cost_learned_correction/](../results/cost_learned_correction)). Each median comes from 300 runs, taken in turns with the other methods. The network that gives the filters is not included. It needs about 12 000 operations once per run, less than one percent of the correction.
+
+By the rule above:
+
+<!-- begin use -->
+| Task | Plain solvers at least as fast and as accurate | Useful |
+|---|---|---|
+| Unseen field and viscosity | 144 points, 160 points | no |
+| Viscosity below the training range | 160 points | no |
+| Time beyond training | 144 points, 160 points | no |
+| Both | none | yes |
+<!-- end use -->
+
+**The one yes is a narrow one and should not be read as a recommendation.** The solver with 192 points is 2.5 times more accurate on that task. It is excluded only because it was slower on four of the five machines, by at most 3 percent. The rule looks at the order of the times and not at the size of the difference. The solver with 160 points is excluded because its error is 7 percent higher, while it takes about 14 percent less time. A user would choose one of these two on every task.
+
+A finer grid is hard to beat here because it is so cheap. The solver with 192 points has twice the points of the coarse one and takes only about 1.5 times as long, since much of the work is the transform of every saved field to the output grid. The correction needs that whole difference to approach what the finer grid computes without any training.
+
+## What this does not show
+
+- **The product form is specific to this equation.** It rests on the poles that follow from the Cole-Hopf transform. That transform also solves the Burgers equation exactly, so for this equation nobody needs the correction. Other equations need another form.
+- **In two or three dimensions the balance could change.** There a finer grid costs much more, also because the time step often has to shrink with it. This was not tested.
+- **Only small models were tried,** within the work limit. A larger one would be slower than the solver with 192 points.
+- **The small differences in time depend on the program.** The transforms are those of Eigen. Another library or processor could change the order of the correction and the solver with 192 points.
