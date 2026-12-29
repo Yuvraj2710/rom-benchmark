@@ -248,7 +248,7 @@ TEST_CASE("a run repeats and can be set back to its start") {
 
 TEST_CASE("the cylinder solver refuses bad input") {
   CHECK_THROWS_AS(rom::CylinderSolver({33, 40, 10.0, 8.0, 100.0, 0.01}), std::invalid_argument);
-  CHECK_THROWS_AS(rom::CylinderSolver({32, 3, 10.0, 8.0, 100.0, 0.01}), std::invalid_argument);
+  CHECK_THROWS_AS(rom::CylinderSolver({32, 4, 10.0, 8.0, 100.0, 0.01}), std::invalid_argument);
   CHECK_THROWS_AS(rom::CylinderSolver({32, 40, 0.5, 8.0, 100.0, 0.01}), std::invalid_argument);
   CHECK_THROWS_AS(rom::CylinderSolver({32, 40, 10.0, 8.0, 0.0, 0.01}), std::invalid_argument);
   rom::CylinderSolver solver({32, 40, 10.0, 8.0, 100.0, 0.01});

@@ -14,7 +14,7 @@ constexpr double sponge_strength = 2.0;
 
 const CylinderConfig& checked(const CylinderConfig& c) {
   if (c.angles < 8 || c.angles % 2 != 0) throw std::invalid_argument("angles must be even and at least 8");
-  if (c.rings < 4) throw std::invalid_argument("at least four rings are needed");
+  if (c.rings < 5) throw std::invalid_argument("at least five rings are needed");
   if (!(c.outer_radius > CylinderSolver::wall_radius))
     throw std::invalid_argument("the outer radius must exceed that of the cylinder");
   if (!(c.reynolds > 0.0) || !(c.dt > 0.0))
@@ -212,7 +212,10 @@ void CylinderSolver::advance(int steps) {
 CylinderForces CylinderSolver::forces() const {
   const auto first = vorticity_.row(1);
   const std::complex<double> wall = first[0];
-  const std::complex<double> slope = (-3.0 * first[0] + 4.0 * first[1] - first[2]) / (2.0 * spacing_);
+  // Fourth order. With second order this difference has most of the error of the drag.
+  const std::complex<double> slope =
+      (-25.0 * first[0] + 48.0 * first[1] - 36.0 * first[2] + 16.0 * first[3] - 3.0 * first[4]) /
+      (12.0 * spacing_);
   // Friction acts through the wall vorticity, pressure through its derivative
   // in log(r). Both only need the first mode, whose integrals with cos and sin
   // are 2 pi times its real part and minus 2 pi times its imaginary part.
