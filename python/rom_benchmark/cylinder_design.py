@@ -4,6 +4,7 @@ The rules were fixed before the study was run. docs/cylinder_datasets.md explain
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from functools import cache
 
 import numpy as np
@@ -31,6 +32,9 @@ SETTLING = (Grid(128, 85), 0.01)
 TOLERANCE = 0.05
 FINEST = (Grid(256, 225), 0.0025)
 RINGS, ANGLES, STEPS = (85, 113, 169), (128, 192), (0.01, 0.005)
+# No number of rings above met the tolerance, so finer ones were added, with a finer
+# reference. It has the angles and the step that the rule chose.
+MORE_RINGS, FINER = (169, 225, 281), (Grid(192, 337), 0.005)
 RESOLUTION_NUMBERS = (62.0, 100.0, 140.0, 180.0)
 
 
@@ -90,20 +94,21 @@ def velocity_error(flow, predicted, reference):
     return flow.norm(predicted - reference) / size
 
 
-def resolution_study(end, pool):
-    grid, _ = FINEST
-    settled_field(*FINEST)
-    starts = list(pool.map(lambda i: initial_field(*FINEST, DESIGN_STREAM, i), range(len(RESOLUTION_NUMBERS))))
+def resolution_study(end, pool, finest, names):
+    """Largest error of every run, for series that each vary one setting of the finest case."""
+    grid, dt = finest
+    settled_field(*finest)
+    starts = list(pool.map(lambda i: initial_field(*finest, DESIGN_STREAM, i), range(len(RESOLUTION_NUMBERS))))
     flow = Flow(grid)
 
     def fields(case, i):
         """Modes of a run on the finest grid, with the same start for every case."""
-        coarse, dt = case
-        run = solve(coarse, RESOLUTION_NUMBERS[i], dt, end, 2.0, move(starts[i], grid, coarse), 1)
+        coarse, step = case
+        run = solve(coarse, RESOLUTION_NUMBERS[i], step, end, 2.0, move(starts[i], grid, coarse), 1)
         return to_modes(move(run.fields, coarse, grid))
 
     numbers = range(len(RESOLUTION_NUMBERS))
-    reference = list(pool.map(lambda i: fields(FINEST, i), numbers))
+    reference = list(pool.map(lambda i: fields(finest, i), numbers))
     flow.energy_factors  # computed once here and not by several threads
 
     def worst(case, i):
@@ -118,16 +123,16 @@ def resolution_study(end, pool):
     def errors(case):
         return list(pool.map(lambda i: worst(case, i), numbers))
 
-    def series(name, values, case):
-        return {name: list(values), "errors": [errors(case(v)) for v in values]}
-
-    dt = FINEST[1]
-    return {
-        "reynolds": list(RESOLUTION_NUMBERS),
-        "rings": series("rings", RINGS, lambda n: (Grid(grid.angles, n), dt)),
-        "angles": series("angles", ANGLES, lambda n: (Grid(n, grid.rings), dt)),
-        "time step": series("dt", STEPS, lambda step: (grid, step)),
+    cases = {
+        "rings": lambda n: (Grid(grid.angles, n), dt),
+        "angles": lambda n: (Grid(n, grid.rings), dt),
+        "time step": lambda step: (grid, step),
     }
+    result = {"reynolds": list(RESOLUTION_NUMBERS), "finest": {**asdict(grid), "dt": dt}}
+    for name, values in names.items():
+        key = "dt" if name == "time step" else name
+        result[name] = {key: list(values), "errors": [errors(cases[name](v)) for v in values]}
+    return result
 
 
 def coarsest(series, name):
@@ -142,7 +147,9 @@ def design_study():
     # Each solve is its own process, so threads are enough to run them at once.
     with ThreadPoolExecutor(4) as pool:
         settling = settling_study(pool)
-        resolution = resolution_study(2.0 * settling["T"], pool)
+        resolution = resolution_study(
+            2.0 * settling["T"], pool, FINEST, {"rings": RINGS, "angles": ANGLES, "time step": STEPS}
+        )
     return {
         "rules": {"share": SETTLED_SHARE, "settled": SETTLED, "tolerance": TOLERANCE},
         "settling": settling, "resolution": resolution,
@@ -152,3 +159,9 @@ def design_study():
             "dt": coarsest(resolution["time step"], "dt"),
         },
     }  # fmt: skip
+
+
+def more_rings_study(horizon):
+    with ThreadPoolExecutor(4) as pool:
+        resolution = resolution_study(2.0 * horizon, pool, FINER, {"rings": MORE_RINGS})
+    return {"resolution": resolution, "chosen": coarsest(resolution["rings"], "rings")}
