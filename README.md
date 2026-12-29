@@ -37,6 +37,8 @@ Errors are medians over 64 test runs, for the FNO averaged over five training se
 
 A smooth, periodic, one-dimensional problem is the best case for a spectral solver. The result does not carry over to flows where one solver step is expensive. [What this benchmark does not show](docs/limitations.md) lists this and the other limits.
 
+A second problem with a fixed geometry, the flow past a cylinder, is being added. So far it has a [verified solver](docs/cylinder_solver.md) and no results.
+
 ## How far the numbers can be trusted
 
 - The solver is [checked](docs/solver.md) against exact solutions and conservation laws.
@@ -94,6 +96,7 @@ run scripts/evaluate_local_bases.py  # refuses to replace existing results
 run scripts/search_learned_correction.py
 run scripts/train_correction.py
 run scripts/evaluate_correction.py  # refuses to replace existing results
+run scripts/verify_cylinder.py
 ```
 
 The cost measurements are `scripts/measure_cost.py`, `scripts/measure_local_cost.py` and `scripts/measure_correction_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs them on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
