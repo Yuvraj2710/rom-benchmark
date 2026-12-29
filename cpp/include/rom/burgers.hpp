@@ -35,11 +35,18 @@ class BurgersSolver {
   // be fine enough to hold every kept mode.
   Eigen::VectorXd state(int points) const;
 
+  const Spectrum& spectrum() const { return spectrum_; }
+
+  // Adds to wavenumbers 0 .. change.size() - 1. Those above the cutoff are not kept.
+  void add(const Spectrum& change);
+
   // Throws std::runtime_error if the solution stops being finite.
   void advance(int steps);
 
   // Transform with every mode above the cutoff removed.
   Spectrum to_spectrum(const Eigen::VectorXd& u) const;
+  // The same with every mode the grid holds.
+  Spectrum to_full_spectrum(const Eigen::VectorXd& u) const;
   Eigen::VectorXd to_grid(const Spectrum& spectrum) const;
 
   // -(u^2 / 2)_x, truncated to the kept modes.

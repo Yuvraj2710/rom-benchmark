@@ -1,5 +1,6 @@
 #include "rom/burgers.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -22,11 +23,16 @@ BurgersSolver::BurgersSolver(const BurgersConfig& config)
   spectrum_ = Spectrum::Zero(modes);
 }
 
-BurgersSolver::Spectrum BurgersSolver::to_spectrum(const Eigen::VectorXd& u) const {
+BurgersSolver::Spectrum BurgersSolver::to_full_spectrum(const Eigen::VectorXd& u) const {
   if (u.size() != points_) throw std::invalid_argument("field has the wrong number of points");
   Spectrum spectrum(points_ / 2 + 1);
   fft_.fwd(spectrum.data(), u.data(), points_);
   spectrum /= static_cast<double>(points_);
+  return spectrum;
+}
+
+BurgersSolver::Spectrum BurgersSolver::to_spectrum(const Eigen::VectorXd& u) const {
+  Spectrum spectrum = to_full_spectrum(u);
   spectrum.tail(spectrum.size() - 1 - cutoff_).setZero();
   return spectrum;
 }
@@ -48,6 +54,11 @@ Eigen::VectorXd BurgersSolver::state(int points) const {
   Eigen::VectorXd u(points);
   fft_.inv(u.data(), padded.data(), points);
   return u;
+}
+
+void BurgersSolver::add(const Spectrum& change) {
+  const Eigen::Index count = std::min<Eigen::Index>(change.size(), cutoff_ + 1);
+  spectrum_.head(count) += change.head(count);
 }
 
 void BurgersSolver::set_state(const Eigen::VectorXd& u) { spectrum_ = to_spectrum(u); }
