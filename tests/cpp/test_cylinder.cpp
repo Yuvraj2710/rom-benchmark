@@ -144,13 +144,15 @@ Field no_vorticity(int angles, int rings) { return Field::Zero(angles, rings); }
 
 }  // namespace
 
-TEST_CASE("the cylinder solver converges to a constructed flow at second order") {
-  // The step falls with the spacing, so both errors must fall at this order.
-  const Errors coarse = constructed_errors(61, 0.01), fine = constructed_errors(121, 0.005);
-  CHECK(std::log2(coarse.vorticity / fine.vorticity) > 1.9);
-  CHECK(std::log2(coarse.streamfunction / fine.streamfunction) > 1.9);
+TEST_CASE("the cylinder solver converges to a constructed flow at fourth order in the radius") {
+  // The time step has second order, so it falls with the square of the spacing.
+  const Errors coarse = constructed_errors(61, 0.01), fine = constructed_errors(121, 0.0025);
+  INFO("vorticity " << coarse.vorticity << " " << fine.vorticity << ", streamfunction "
+                    << coarse.streamfunction << " " << fine.streamfunction);
+  CHECK(std::log2(coarse.vorticity / fine.vorticity) > 3.7);
+  CHECK(std::log2(coarse.streamfunction / fine.streamfunction) > 3.7);
   // The largest vorticity of this flow is about 7.
-  CHECK(fine.vorticity < 0.04);
+  CHECK(fine.vorticity < 0.002);
 }
 
 TEST_CASE("the time step alone has second order") {
@@ -175,9 +177,12 @@ TEST_CASE("the fluid sticks to the wall") {
   const Field psi = solver.streamfunction();
   const double h = std::log(solver.radii()[1] / solver.radii()[0]);
   CHECK(psi.col(0).abs().maxCoeff() < 1e-14);
-  // The difference has an error of second order, about the wall vorticity times h^2.
-  const Eigen::ArrayXd slip = (-3.0 * psi.col(0) + 4.0 * psi.col(1) - psi.col(2)) / (2.0 * h);
-  CHECK(slip.abs().maxCoeff() < h * h * solver.vorticity().col(0).abs().maxCoeff());
+  const Eigen::ArrayXd slip =
+      (-25.0 * psi.col(0) + 48.0 * psi.col(1) - 36.0 * psi.col(2) + 16.0 * psi.col(3) - 3.0 * psi.col(4)) /
+      (12.0 * h);
+  // The mean has no condition of its own, so only the error of the difference is left.
+  CHECK((slip - slip.mean()).abs().maxCoeff() < 1e-12);
+  CHECK(std::abs(slip.mean()) < h * h * h * h * solver.vorticity().col(0).abs().maxCoeff());
 }
 
 // In an unbounded fluid the force on a body at rest follows from the rate of
