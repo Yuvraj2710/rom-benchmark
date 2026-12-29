@@ -12,11 +12,12 @@ from rom_benchmark.tables import replace_block
 STEADY, PERIODIC = 40, 100  # Reynolds numbers
 END = 150.0
 SETTLED = 0.7  # part of the run that is left out before anything is measured
-SPACING = np.log(30 / WALL) / 112  # of log(r), for grids with other outer radii
+# Of log(r), for grids with other outer radii. It keeps all modes that 256 angles allow.
+SPACING = np.log(30 / WALL) / 159
 
 
 def domain(angles, sponge):
-    """A grid with the usual spacing that ends at 1.5 times the start of the damping."""
+    """A grid with this spacing that ends at 1.5 times the start of the damping."""
     outer = 1.5 * sponge
     return Grid(angles, round(np.log(outer / WALL) / SPACING) + 1, outer, sponge)
 
