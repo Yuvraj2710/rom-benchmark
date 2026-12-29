@@ -200,3 +200,15 @@ def test_a_finished_trial_is_read_and_not_repeated(runs, monkeypatch, tmp_path, 
     assert lc.run_trial(job) == json.loads(json.dumps(record))
     with pytest.raises(ValueError):
         lc.run_trial((job[0], config, "low"))
+
+
+def test_a_broken_run_does_not_stop_the_others(runs):
+    rows = formula_rows(NU)
+    rows[1] *= 1e200
+    fields = solve_corrected(rows, runs[:, 0], NU, 5)
+    whole = solve_corrected(formula_rows(NU), runs[:, 0], NU, 5)
+    assert np.isnan(fields[1]).all()
+    assert np.array_equal(fields[[0, 2, 3]], whole[[0, 2, 3]])
+    # Eight runs share four processes, so here a broken run has a neighbour.
+    twice = solve_corrected(np.tile(rows, (2, 1)), np.tile(runs[:, 0], (2, 1)), np.tile(NU, 2), 5)
+    assert np.array_equal(twice, np.tile(fields, (2, 1, 1)), equal_nan=True)
