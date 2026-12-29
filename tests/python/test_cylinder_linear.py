@@ -10,6 +10,7 @@ from rom_benchmark.cylinder_galerkin import (
 )  # fmt: skip
 from rom_benchmark.cylinder_linear import dmd_predictor, held
 from rom_benchmark.cylinder_metrics import run_errors, velocity_error
+from rom_benchmark.cylinder_tables import ERRORS, error_row, tuning_table
 from rom_benchmark.dmd import fit
 
 GRID = Grid(64, 80, 20.0, 15.0)
@@ -109,3 +110,19 @@ def test_the_held_field_is_the_last_one_seen():
     predicted = held(seen, None)
     assert len(predicted) == SAVES_2T + 1 and np.all(predicted[3:, :, 0] == 2)
     assert np.all(predicted[1, :, 0] == 1)
+
+
+def test_a_tuning_table_has_one_cell_per_configuration():
+    trials = [
+        {"config": {"rank": r, "damping": d}, "score": None if r == 9 and d else r / 100}
+        for r in (9, 5) for d in (0.0, 0.1)
+    ]  # fmt: skip
+    lines = tuning_table({"trials": trials}, "rank", "damping").splitlines()
+    assert lines[0] == "| Rank | damping 0 | damping 0.1 |"
+    assert lines[2:] == ["| 5 | 0.050 | 0.050 |", "| 9 | 0.090 | failed |"]
+
+
+def test_a_forecast_shows_no_error_where_the_run_was_given():
+    errors = {key: {"median": 0.5, "max": 1.0, "broken": 0} for key in ERRORS}
+    assert error_row(errors) == ["0.5 / 1"] * 5
+    assert error_row(errors, forecast=True) == ["given"] + ["0.5 / 1"] * 4

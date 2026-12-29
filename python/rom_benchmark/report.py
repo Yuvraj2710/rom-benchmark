@@ -70,6 +70,7 @@ PAGES = {
     "docs/cylinder_solver.md": cylinder_solver_page,
     "docs/cylinder_datasets.md": cylinder_tables.datasets_page,
     "docs/cylinder_coarse.md": cylinder_tables.coarse_page,
+    "docs/cylinder_linear.md": cylinder_tables.linear_page,
 }
 
 

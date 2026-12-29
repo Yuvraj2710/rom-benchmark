@@ -97,3 +97,47 @@ def coarse_page(text):
     """The page docs/cylinder_coarse.md with its table filled in."""
     text = replace_block(text, "counts", coarse_counts())
     return replace_block(text, "front", coarse_table())
+
+
+ERRORS = {
+    "early": "Velocity, [0, T]", "late": "Velocity, (T, 2T]", "strouhal": "Strouhal number",
+    "drag": "Mean drag", "lift": "Lift amplitude",
+}  # fmt: skip
+SPLIT_NAMES = {"test_interpolation": "Interpolation", "test_extrapolation": "Extrapolation"}
+LINEAR = {
+    "pod_galerkin": "POD-Galerkin", "projection": "Projection (best possible)",
+    "dmd": "DMD", "held": "Field at T held fixed",
+}  # fmt: skip
+SEES_THE_RUN = ("dmd", "held")
+
+
+def error_row(errors, forecast=False):
+    """A forecast knows the run up to T, so it has no error there."""
+    return ["given" if forecast and k == "early" else error_cell(errors[k], ".2g") for k in ERRORS]
+
+
+def linear_table():
+    splits = _data("cylinder_evaluation_linear")["splits"]
+    rows = [
+        [SPLIT_NAMES[split], label, *error_row(splits[split][method]["errors"], method in SEES_THE_RUN)]
+        for split in TEST_SPLITS for method, label in LINEAR.items()
+    ]  # fmt: skip
+    return _rows(["Reynolds number", "Method", *ERRORS.values()], rows)
+
+
+def tuning_table(record, row, column):
+    """Scores of a search over two settings."""
+    scores = {(t["config"][row], t["config"][column]): t["score"] for t in record["trials"]}
+    first, second = (sorted({key[i] for key in scores}) for i in (0, 1))
+    rows = [
+        [a, *("failed" if scores[a, b] is None else f"{scores[a, b]:.3f}" for b in second)] for a in first
+    ]
+    return _rows([row.capitalize(), *(f"{column} {b:g}" for b in second)], rows)
+
+
+def linear_page(text):
+    """The page docs/cylinder_linear.md with its tables filled in."""
+    tuned = _data("cylinder_tuning_linear")
+    text = replace_block(text, "pod tuning", tuning_table(tuned["pod_galerkin"], "rank", "damping"))
+    text = replace_block(text, "dmd tuning", tuning_table(tuned["dmd"], "rank", "start"))
+    return replace_block(text, "errors", linear_table())

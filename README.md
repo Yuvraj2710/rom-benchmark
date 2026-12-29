@@ -102,6 +102,8 @@ run scripts/study_cylinder_rings.py
 run scripts/generate_cylinder_data.py  # an hour and 10 GB
 run scripts/study_cylinder_coarse.py
 run scripts/study_cylinder_coarse.py --finer
+run scripts/tune_cylinder_linear.py
+run scripts/evaluate_cylinder_linear.py  # refuses to replace existing results
 ```
 
 The cost measurements are `scripts/measure_cost.py`, `scripts/measure_local_cost.py` and `scripts/measure_correction_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs them on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
