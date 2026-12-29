@@ -21,3 +21,53 @@ These rules were fixed before the study was run. It uses a random stream that no
 - **Error.** The L2 norm of the velocity error over the region where the wake is not damped, divided by the root mean square norm of the velocity fluctuations in the second half of the run. The mean flow has an error of one. A shedding of the right strength with an unrelated phase has an error of about 1.4.
 
 The outer radius is 30 and the damping starts at 20, as on the solver page. This domain has an error of its own, but it is the same for all methods.
+
+## Result
+
+<!-- begin resolution -->
+| Varied | Value | Compared with | Re = 62 | Re = 100 | Re = 140 | Re = 180 |
+|---|---|---|---|---|---|---|
+| Angles | 128 | 256 | 0.066 | 0.260 | 0.599 | 0.953 |
+| Angles | 192 | 256 | 0.007 | 0.011 | 0.020 | 0.048 |
+| Time step | 0.01 | 0.0025 | 0.005 | blows up | blows up | blows up |
+| Time step | 0.005 | 0.0025 | 0.001 | 0.002 | 0.003 | 0.004 |
+| Rings | 85 | 225 | 0.171 | 0.227 | 0.354 | 0.462 |
+| Rings | 113 | 225 | 0.093 | 0.124 | 0.168 | 0.237 |
+| Rings | 169 | 225 | 0.021 | 0.028 | 0.048 | 0.079 |
+| Rings | 169 | 337 | 0.030 | 0.042 | 0.074 | 0.134 |
+| Rings | 225 | 337 | 0.010 | 0.014 | 0.026 | 0.052 |
+| Rings | 281 | 337 | 0.003 | 0.004 | 0.008 | 0.015 |
+<!-- end resolution -->
+
+- **Time horizon.** T = 50. The lift of 95 percent of the runs has settled after 43.4 time units.
+- **Angles and time step.** 192 angles and a step of 0.005. The larger step blows up in three of the four runs on the finest grid.
+- **Rings.** 281. With 225 the error is 0.052 at Re = 180, just above the tolerance.
+- **What the errors mean.** The references are not exact either. From 225 to 281 rings the error falls as expected of a method of about third order, not fourth. This would put the true error of 281 rings at Re = 180 near 0.03 and not at 0.015. The errors of angles and rings can add up. At Re = 180, a method with an error below about 0.1 is therefore as accurate as the data can show. At lower Reynolds numbers this limit is lower.
+
+## Splits
+
+<!-- begin splits -->
+| Split | Runs | Reynolds numbers | Strouhal number | Mean drag | Lift amplitude |
+|---|---|---|---|---|---|
+| `train` | 64 | 60 to 140 | 0.136 to 0.181 | 1.315 to 1.391 | 0.124 to 0.466 |
+| `validation` | 16 | 60 to 140 | 0.138 to 0.180 | 1.315 to 1.385 | 0.132 to 0.459 |
+| `test_interpolation` | 32 | 60 to 140 | 0.136 to 0.181 | 1.315 to 1.389 | 0.126 to 0.463 |
+| `test_extrapolation` | 32 | 140 to 180 | 0.181 to 0.192 | 1.314 to 1.318 | 0.471 to 0.606 |
+<!-- end splits -->
+
+The last three columns are the smallest and largest value over the runs, measured on (T, 2T].
+
+- **Reynolds numbers** are the midpoints of equal intervals, so none appears in two splits. Run i of both test splits starts from the same field, and the difference between them is due to the Reynolds number alone.
+- **Extrapolation** uses starts from the training range, and Reynolds numbers above it.
+- **Use.** Models are fitted to `train` on [0, T] and tuned on `validation` on [0, T]. Nothing from (T, 2T] is used for either.
+- **Stored fields.** The vorticity at every 0.4 time units over [0, 2T], on all rings and 128 angles. The solver keeps no mode above 63, so nothing is lost. Velocity, drag and lift follow from the vorticity.
+
+## Generate and check
+
+```sh
+uv run --locked python scripts/generate_cylinder_data.py
+```
+
+This takes about an hour on the machine that made the record, and 10 GB in `data/`. The values of the first run of each split at 2T, and those of a short run, are compared with [results/cylinder_manifest.json](../results/cylinder_manifest.json), which also holds checksums. CI repeats only the short run. At the wall, the fluid moves by less than 1e-13 of the free stream in every stored field, apart from the mean over the angle, which has no such condition of its own ([solver](cylinder_solver.md#method)).
+
+The study is repeated with `scripts/study_cylinder_design.py` and `scripts/study_cylinder_rings.py`. A test compares the settings in [cylinder_data.py](../python/rom_benchmark/cylinder_data.py) with what the rules give.
