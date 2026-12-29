@@ -15,11 +15,13 @@ def test_the_grid_starts_at_the_wall_and_ends_at_the_outer_radius():
 
 def test_fields_keep_their_orientation():
     # Next to nothing moves in a tiny step, so the vortex must stay where it was.
+    # The sudden start puts a thin layer of strong vorticity at the wall.
     grid = Grid(64, 60, 20.0, 15.0)
     field = disturbance(grid)
     history = solve(grid, 100, 1e-6, 1e-6, 1e-6, field)
-    ring, angle = np.unravel_index(np.argmax(history.last[1:]), history.last[1:].shape)
-    x, y = (p[ring + 1, angle] for p in grid.points())
+    away = np.where(grid.radii()[:, None] > 0.8, history.last, 0)
+    ring, angle = np.unravel_index(np.argmax(away), away.shape)
+    x, y = (p[ring, angle] for p in grid.points())
     assert abs(x - 1.0) < 0.1 and abs(y - 0.3) < 0.1
 
 
