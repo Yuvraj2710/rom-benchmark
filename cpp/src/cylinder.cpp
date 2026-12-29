@@ -1,5 +1,6 @@
 #include "rom/cylinder.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <utility>
@@ -20,6 +21,14 @@ const CylinderConfig& checked(const CylinderConfig& c) {
   if (!(c.reynolds > 0.0) || !(c.dt > 0.0))
     throw std::invalid_argument("the Reynolds number and dt must be positive");
   return c;
+}
+
+// Products of modes up to a third of the angles alias only onto modes that are
+// removed. Mode m also changes like exp(-m log(r)) at the wall. If the rings do
+// not resolve this, the condition at the wall fails and the solution blows up at
+// any time step. This happens from about m spacing = 3 on.
+int largest_mode(int angles, double spacing) {
+  return std::min((angles - 1) / 3, static_cast<int>(2.5 / spacing));
 }
 
 // Rises smoothly from zero, because a sudden start would reflect waves.
@@ -52,9 +61,8 @@ void CylinderSolver::Tridiagonal::solve(Modes& values) const {
 
 CylinderSolver::CylinderSolver(const CylinderConfig& config)
     : config_(checked(config)),
-      // Products of kept modes then alias only onto modes that are removed.
-      cutoff_((config.angles - 1) / 3),
       spacing_(std::log(config.outer_radius / wall_radius) / (config.rings - 1)),
+      cutoff_(largest_mode(config.angles, spacing_)),
       radii_(wall_radius * (Eigen::ArrayXd::LinSpaced(config.rings, 0.0, config.rings - 1.0) * spacing_).exp()),
       wavenumbers_(Eigen::ArrayXd::LinSpaced(config.angles / 2 + 1, 0.0, config.angles / 2.0)),
       damping_(sponge(radii_, config.sponge_start)),

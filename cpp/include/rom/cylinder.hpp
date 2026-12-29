@@ -47,6 +47,7 @@ class CylinderSolver {
   void advance(int steps);
 
   double time() const { return time_; }
+  int cutoff() const { return cutoff_; }
   const Eigen::ArrayXd& radii() const { return radii_; }
   Field vorticity() const { return to_grid(vorticity_); }
   Field streamfunction() const { return to_grid(streamfunction_); }
@@ -85,8 +86,8 @@ class CylinderSolver {
   void step();
 
   CylinderConfig config_;
-  int cutoff_;
   double spacing_;  // of log(r)
+  int cutoff_;      // the largest wavenumber kept
   Eigen::ArrayXd radii_, wavenumbers_, damping_;
   Tridiagonal laplace_;
   Diffusion first_, later_;
