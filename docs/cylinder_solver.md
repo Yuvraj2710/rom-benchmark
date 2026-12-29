@@ -14,7 +14,8 @@ There is no pressure in them, and the flow is free of divergence by construction
 
 - **Grid.** Polar, with equal steps in the angle and in the logarithm of the radius. Rings are close together at the wall, where the flow changes fastest, and far apart outside. In these coordinates both the Laplace operator and the convection term have the simple form that they have on a rectangle, apart from a factor r^2.
 - **Angle.** Fourier modes, with the 2/3 rule for products as in the [Burgers solver](solver.md).
-- **Radius.** Central differences of second order. Each Fourier mode then needs only tridiagonal systems, for diffusion and for the streamfunction.
+- **Radius.** Fourth order. Diffusion and the streamfunction use the three-point formula of Numerov, so each Fourier mode needs only tridiagonal systems. Convection uses five-point differences. A first version had second order. On its usual grid the shedding frequency was about 0.4 percent too low, which adds up to a visible shift over a long run.
+- **Kept modes.** Mode m changes like r^-m at the wall. Modes that the rings cannot resolve are left out, because the condition at the wall fails for them and the solution blows up.
 - **Time.** Backward differences of second order. Diffusion is implicit, since the thin rings at the wall would otherwise force a tiny step. Convection is extrapolated from the last two steps, which limits the step.
 - **Wall.** The equations are linear in the wall vorticity of each mode. The response to it is computed once, and in every step the value is chosen for which the fluid sticks to the wall. The mean over the angle is different: there the pressure must return to its value after one turn around the cylinder, which fixes the normal derivative of the mean vorticity.
 - **Outer edge.** Outside the grid the flow is taken to have no vorticity, so each mode of the streamfunction falls with a known power of the radius. This lets the flow leave freely. The wake does carry vorticity, so it is damped smoothly before it reaches the edge.
@@ -26,7 +27,7 @@ The alternative was a rectangular grid on which the cylinder is an added force. 
 
 [tests/cpp/test_cylinder.cpp](../tests/cpp/test_cylinder.cpp) checks that:
 
-- the solver converges at second order to a constructed flow that varies in space and time, with the source term that makes it an exact solution, for grid and time step together and for the time step alone;
+- the solver converges at fourth order in the radius and at second order in time to a constructed flow that varies in space and time, with the source term that makes it an exact solution;
 - the fluid sticks to the wall;
 - drag and lift agree with a second formula, the rate of change of the first moments of the vorticity, which uses the whole field and not the wall;
 - a symmetric flow stays symmetric and has no lift.
@@ -40,14 +41,14 @@ Steady flow at Re = 40, measured at the end:
 <!-- begin steady -->
 | Varied | Angles | Rings | Damped beyond | Time step | Drag | Wake length | Separation (degrees) |
 |---|---|---|---|---|---|---|---|
-| Domain | 256 | 133 | 10 | 0.005 | 1.542 | 2.171 | 126.4 |
-| Domain | 256 | 160 | 20 | 0.005 | 1.515 | 2.230 | 126.3 |
-| Domain | 256 | 187 | 40 | 0.005 | 1.505 | 2.239 | 126.3 |
-| Domain | 256 | 214 | 80 | 0.005 | 1.500 | 2.238 | 126.4 |
-| Rings | 128 | 80 | 20 | 0.01 | 1.514 | 2.224 | 126.3 |
-| Rings | 128 | 113 | 20 | 0.01 | 1.517 | 2.231 | 126.3 |
-| Rings | 128 | 160 | 20 | 0.01 | 1.518 | 2.235 | 126.3 |
-| Rings | 128 | 226 | 20 | 0.01 | 1.518 | 2.236 | 126.3 |
+| Domain | 256 | 133 | 10 | 0.005 | 1.542 | 2.175 | 126.4 |
+| Domain | 256 | 160 | 20 | 0.005 | 1.515 | 2.234 | 126.3 |
+| Domain | 256 | 187 | 40 | 0.005 | 1.505 | 2.242 | 126.3 |
+| Domain | 256 | 214 | 80 | 0.005 | 1.500 | 2.242 | 126.4 |
+| Rings | 192 | 57 | 20 | 0.005 | 1.519 | 2.261 | 126.1 |
+| Rings | 192 | 80 | 20 | 0.005 | 1.513 | 2.235 | 126.3 |
+| Rings | 192 | 113 | 20 | 0.005 | 1.514 | 2.234 | 126.3 |
+| Rings | 192 | 160 | 20 | 0.005 | 1.515 | 2.234 | 126.3 |
 <!-- end steady -->
 
 Vortex shedding at Re = 100, averaged over the whole periods in the last 30 percent of the run:
@@ -55,27 +56,28 @@ Vortex shedding at Re = 100, averaged over the whole periods in the last 30 perc
 <!-- begin periodic -->
 | Varied | Angles | Rings | Damped beyond | Time step | Strouhal number | Mean drag | Lift amplitude |
 |---|---|---|---|---|---|---|---|
-| Angles | 64 | 160 | 20 | 0.005 | 0.1552 | 1.180 | 0.286 |
-| Angles | 96 | 160 | 20 | 0.005 | 0.1622 | 1.275 | 0.320 |
-| Angles | 128 | 160 | 20 | 0.005 | 0.1646 | 1.327 | 0.329 |
-| Angles | 192 | 160 | 20 | 0.005 | 0.1643 | 1.327 | 0.330 |
-| Angles | 256 | 160 | 20 | 0.005 | 0.1643 | 1.327 | 0.330 |
-| Domain | 256 | 133 | 10 | 0.005 | 0.1672 | 1.347 | 0.385 |
-| Domain | 256 | 160 | 20 | 0.005 | 0.1643 | 1.327 | 0.330 |
-| Domain | 256 | 187 | 40 | 0.005 | 0.1635 | 1.317 | 0.325 |
-| Rings | 192 | 80 | 20 | 0.005 | 0.1623 | 1.293 | 0.340 |
-| Rings | 192 | 113 | 20 | 0.005 | 0.1637 | 1.318 | 0.332 |
-| Rings | 192 | 160 | 20 | 0.005 | 0.1643 | 1.327 | 0.330 |
-| Rings | 192 | 226 | 20 | 0.005 | 0.1647 | 1.331 | 0.329 |
-| Time step | 128 | 160 | 20 | 0.01 | 0.1646 | 1.327 | 0.329 |
-| Time step | 128 | 160 | 20 | 0.005 | 0.1646 | 1.327 | 0.329 |
-| Time step | 128 | 160 | 20 | 0.0025 | 0.1645 | 1.327 | 0.329 |
+| Angles | 64 | 113 | 20 | 0.005 | 0.1544 | 1.160 | 0.275 |
+| Angles | 96 | 113 | 20 | 0.005 | 0.1619 | 1.253 | 0.313 |
+| Angles | 128 | 113 | 20 | 0.005 | 0.1654 | 1.335 | 0.327 |
+| Angles | 192 | 113 | 20 | 0.005 | 0.1650 | 1.327 | 0.327 |
+| Angles | 256 | 113 | 20 | 0.005 | 0.1650 | 1.325 | 0.327 |
+| Domain | 256 | 133 | 10 | 0.005 | 0.1679 | 1.350 | 0.382 |
+| Domain | 256 | 160 | 20 | 0.005 | 0.1651 | 1.330 | 0.327 |
+| Domain | 256 | 187 | 40 | 0.005 | 0.1642 | 1.320 | 0.320 |
+| Rings | 192 | 57 | 20 | 0.005 | 0.1650 | 1.273 | 0.333 |
+| Rings | 192 | 80 | 20 | 0.005 | 0.1649 | 1.307 | 0.326 |
+| Rings | 192 | 113 | 20 | 0.005 | 0.1650 | 1.327 | 0.327 |
+| Rings | 192 | 160 | 20 | 0.005 | 0.1651 | 1.331 | 0.327 |
+| Rings | 192 | 226 | 20 | 0.005 | 0.1651 | 1.332 | 0.327 |
+| Time step | 128 | 113 | 20 | 0.01 | 0.1654 | 1.335 | 0.328 |
+| Time step | 128 | 113 | 20 | 0.005 | 0.1654 | 1.335 | 0.327 |
+| Time step | 128 | 113 | 20 | 0.0025 | 0.1654 | 1.335 | 0.327 |
 <!-- end periodic -->
 
-- **Rings.** The spacing falls by a factor of about 1.4 from one grid to the next, so second order should halve the changes. In most columns they halve or shrink faster. The last changes of the Strouhal number and the lift at Re = 100 shrink a little more slowly.
+- **Rings.** From 113 rings on, the Strouhal number, the lift and the wake length change by less than 0.1 percent. The drag at Re = 100 needs more rings and still changes by 0.3 percent up to 160. The changes do not follow a clear order here, unlike in the test with the constructed flow. The coarsest grids are too coarse for that.
 - **Angles.** 96 are too few, and from 128 on little changes in this domain. Far from the cylinder the points on a ring are far apart, so a larger domain needs more of them. If the wake is not resolved there, a larger domain makes the results worse and not better.
 - **Time step.** Its error is far below the others, even for the largest step.
-- **Domain.** This is the largest error. Damping beyond 20 diameters instead of 40 raises the drag by about 0.7 percent and the Strouhal number by 0.5 percent.
+- **Domain.** This is the largest error. Damping beyond 20 diameters instead of 40 raises the drag by 0.7 percent at both Reynolds numbers and the Strouhal number by 0.5 percent.
 
 In the benchmark all methods will be compared in the same domain, so the error of the domain is the same for all of them. It matters for the comparison with other work.
 
@@ -87,6 +89,7 @@ In the benchmark all methods will be compared in the same domain, so the error o
 
 ## Limits
 
+- **It needs enough rings.** Below about 50 at Re = 100, the solution blows up at the wall, where most of the thin layer then lies between the first two rings.
 - The flow is two-dimensional. Behind a real cylinder it becomes three-dimensional at a Reynolds number of about 190 (Barkley and Henderson, "Three-dimensional Floquet stability analysis of the wake of a circular cylinder", 1996), so higher ones are not used here.
 - The method is tied to a single circular cylinder.
 - The scheme does not conserve energy exactly, unlike the one for the Burgers equation.
