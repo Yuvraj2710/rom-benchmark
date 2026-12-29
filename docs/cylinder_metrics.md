@@ -36,3 +36,5 @@ As in [coarse_solver.md](coarse_solver.md), every surrogate is compared with the
 - **Matching.** The baseline of a surrogate is the configuration with the least work whose validation score is at most that of the surrogate. Work is steps times rings times angles times the logarithm of the angles. No test data is used for this.
 - **Not a tuned method.** All configurations that did not fail are run on the test splits, because together they show what the solver can do at each cost.
 - **DMD is not matched.** It sees the run up to T, so its score comes from a different task.
+
+The results are in [cylinder_coarse.md](cylinder_coarse.md).
