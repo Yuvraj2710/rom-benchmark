@@ -51,6 +51,19 @@ def _derivative(rings, spacing):
     return d / spacing
 
 
+def apply(matrices, modes):
+    """Matrices [wavenumber, new, ring] times modes [..., ring, wavenumber].
+
+    One product of real matrices per wavenumber, far faster than a sum over complex numbers.
+    """
+    columns = np.moveaxis(modes, (-1, -2), (0, 1)).reshape(len(matrices), modes.shape[-2], -1)
+    columns = np.ascontiguousarray(columns, dtype=complex)
+    real = columns.view(float)
+    result = np.matmul(matrices, real).view(complex)
+    result = result.reshape(len(matrices), matrices.shape[1], *modes.shape[:-2])
+    return np.moveaxis(result, (0, 1), (-1, -2))
+
+
 class Flow:
     """Linear maps from the vorticity of one grid to its streamfunction and velocity."""
 
@@ -84,7 +97,7 @@ class Flow:
 
     def velocity(self, modes, stream=1.0):
         """Modes of the outward velocity and of the one along the angle."""
-        psi = np.einsum("mij,...jm->...im", self.streamfunctions, modes, optimize=True)
+        psi = apply(self.streamfunctions, modes)
         psi[..., 1] -= 0.5j * stream * self._free
         outward = 1j * np.arange(self.modes) * psi / self.radii[:, None]
         along = -np.einsum("ij,...jm->...im", self._difference, psi) / self.radii[:, None]
@@ -126,7 +139,7 @@ class Flow:
 
     def norm(self, modes):
         """L2 norm of the velocity that belongs to this vorticity, without the free stream."""
-        scaled = np.einsum("mij,...jm->...im", self.energy_factors, modes, optimize=True)
+        scaled = apply(self.energy_factors, modes)
         return np.sqrt(np.sum(np.abs(scaled) ** 2, axis=(-2, -1)))
 
     def forces(self, modes, reynolds):
