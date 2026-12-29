@@ -1,0 +1,104 @@
+{
+  "data": {
+    "trials": [
+      {
+        "git": {
+          "dirty": false,
+          "tree": "99b6ca03f10b5ed8cd563e1e65caf28bbe6bb36f"
+        },
+        "score": 3485886569.2709236,
+        "sha256": "ea0bc6e485c5adc0d1f0a16d485a608ec24fef718e681df3f72b6179ca379184",
+        "training": {
+          "config": {
+            "calls_per_example": 1,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.002,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.33701881766319275,
+            0.17469824850559235,
+            0.13091063499450684,
+            0.10911533236503601,
+            0.09059597551822662,
+            0.07477690279483795,
+            0.06964992731809616,
+            0.06798234581947327
+          ],
+          "optimizer_steps": 3872,
+          "parameters": 2289557,
+          "seconds": 300.22553916601464,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "99b6ca03f10b5ed8cd563e1e65caf28bbe6bb36f"
+        },
+        "score": 211995.38674809568,
+        "sha256": "388033be89876576676830856243c5b15e3b0818f2b4477ed2dbb169b7fd2050",
+        "training": {
+          "config": {
+            "calls_per_example": 1,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.001,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.38276228308677673,
+            0.1833873689174652,
+            0.14264154434204102,
+            0.12083425372838974,
+            0.1041768416762352,
+            0.09497544914484024,
+            0.09065811336040497,
+            0.0891646221280098
+          ],
+          "optimizer_steps": 3872,
+          "parameters": 2289557,
+          "seconds": 301.2462282909837,
+          "seed": 2026
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "cpp": {
+      "build_type": "Release",
+      "compiler": "AppleClang 21.0.0.21000503",
+      "eigen": "5.0.1",
+      "flags": "-O3 -DNDEBUG -ffp-contract=off"
+    },
+    "git": {
+      "dirty": false,
+      "tree": "d39a787ce1a0bc233666a60c4472a011557cfb4a"
+    },
+    "hardware": {
+      "cpu": "Apple M3",
+      "logical_cores": 8,
+      "machine": "arm64",
+      "memory_bytes": 17179869184,
+      "system": "Darwin 27.3.0"
+    },
+    "libraries": {
+      "numpy": "2.5.5",
+      "pydmd": "2025.8.1",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "torch": "2.16.0"
+    },
+    "python": "3.12.6",
+    "seed": 2026
+  }
+}
