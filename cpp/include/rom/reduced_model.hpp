@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Eigen/Core>
+#include <vector>
 
 #include "rom/npy.hpp"
 
@@ -31,5 +32,29 @@ class ReducedModel {
 RowMatrix solve_reduced(ReducedModel& model, const Eigen::ArrayXd& initial,
                         const Eigen::ArrayXd& decay, double dt,
                         int steps_per_save, int saves);
+
+// Several reduced models, ordered from smooth to steep fields.
+// docs/local_bases.md explains how the model moves between them.
+struct LocalModels {
+  std::vector<ReducedModel> models;
+  // transfer[from][to] projects a state from one basis onto another.
+  std::vector<std::vector<RowMatrix>> transfer;
+  std::vector<double> limits;  // steepness between neighbouring groups
+  double margin;               // relative distance below a limit before going back
+};
+
+// Mean square of the second derivative over that of the first.
+double steepness(const Eigen::ArrayXd& rates, const Eigen::ArrayXd& a);
+
+struct LocalRun {
+  RowMatrix states;        // one row per saved time, padded with zeros
+  std::vector<int> group;  // the basis that each row belongs to
+};
+
+// The scheme of solve_reduced with a check of the steepness at every saved
+// time. value is the steepness of the initial field and decides where the run
+// starts. initial[g] is that field in basis g.
+LocalRun solve_local(LocalModels& local, const std::vector<Eigen::ArrayXd>& initial, double value,
+                     double nu, double dt, int steps_per_save, int saves);
 
 }  // namespace rom

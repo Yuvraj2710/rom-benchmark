@@ -6,7 +6,7 @@ The error of POD-Galerkin is almost entirely that of its basis ([failures.md](fa
 
 - **Measure of steepness.** The mean square of the second derivative over the mean square of the first. For a single wave it is the square of the wavenumber. In the reduced model it is a weighted sum of squared coefficients, so it needs no grid.
 - **Groups.** The training snapshots in [0, T] are sorted by this measure and divided into groups of equal size. Each group has its own POD basis and its own reduced operators.
-- **Switching.** The measure is checked at every saved time. The model moves to a steeper group as soon as the limit is passed, and back only when the measure is 10 percent below the limit, so that it does not alternate between two groups.
+- **Switching.** The measure of the initial field, taken on the grid, decides the first group. After that it is checked at every saved time. The model moves to a steeper group as soon as the limit is passed, and back only when the measure is 10 percent below the limit, so that it does not alternate between two groups.
 - **Transfer.** At a switch the field is projected onto the new basis. This can lose energy but never add any, so the model keeps the stability of POD-Galerkin.
 - **Ranks.** The ranks grow by a constant factor from group to group. The mean work of a time step, weighted by the training snapshots in each group, must not exceed that of one basis of rank 81. Ranks are odd, and the largest that satisfy this are used.
 
