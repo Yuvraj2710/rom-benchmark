@@ -1,5 +1,6 @@
 """POD-Galerkin with one basis per group of steepness (docs/local_bases.md)."""
 
+import json
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -9,12 +10,15 @@ import numpy as np
 
 from rom_benchmark.benchmark import SAVE_EVERY
 from rom_benchmark.burgers import run_program
-from rom_benchmark.datasets import SAVES
-from rom_benchmark.evaluation import LAST
+from rom_benchmark.datasets import SAVES, load_split
+from rom_benchmark.evaluation import LAST, METRICS, measure
 from rom_benchmark.galerkin import assemble
 from rom_benchmark.metrics import derivative
 from rom_benchmark.operations import STAGES, matrix_product, reduced_stage, transform
 from rom_benchmark.pod import fourier_basis, pod, training_snapshots
+from rom_benchmark.projection import windows
+from rom_benchmark.results import write_results
+from rom_benchmark.retest import NEW
 from rom_benchmark.stability import ROM_DT
 from rom_benchmark.tuning import score
 
@@ -25,6 +29,7 @@ GROWTHS = (1.0, 1.7, 3.0)  # steepest rank over smoothest rank
 MARGIN = 0.1
 FINALISTS = 5
 TIE = 1.2
+STEPS = round(SAVE_EVERY / ROM_DT)  # per saved time
 
 
 def steepness(u):
@@ -68,29 +73,48 @@ def build(snapshots, config, fourier=False):
     return LocalBases(models, limits)
 
 
+def _save_models(folder, local):
+    """The files that the C++ programs read. Gives the function that writes more."""
+
+    def save(label, array):
+        np.save(folder / f"{label}.npy", np.ascontiguousarray(np.atleast_2d(array)))
+
+    for g, model in enumerate(local.models):
+        save(f"rates_{g}", model.rates)
+        save(f"quadratic_{g}", model.quadratic)
+        for to, other in enumerate(local.models):
+            save(f"transfer_{g}_{to}", other.basis.T @ model.basis)
+    if len(local.limits):
+        save("limits", local.limits)
+    return save
+
+
 def _solve(local, initial, nu, saves):
-    steps = round(SAVE_EVERY / ROM_DT)
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
-
-        def save(label, array):
-            np.save(folder / f"{label}.npy", np.ascontiguousarray(np.atleast_2d(array)))
-
+        save = _save_models(folder, local)
         for g, model in enumerate(local.models):
-            save(f"rates_{g}", model.rates)
-            save(f"quadratic_{g}", model.quadratic)
             save(f"initial_{g}", initial @ model.basis)
-            for to, other in enumerate(local.models):
-                save(f"transfer_{g}_{to}", other.basis.T @ model.basis)
-        if len(local.limits):
-            save("limits", local.limits)
         save("steepness", steepness(initial))
         save("nu", np.asarray(nu, dtype="<f8"))
         output = folder / "output.npy"
         run_program("local_solve", folder, len(local.models), MARGIN, folder / "nu.npy", output,
-                    ROM_DT, steps, saves)  # fmt: skip
+                    ROM_DT, STEPS, saves)  # fmt: skip
         table = np.load(output).reshape(len(nu), saves + 1, -1)
     return table[..., 1:], table[..., 0].astype(int)
+
+
+def time_run(local, initial, nu, repeats, saves=SAVES):
+    """Seconds of one run from field to saved fields, for every repetition."""
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        save = _save_models(folder, local)
+        for g, model in enumerate(local.models):
+            save(f"basis_{g}", model.basis)
+        save("initial", initial)
+        output = run_program("time_local", folder, len(local.models), MARGIN,
+                             folder / "initial.npy", nu, ROM_DT, STEPS, saves, repeats)  # fmt: skip
+    return json.loads(output)["seconds"]
 
 
 def predict(local, initial, nu, saves=SAVES):
@@ -114,9 +138,8 @@ def operations(local, groups, points):
     """Operations of each run, from the groups that it went through."""
     rank = np.array([m.rank for m in local.models])
     used = rank[groups]
-    steps = round(SAVE_EVERY / ROM_DT)
     # The group of a saved time is the one that computed it.
-    total = STAGES * steps * reduced_stage(used[:, 1:]).sum(axis=1)
+    total = STAGES * STEPS * reduced_stage(used[:, 1:]).sum(axis=1)
     total = total + matrix_product(points, used).sum(axis=1)  # expansion to the grid
     total = total + matrix_product(used[:, 0], points)
     if len(rank) > 1:
@@ -187,3 +210,49 @@ def search(data):
         "published": reference, "trials": [*trials, *low], "margin": MARGIN,
         "chosen": choose(scored, pairs(low)),
     }  # fmt: skip
+
+
+def evaluate(chosen):
+    """Every model on the new test splits, with the errors of each run."""
+    if chosen == PUBLISHED:
+        raise ValueError("the published model won, so there is nothing to test")
+    snapshots = training_snapshots(load_split("train")[0])
+    models = {
+        "published": build(snapshots, PUBLISHED),
+        "chosen": build(snapshots, chosen),
+        "fourier_groups": build(snapshots, chosen, fourier=True),
+        "fourier": build(snapshots, PUBLISHED, fourier=True),
+    }
+    splits = {}
+    for name in NEW.values():
+        u, nu = load_split(name)
+        u = np.asarray(u)
+        splits[name] = {}
+        for label, local in models.items():
+            prediction, groups = predict(local, u[:, 0], nu)
+            errors = {m: np.abs(metric(prediction, u)) for m, metric in METRICS.items()}
+            work = operations(local, groups, u.shape[-1])
+            splits[name][label] = {
+                **measure(prediction, u),
+                # Infinite errors of broken runs are not valid JSON.
+                "runs": {
+                    m: {w: [float(x) if np.isfinite(x) else None for x in np.mean(e[:, part], axis=1)]
+                        for w, part in windows().items()}
+                    for m, e in errors.items()
+                },
+                "operations": {"mean": float(np.mean(work)), "max": float(np.max(work))},
+                "switches": np.sum(np.diff(groups, axis=1) != 0, axis=1).tolist(),
+                "time_in_group": np.mean(
+                    groups[..., np.newaxis] == np.arange(len(local.models)), axis=(0, 1)
+                ).tolist(),
+            }  # fmt: skip
+    return {
+        "chosen": chosen, "splits": splits,
+        "ranks": {label: [m.rank for m in local.models] for label, local in models.items()},
+    }  # fmt: skip
+
+
+def evaluate_once(chosen, path, seed):
+    if path.exists():
+        raise FileExistsError(f"{path} exists, and the new test splits are used only once")
+    write_results(path, evaluate(chosen), seed=seed)

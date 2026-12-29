@@ -1,7 +1,6 @@
 // Integrates reduced models with several bases for many runs, one viscosity each.
-// The folder holds steepness.npy with one value per initial field, limits.npy
-// (absent for one group) and, for each group g,
-// rates_g.npy, quadratic_g.npy, initial_g.npy and transfer_g_h.npy to each group h.
+// The folder is that of local_files.hpp with steepness.npy, one value per initial
+// field, and initial_g.npy, those fields in the basis of each group g.
 // The first column of the output is the group, the others are the state.
 #include <exception>
 #include <iostream>
@@ -9,8 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "rom/npy.hpp"
-#include "rom/reduced_model.hpp"
+#include "local_files.hpp"
 
 int main(int argc, char** argv) {
   if (argc != 9) {
@@ -19,25 +17,13 @@ int main(int argc, char** argv) {
     return 2;
   }
   try {
-    const std::string folder = std::string(argv[1]) + "/";
+    const std::string folder = argv[1];
     const int groups = std::stoi(argv[2]);
-    if (groups < 1) throw std::runtime_error("need at least one group");
-    const auto read = [&](const std::string& name) { return rom::read_npy(folder + name + ".npy"); };
-    rom::LocalModels local{{}, {}, {}, std::stod(argv[3])};
+    rom::LocalModels local = read_local_models(folder, groups, std::stod(argv[3]));
     std::vector<rom::RowMatrix> initial;
-    for (int g = 0; g < groups; ++g) {
-      const std::string id = std::to_string(g);
-      local.models.emplace_back(read("rates_" + id).row(0).transpose().array(), read("quadratic_" + id));
-      initial.push_back(read("initial_" + id));
-      local.transfer.emplace_back();
-      for (int to = 0; to < groups; ++to)
-        local.transfer.back().push_back(read("transfer_" + id + "_" + std::to_string(to)));
-    }
-    if (groups > 1) {
-      const rom::RowMatrix limits = read("limits");
-      local.limits.assign(limits.data(), limits.data() + limits.size());
-    }
-    const rom::RowMatrix nu = rom::read_npy(argv[4]), value = read("steepness");
+    for (int g = 0; g < groups; ++g)
+      initial.push_back(rom::read_npy(folder + "/initial_" + std::to_string(g) + ".npy"));
+    const rom::RowMatrix nu = rom::read_npy(argv[4]), value = rom::read_npy(folder + "/steepness.npy");
     if (value.rows() != 1 || value.cols() != nu.cols())
       throw std::runtime_error("need one steepness per initial state");
     for (const auto& states : initial)

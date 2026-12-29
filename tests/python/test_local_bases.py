@@ -6,10 +6,13 @@ from rom_benchmark.burgers import grid, solve
 from rom_benchmark.datasets import SAVES
 from rom_benchmark.galerkin import solve_reduced
 from rom_benchmark.local_bases import (
-    PUBLISHED, build, choose, first_step, operations, predict, ranks, second_step, steepness,
+    PUBLISHED, build, choose, evaluate_once, first_step, operations, predict, ranks, second_step,
+    steepness, time_run,
 )  # fmt: skip
 from rom_benchmark.operations import pod_galerkin, reduced_stage
 from rom_benchmark.pod import low_pass
+from rom_benchmark.results import read_results
+from rom_benchmark.retest import NEW
 
 POINTS, NU = 128, np.array([0.03, 0.06, 0.1])
 TWO = {"groups": 2, "growth": 1.7}
@@ -117,3 +120,26 @@ def test_the_choice_is_made_at_low_viscosity_among_ties():
     scored = [(PUBLISHED, 2.0), (a, 1.0), (b, 1.1), (c, 1.3)]
     assert choose(scored, [(PUBLISHED, 0.1), (a, 0.5), (b, 0.4), (c, 0.2)]) == b
     assert choose([(PUBLISHED, 1.1), (a, 1.0)], [(PUBLISHED, 0.1), (a, 0.5)]) == PUBLISHED
+
+
+def test_a_run_can_be_timed(runs, snapshots, small):
+    seconds = time_run(build(snapshots, TWO), runs[0, 0], NU[0], 3, saves=20)
+    assert len(seconds) == 3 and min(seconds) > 0
+
+
+def test_the_test_splits_are_measured_once(runs, small, tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(local_bases, "load_split", lambda name: asked.append(name) or (runs, NU))
+    path = tmp_path / "evaluation.json"
+    evaluate_once(TWO, path, 1)
+    assert asked == ["train", *NEW.values()]
+    for split in read_results(path)["data"]["splits"].values():
+        assert set(split) == {"published", "chosen", "fourier_groups", "fourier"}
+        for model in split.values():
+            errors = model["runs"]["relative_l2"]["[0, T]"]
+            assert max(errors) == model["windows"]["relative_l2"]["[0, T]"]["max"]
+            assert sum(model["time_in_group"]) == pytest.approx(1)
+    with pytest.raises(FileExistsError, match="only once"):
+        evaluate_once(TWO, path, 1)
+    with pytest.raises(ValueError, match="nothing to test"):
+        evaluate_once(PUBLISHED, tmp_path / "other.json", 1)

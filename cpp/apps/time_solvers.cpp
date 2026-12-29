@@ -1,8 +1,6 @@
 // Times the full and the reduced solver on one thread, without file access.
 // Prints a JSON list with the seconds of every repetition.
-#include <chrono>
 #include <exception>
-#include <functional>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -10,21 +8,9 @@
 #include "rom/burgers.hpp"
 #include "rom/npy.hpp"
 #include "rom/reduced_model.hpp"
+#include "timing.hpp"
 
 namespace {
-
-// The checksum is printed so that the compiler cannot drop the work.
-void report(int repeats, const std::function<double()>& run) {
-  double checksum = run();  // not timed: fills caches and transform plans
-  std::cout << "{\"seconds\": [";
-  for (int i = 0; i < repeats; ++i) {
-    const auto start = std::chrono::steady_clock::now();
-    checksum += run();
-    const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - start;
-    std::cout << (i ? ", " : "") << elapsed.count();
-  }
-  std::cout << "], \"checksum\": " << checksum << "}\n";
-}
 
 // From an initial field to all saved fields, including the set-up of the solver.
 // The fields have as many points as the output has columns.
