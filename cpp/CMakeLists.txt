@@ -7,7 +7,7 @@ endif()
 
 include(cmake/dependencies.cmake)
 
-add_library(rom src/burgers.cpp src/corrected_solver.cpp src/initial_condition.cpp src/npy.cpp src/reduced_model.cpp)
+add_library(rom src/burgers.cpp src/corrected_solver.cpp src/cylinder.cpp src/initial_condition.cpp src/npy.cpp src/reduced_model.cpp)
 target_include_directories(rom PUBLIC include)
 target_compile_features(rom PUBLIC cxx_std_17)
 set_target_properties(rom PROPERTIES CXX_EXTENSIONS OFF)
@@ -60,6 +60,7 @@ if(BUILD_TESTING)
     ../tests/cpp/test_burgers.cpp
     ../tests/cpp/test_conservation.cpp
     ../tests/cpp/test_corrected_solver.cpp
+    ../tests/cpp/test_cylinder.cpp
     ../tests/cpp/test_initial_condition.cpp
     ../tests/cpp/test_npy.cpp
     ../tests/cpp/test_reduced_model.cpp)
