@@ -17,38 +17,32 @@ from rom_benchmark.tuning import BUDGET
 
 FOLDER = DATA / "cylinder_fno"
 SEEDS = range(2042, 2047)  # not used by any other training
-BASE = Config(width=24, modes=16, radial_modes=16, layers=4, rate=2e-3, epochs=8, saves_per_call=5)
-# Trainings of a first search, stopped because its networks blew up.
-STOPPED = REPO / "results/cylinder_fno_stopped.json"
+BASE = Config(width=24, modes=16, radial_modes=16, layers=4, rate=2e-3, epochs=8, saves_per_call=5, calls_per_example=2)
 # One setting after the other. Each keeps the best value found, with all others as they are then.
 STAGES = (
     ("rate", (1e-3, 4e-3)),
+    ("calls_per_example", (3, 4)),
     ("saves_per_call", (2, 10)),
     ("width", (16, 40)),
     ("modes", (12, 24)),
     ("radial_modes", (10, 32)),
     ("layers", (3, 5)),
-    ("calls_per_example", (2, 3)),
     ("epochs", (16, 32)),
 )
-# After these, the rate is tried once more, relative to the chosen one.
-LAST_RATES = (0.5, 2.0)
+# Trainings of a first search, stopped because its networks blew up. They count.
+STOPPED = REPO / "results/cylinder_fno_stopped.json"
 
 
 def search(run):
     """run(config) returns the score, infinity for a failure. The earlier trial wins a tie."""
     best, lowest = BASE, run(BASE)
 
-    def stage(configs):
-        nonlocal best, lowest
-        for config in configs:
+    for name, values in STAGES:
+        # Fixed before the first of them, which may already change the best one.
+        for config in [replace(best, **{name: value}) for value in values]:
             value = run(config)
             if value < lowest:
                 best, lowest = config, value
-
-    for name, values in STAGES:
-        stage([replace(best, **{name: value}) for value in values])
-    stage([replace(best, rate=best.rate * factor) for factor in LAST_RATES])
     return best
 
 
@@ -103,9 +97,10 @@ def train_once(data, config, seed, folder, device=None):
 
 def run_search(folder=FOLDER / "search", device=None):
     data, records = load_training(), []
+    stopped = read_results(STOPPED)["data"]["trials"]
 
     def run(config):
-        if len(records) >= BUDGET:
+        if len(stopped) + len(records) >= BUDGET:
             raise RuntimeError(f"the budget of {BUDGET} configurations is used up")
         record = train_once(data, config, SEED, folder / f"trial_{len(records) + 1:02}", device)
         records.append(record)
@@ -113,7 +108,7 @@ def run_search(folder=FOLDER / "search", device=None):
         return np.inf if record["score"] is None else record["score"]
 
     chosen = search(run)
-    return {"budget": BUDGET, "chosen": asdict(chosen), "trials": records}
+    return {"budget": BUDGET, "chosen": asdict(chosen), "stopped": stopped, "trials": records}
 
 
 def train_final(config, folder=FOLDER / "final", device=None):
