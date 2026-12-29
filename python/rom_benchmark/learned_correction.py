@@ -306,7 +306,15 @@ def solve_corrected(rows, initial, nu, saves=SAVES):
             files = [Path(name, f"{label}.npy") for label in ("initial", "nu", "filters", "output")]
             for path, array in zip(files, (coarse[runs], nu[runs], rows[runs])):
                 np.save(path, np.ascontiguousarray(np.atleast_2d(array), dtype="<f8"))
-            run_program("corrected_solve", *files, SAVE_EVERY, saves, points)
+            try:
+                run_program("corrected_solve", *files, SAVE_EVERY, saves, points)
+            except RuntimeError as error:
+                if "not finite" not in str(error):
+                    raise
+                if len(runs) == 1:
+                    return np.full((1, saves + 1, points), np.nan)
+                # The program stops at the first broken run. The others still count.
+                return np.concatenate([part(run) for run in np.split(runs, len(runs))])
             return np.load(files[-1]).reshape(len(runs), saves + 1, points)
 
     # Each part is its own process. The runs are independent.
