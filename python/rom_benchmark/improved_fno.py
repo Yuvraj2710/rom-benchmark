@@ -3,9 +3,9 @@
 from rom_benchmark.benchmark import SEED
 from rom_benchmark.comparison import TASKS, linear_row, seed_spread, typical
 from rom_benchmark.datasets import DATA
-from rom_benchmark.results import provenance, read_results, write_results
+from rom_benchmark.results import REPO, provenance, read_results, write_results
 from rom_benchmark.retest import NEW
-from rom_benchmark.tables import COLUMNS
+from rom_benchmark.tables import COLUMNS, _seeds_cell, replace_block
 
 # SEED was used for tuning and the five after it for the published networks.
 SEEDS = tuple(range(SEED + 6, SEED + 11))
@@ -73,3 +73,71 @@ def compare(old, new):
         before, after = (rows(splits[NEW[split]]["fno"], window) for splits in (old, new))
         table[split, window] = {m: (before, after, verdict(before, after, m)) for m in COLUMNS}
     return table
+
+
+def _describe(config, published):
+    """What a configuration changes, in words."""
+    if config == published:
+        return "Version 1.0.0"
+    changes = ["mean conserved"]
+    if config["saves_per_call"] > 1:
+        changes.append(f"{config['saves_per_call']} saved times per call")
+    if config["energy_weight"]:
+        changes.append(f"energy weight {config['energy_weight']:g}")
+    if config["calls_per_example"] > 1:
+        changes.append(f"rollouts of {config['calls_per_example']} calls")
+    return ", ".join(changes).capitalize()
+
+
+def search_table(search):
+    """Both scores and energy errors of every configuration, in the order of the search."""
+    published = search["published"]
+    # The first tuning scored the published configuration, but did not record its energy error.
+    found = [(published, {"all": {"score": search["published_score"]}})]
+    for trial in search["trials"]:
+        match = [scores for config, scores in found if config == trial["config"]]
+        if not match:
+            match = [{}]
+            found.append((trial["config"], match[0]))
+        match[0][trial["data"]] = trial
+
+    def cell(scores, data, key):
+        if data not in scores or key not in scores[data]:
+            return "not measured"
+        value = scores[data][key]
+        return "failed" if value is None else f"{value:.2e}"
+
+    lines = [
+        "| Configuration | Score, all viscosities | Energy error, all viscosities "
+        "| Score, low viscosity | Energy error, low viscosity |",
+        "|---" * 5 + "|",
+    ]
+    for config, scores in found:
+        name = _describe(config, published)
+        name = f"**{name}** (chosen)" if config == search["chosen"] else name
+        cells = [cell(scores, d, key) for d in ("all", "low") for key in ("score", "energy")]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def final_table(table):
+    lines = ["| Task | Error | Version 1.0.0 | Chosen FNO | Chosen FNO is |", "|---" * 5 + "|"]
+    for key, task in TASKS.items():
+        for metric, (*both, result) in table[key].items():
+            cells = [_seeds_cell([run[metric] for run in row["runs"]]) for row in both]
+            result = result if result.startswith("no") else f"**{result}**"
+            lines.append(f"| {task} | {COLUMNS[metric]} | " + " | ".join([*cells, result]) + " |")
+    return "\n".join(lines)
+
+
+def improved_fno_page(text):
+    """The page docs/improved_fno.md with its tables filled in."""
+    def data(name):
+        return read_results(REPO / f"results/{name}.json")["data"]
+
+    runs, measured = data("training_improved_fno")["runs"], data("evaluation_improved_fno")
+    if [run["sha256"] for run in runs] != measured["weights"]:
+        raise ValueError("the evaluated weights are not those of the training record")
+    text = replace_block(text, "search", search_table(data("search_fno")))
+    table = compare(data("retest")["splits"], measured["splits"])
+    return replace_block(text, "test", final_table(table))

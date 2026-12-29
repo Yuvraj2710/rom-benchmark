@@ -8,7 +8,7 @@ from rom_benchmark.burgers import grid
 from rom_benchmark.datasets import SAVES
 from rom_benchmark.evaluation import LAST
 from rom_benchmark.improved_fno import (
-    SEEDS, chosen, compare, measure_once, train_all, verdict,
+    SEEDS, chosen, compare, final_table, measure_once, search_table, train_all, verdict,
 )  # fmt: skip
 from rom_benchmark.results import REPO, read_results
 from rom_benchmark.retest import NEW
@@ -84,3 +84,19 @@ def test_trainings_are_kept_and_measured_once(fields, tmp_path, monkeypatch):
     assert train_all(CONFIG, seen, NU, (1, 2), tmp_path, "cpu") == runs
     with pytest.raises(ValueError, match="another training"):
         train_all({**CONFIG, "width": 6}, seen, NU, (1, 2), tmp_path, "cpu")
+
+
+def test_the_search_table_joins_both_scores_of_a_configuration():
+    data = read_results(REPO / "results/search_fno.json")["data"]
+    rows = search_table(data).splitlines()[2:]
+    assert len(rows) == len({str(t["config"]) for t in data["trials"]})
+    assert rows[0].startswith("| Version 1.0.0 | 3.03e-04 | not measured | 4.14e-03")
+    (winner,) = [r for r in rows if "(chosen)" in r]
+    assert winner.startswith("| **Mean conserved** (chosen) | 3.08e-04 | 1.66e-04 | 3.68e-03")
+
+
+def test_the_final_table_shows_every_task_and_error():
+    old = read_results(REPO / "results/retest.json")["data"]["splits"]
+    rows = final_table(compare(old, old)).splitlines()[2:]
+    assert len(rows) == 16
+    assert all(row.endswith("| no clear difference |") for row in rows)
