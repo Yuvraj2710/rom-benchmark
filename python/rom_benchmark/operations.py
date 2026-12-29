@@ -26,9 +26,14 @@ def full_solver(points, steps_per_save, saves, output_points):
     return steps + (saves + 1) * transform(output_points)
 
 
-def pod_galerkin(rank, steps_per_save, saves, output_points):
+def reduced_stage(rank):
+    """One evaluation of the quadratic term of a reduced model."""
     pairs = rank * (rank + 1) // 2
-    stage = pairs + matrix_product(rank, pairs)
+    return pairs + matrix_product(rank, pairs)
+
+
+def pod_galerkin(rank, steps_per_save, saves, output_points):
+    stage = reduced_stage(rank)
     projection = matrix_product(rank, output_points)
     expansion = matrix_product(output_points, rank, saves + 1)
     return STAGES * saves * steps_per_save * stage + projection + expansion
