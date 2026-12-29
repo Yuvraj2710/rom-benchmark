@@ -28,6 +28,7 @@ Errors are medians over 64 test runs, for the FNO averaged over five training se
 - **The FNO** places fronts best inside the training range without knowing the equation. It does the most arithmetic and is slower than the reference solver on one thread. Its error grows for low viscosities and for fronts steeper than those in training.
 - **DMD** can only continue a run that it has already seen. It is good for short forecasts and fails when the later flow contains new shapes.
 - **The FNO needs far more data than POD-Galerkin.** Its typical error falls by about a factor of ten from 32 to 256 training runs, while that of POD-Galerkin does not fall ([training size](docs/training_size.md)).
+- **A search for a better FNO gave no clear gain.** Conserving the mean, an energy term, several saved times per call and training on rollouts were tried by rules fixed in advance. The chosen version was tested once on new runs, and most errors showed no clear difference ([search](docs/improved_fno.md)).
 - **Lower viscosity is much harder than later time** for POD-Galerkin and the FNO.
 
 [Why the worst runs fail](docs/failures.md) tests an explanation for each method and lists the ones that were rejected.
@@ -83,6 +84,9 @@ run scripts/study_coarse.py
 run scripts/study_failures.py
 run scripts/retest_models.py
 run scripts/study_training_size.py  # hours, even on a GPU
+run scripts/search_fno.py     # hours, even on a GPU
+run scripts/train_improved_fno.py   # hours, even on a GPU
+run scripts/evaluate_improved_fno.py  # refuses to replace existing results
 ```
 
 The cost measurement is `scripts/measure_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs it on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
