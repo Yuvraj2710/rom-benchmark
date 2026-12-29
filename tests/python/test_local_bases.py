@@ -143,3 +143,11 @@ def test_the_test_splits_are_measured_once(runs, small, tmp_path, monkeypatch):
         evaluate_once(TWO, path, 1)
     with pytest.raises(ValueError, match="nothing to test"):
         evaluate_once(PUBLISHED, tmp_path / "other.json", 1)
+
+
+def test_fourier_modes_give_the_full_solver_on_a_coarse_grid(runs, snapshots, small):
+    # A grid of 32 points keeps the wavenumbers up to 10, which are 21 modes.
+    fields, _ = predict(build(snapshots, PUBLISHED, fourier=True), runs[:, 0], NU, 50)
+    for field, run, nu in zip(fields, runs, NU):
+        coarse = solve(run[0, ::4], nu, local_bases.ROM_DT, local_bases.STEPS, 50, POINTS)
+        assert np.max(np.abs(field - coarse)) < 1e-12

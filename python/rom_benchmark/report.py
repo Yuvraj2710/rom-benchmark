@@ -5,6 +5,7 @@ from rom_benchmark.comparison import (
 )  # fmt: skip
 from rom_benchmark.failure_tables import failures_page
 from rom_benchmark.improved_fno import improved_fno_page
+from rom_benchmark.local_tables import local_bases_page
 from rom_benchmark.results import REPO
 from rom_benchmark.retest import retest_page
 from rom_benchmark.tables import (
@@ -61,6 +62,7 @@ PAGES = {
     "docs/retest.md": retest_page,
     "docs/training_size.md": training_size_page,
     "docs/improved_fno.md": improved_fno_page,
+    "docs/local_bases.md": local_bases_page,
 }
 
 
