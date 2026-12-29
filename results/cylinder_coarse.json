@@ -1,0 +1,3634 @@
+{
+  "data": {
+    "entries": [
+      {
+        "config": {
+          "angles": 32,
+          "rings": 40,
+          "steps_per_save": 10
+        },
+        "score": 1.0887980430306956,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 2,
+              "max": null,
+              "median": 0.02126342950123561,
+              "p90": 0.06776515101245761,
+              "runs": 32
+            },
+            "early": {
+              "broken": 2,
+              "max": null,
+              "median": 1.1624372828539271,
+              "p90": 1.181520061700039,
+              "runs": 32
+            },
+            "late": {
+              "broken": 2,
+              "max": null,
+              "median": 1.3171592735298907,
+              "p90": 1.5892255655460616,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 2,
+              "max": null,
+              "median": 0.4566167320500165,
+              "p90": 0.5749467320329231,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 2,
+              "max": null,
+              "median": 0.0998300134253296,
+              "p90": 0.11207214777815921,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.18798631029590962,
+              "median": 0.053109388529462676,
+              "p90": 0.15419104339468825,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.1777492128221612,
+              "median": 1.092532620371129,
+              "p90": 1.149739644119411,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.639453858153829,
+              "median": 1.3334661821031835,
+              "p90": 1.4912459834941378,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.5571717122209918,
+              "median": 0.21876695501549537,
+              "p90": 0.41919544202136416,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.11098930686890363,
+              "median": 0.08374239344786516,
+              "p90": 0.09772294287431249,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 40,
+          "steps_per_save": 20
+        },
+        "score": 1.0831716817049861,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.0855247243098971,
+              "median": 0.022372668807325802,
+              "p90": 0.04697819970558392,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.1895231993991862,
+              "median": 1.1544953774463842,
+              "p90": 1.1747370459129851,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6529014689284072,
+              "median": 1.3200047911292994,
+              "p90": 1.394871162628675,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.5648846292945746,
+              "median": 0.43761538296901736,
+              "p90": 0.5382932781097529,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.11386956974333917,
+              "median": 0.09671532398844063,
+              "p90": 0.10569558671704682,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.18797401233968225,
+              "median": 0.05500620210240925,
+              "p90": 0.15406655599717278,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.17702385760175,
+              "median": 1.0847444754669335,
+              "p90": 1.1457501466956153,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6520846699951908,
+              "median": 1.34349317892495,
+              "p90": 1.5149029138541457,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.5558468649218773,
+              "median": 0.21935941429708317,
+              "p90": 0.4181652192680061,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10841555043771511,
+              "median": 0.08123531106584525,
+              "p90": 0.09651993315442087,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 40,
+          "steps_per_save": 40
+        },
+        "score": 1.0818170138880294,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.08562701267372275,
+              "median": 0.023029860112491862,
+              "p90": 0.04755067362357779,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.1893786777875441,
+              "median": 1.1531127818459035,
+              "p90": 1.1738657273090587,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6481749549225866,
+              "median": 1.3205963798472686,
+              "p90": 1.3942206007282572,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.5627978170355719,
+              "median": 0.4354908899457981,
+              "p90": 0.5348728951872161,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.1109604614079438,
+              "median": 0.09519408183691991,
+              "p90": 0.10501399084939367,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.18797396409004574,
+              "median": 0.05542447016006624,
+              "p90": 0.15402493969735276,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.1768171341923257,
+              "median": 1.0828267805862475,
+              "p90": 1.1447731755903645,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6550065951992903,
+              "median": 1.3460844679026862,
+              "p90": 1.5205924982516212,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.5743732962544752,
+              "median": 0.21367172913755605,
+              "p90": 0.41793000231115074,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10780596639223017,
+              "median": 0.080996032958357,
+              "p90": 0.09623678669857183,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 40,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 40,
+          "steps_per_save": 20
+        },
+        "score": 0.8935571976620962,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 2,
+              "max": null,
+              "median": 0.2182529691337619,
+              "p90": 0.2579439715745401,
+              "runs": 32
+            },
+            "early": {
+              "broken": 2,
+              "max": null,
+              "median": 0.8938837440499589,
+              "p90": 0.9643753275283977,
+              "runs": 32
+            },
+            "late": {
+              "broken": 2,
+              "max": null,
+              "median": 1.5798377856634747,
+              "p90": 1.6727046206498872,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 2,
+              "max": null,
+              "median": 0.1053801056757604,
+              "p90": 0.3718612061567076,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 2,
+              "max": null,
+              "median": 0.07986900880529346,
+              "p90": 0.10877827931229656,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 40,
+          "steps_per_save": 40
+        },
+        "score": 0.8959817372011225,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 2,
+              "max": null,
+              "median": 0.21796453325630238,
+              "p90": 0.25766833353688046,
+              "runs": 32
+            },
+            "early": {
+              "broken": 2,
+              "max": null,
+              "median": 0.8963359719680405,
+              "p90": 0.9669163760397755,
+              "runs": 32
+            },
+            "late": {
+              "broken": 2,
+              "max": null,
+              "median": 1.5779387763080137,
+              "p90": 1.674286104918051,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 2,
+              "max": null,
+              "median": 0.10529735400208429,
+              "p90": 0.37224714695539496,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 2,
+              "max": null,
+              "median": 0.0800373018351126,
+              "p90": 0.10889556410852841,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 40,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 40,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 40,
+          "steps_per_save": 40
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 40,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 40,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 40,
+          "steps_per_save": 40
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 40,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 40,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 40,
+          "steps_per_save": 40
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 57,
+          "steps_per_save": 10
+        },
+        "score": 1.107168894772505,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 31,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 31,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 31,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 31,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 31,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.25148715922306186,
+              "median": 0.1351975408138557,
+              "p90": 0.22869288385253683,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.19169697521449,
+              "median": 1.1150305422078104,
+              "p90": 1.1794978550800947,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.4878361954917485,
+              "median": 1.2481937645049748,
+              "p90": 1.4265435361578178,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6513796198272637,
+              "median": 0.10860017013116763,
+              "p90": 0.4136639446302466,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10944648299378534,
+              "median": 0.08342054843583036,
+              "p90": 0.1004617916806827,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 57,
+          "steps_per_save": 20
+        },
+        "score": 1.10079368611171,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.045021767830625614,
+              "median": 0.01421998254546486,
+              "p90": 0.02983030020168531,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.196103950912898,
+              "median": 1.1810184129382066,
+              "p90": 1.189788825179012,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.3694480956321018,
+              "median": 1.2422874345691604,
+              "p90": 1.2897794017348692,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.23763674385957512,
+              "median": 0.1602437916241115,
+              "p90": 0.2187297539061378,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.09078253263045788,
+              "median": 0.08310972034390263,
+              "p90": 0.08857464789043945,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2514642786739094,
+              "median": 0.1347194126806559,
+              "p90": 0.23041925444144473,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.1935948245465478,
+              "median": 1.1072876321331186,
+              "p90": 1.1769804793817944,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.500243411178375,
+              "median": 1.258083777276133,
+              "p90": 1.444107039776779,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6486094887885594,
+              "median": 0.11119782276001555,
+              "p90": 0.42309687074726154,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.1084729312209316,
+              "median": 0.08184198893750994,
+              "p90": 0.10094116263889097,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 57,
+          "steps_per_save": 40
+        },
+        "score": 1.0992609868345418,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.045343899731553616,
+              "median": 0.014465124069645507,
+              "p90": 0.029588344370529818,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.1952307575775187,
+              "median": 1.1802143510362737,
+              "p90": 1.1896648270219716,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.361681953553921,
+              "median": 1.2376963748719405,
+              "p90": 1.2828196724982337,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2399533650055995,
+              "median": 0.16257553974280614,
+              "p90": 0.21993787764537542,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.09030698289525096,
+              "median": 0.08256078938291123,
+              "p90": 0.08801540385530804,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.25145527196342377,
+              "median": 0.13460291620800868,
+              "p90": 0.23038955853316967,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.194033768767768,
+              "median": 1.105472815322334,
+              "p90": 1.1763600282409377,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5033875882519847,
+              "median": 1.2608073413266276,
+              "p90": 1.4486102231078686,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6479728968418841,
+              "median": 0.11184264892805229,
+              "p90": 0.4225401985111845,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10823469529178187,
+              "median": 0.08144077856907939,
+              "p90": 0.10066258338254142,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 57,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 57,
+          "steps_per_save": 20
+        },
+        "score": 0.7817700813328036,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.28881761824131635,
+              "median": 0.2530917781407581,
+              "p90": 0.28250980904652645,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9938717372484093,
+              "median": 0.9194193089775268,
+              "p90": 0.9793435392328497,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.427026002231995,
+              "median": 1.415566881525663,
+              "p90": 1.4242379068392863,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.3295130898181785,
+              "median": 0.2659323420304067,
+              "p90": 0.300988066920885,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.13426743364704175,
+              "median": 0.12338320100740396,
+              "p90": 0.13299558981828763,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.21048433339433847,
+              "median": 0.15392169603733064,
+              "p90": 0.19489758120629386,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9211892568372855,
+              "median": 0.7546669219200641,
+              "p90": 0.8879542904078913,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.781399938046807,
+              "median": 1.6070416108358627,
+              "p90": 1.7531244898194553,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.21431767908402233,
+              "median": 0.16133485120875746,
+              "p90": 0.2034612633051831,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10384371589787555,
+              "median": 0.0832951854987023,
+              "p90": 0.0969356576511331,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 57,
+          "steps_per_save": 40
+        },
+        "score": 0.7835379256931005,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2868709353208365,
+              "median": 0.2514583767346281,
+              "p90": 0.2803087726411927,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9951475923495022,
+              "median": 0.9205852352164877,
+              "p90": 0.9807122541401792,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.4258259409854688,
+              "median": 1.4131708512865024,
+              "p90": 1.4220542561396625,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.325222964054374,
+              "median": 0.2632319165928537,
+              "p90": 0.2957348572896362,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.13301669857290166,
+              "median": 0.12243772070108816,
+              "p90": 0.1316735220317119,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.20898547524831068,
+              "median": 0.15314646337242188,
+              "p90": 0.1935359082784951,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9228493655078726,
+              "median": 0.7568401803073102,
+              "p90": 0.8895300545250928,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.7820552886788714,
+              "median": 1.609387055292804,
+              "p90": 1.7537766113554734,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.21357195451785194,
+              "median": 0.1611913365522165,
+              "p90": 0.2023129372359933,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10322093377682229,
+              "median": 0.08312394563418324,
+              "p90": 0.09636793217000306,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 57,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 57,
+          "steps_per_save": 20
+        },
+        "score": 0.5410481944618519,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.22294570738536945,
+              "median": 0.17286282216341275,
+              "p90": 0.20680172210351133,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6697041961459997,
+              "median": 0.5900813212470121,
+              "p90": 0.6544999857292726,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.680227348211386,
+              "median": 1.6127681533320795,
+              "p90": 1.6744969053912793,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.26203818500884135,
+              "median": 0.05952137643485511,
+              "p90": 0.16296374047820206,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.07198091069780754,
+              "median": 0.043547747490958466,
+              "p90": 0.0643223487204887,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.14781624285679063,
+              "median": 0.06998515529239102,
+              "p90": 0.1354252526333336,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6225136305428542,
+              "median": 0.518573788408157,
+              "p90": 0.5921490752690676,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.559700652951082,
+              "median": 1.2530596495829678,
+              "p90": 1.5057338721987836,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2732779328987085,
+              "median": 0.06302954150335582,
+              "p90": 0.2448327382996659,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.04973032055886939,
+              "median": 0.02228439080448741,
+              "p90": 0.04149446968874426,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 57,
+          "steps_per_save": 40
+        },
+        "score": 0.5438678723821533,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2218713685662973,
+              "median": 0.17148530030245712,
+              "p90": 0.20592908567650758,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.670864890937107,
+              "median": 0.5919096792163012,
+              "p90": 0.6557163243981685,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6782613958149193,
+              "median": 1.6087673056414655,
+              "p90": 1.6731265392094425,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2660116977667186,
+              "median": 0.06456554725726349,
+              "p90": 0.16415454247749373,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.07152358710102613,
+              "median": 0.0430366826685431,
+              "p90": 0.0634206580480563,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.14640866119267348,
+              "median": 0.06925536156488221,
+              "p90": 0.13412752737099864,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6246212724959007,
+              "median": 0.5212680934443622,
+              "p90": 0.594574846028454,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.558310979472591,
+              "median": 1.2510127973884277,
+              "p90": 1.5053233913084376,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.27504563888029177,
+              "median": 0.06313623218850506,
+              "p90": 0.2412390906801981,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.04929980556279778,
+              "median": 0.022260394499190372,
+              "p90": 0.04037906988772888,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 57,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 57,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 57,
+          "steps_per_save": 40
+        },
+        "score": 0.4539110256737746,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 3,
+              "max": null,
+              "median": 0.025897899412340997,
+              "p90": 0.05694579845264203,
+              "runs": 32
+            },
+            "early": {
+              "broken": 3,
+              "max": null,
+              "median": 0.4372562426232726,
+              "p90": 0.5204843232171007,
+              "runs": 32
+            },
+            "late": {
+              "broken": 3,
+              "max": null,
+              "median": 0.5590700636243443,
+              "p90": 0.8125412083783649,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 3,
+              "max": null,
+              "median": 0.04258470326422659,
+              "p90": 0.09028586797488758,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 3,
+              "max": null,
+              "median": 0.004290045269954135,
+              "p90": 0.009362507644216977,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 57,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 57,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 57,
+          "steps_per_save": 40
+        },
+        "score": 0.4335466298953854,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 7,
+              "max": null,
+              "median": 0.030661851941852003,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 7,
+              "max": null,
+              "median": 0.4269071713744713,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 7,
+              "max": null,
+              "median": 0.4307918509241073,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 7,
+              "max": null,
+              "median": 0.02760735939119341,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 7,
+              "max": null,
+              "median": 0.0018680332635367947,
+              "p90": null,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 80,
+          "steps_per_save": 10
+        },
+        "score": 1.1321240493584184,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 32,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 12,
+              "max": null,
+              "median": 0.2456399988567466,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 12,
+              "max": null,
+              "median": 1.160546334013994,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 12,
+              "max": null,
+              "median": 1.411072866388679,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 12,
+              "max": null,
+              "median": 0.4788545954330601,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 12,
+              "max": null,
+              "median": 0.10548806844839231,
+              "p90": null,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 80,
+          "steps_per_save": 20
+        },
+        "score": 1.1225512638881114,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.10556970042421643,
+              "median": 0.08207336448393465,
+              "p90": 0.10388941642887461,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.2417255617974166,
+              "median": 1.2246746856072392,
+              "p90": 1.2396965019176247,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5482385506694645,
+              "median": 1.363279490870172,
+              "p90": 1.4679767557488996,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.15009627425834926,
+              "median": 0.13310829575036176,
+              "p90": 0.14636693621546437,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08792023448780739,
+              "median": 0.08626561333636196,
+              "p90": 0.0874357183562604,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.26212682174263646,
+              "median": 0.1722232230981755,
+              "p90": 0.24560909492390182,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.21548966958938,
+              "median": 1.1454896850525236,
+              "p90": 1.2119613752313514,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.4795337007763174,
+              "median": 1.291177082040915,
+              "p90": 1.4269830228521359,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6653726256614558,
+              "median": 0.07502864154270261,
+              "p90": 0.4762026664958803,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10990087176823837,
+              "median": 0.08501845804496688,
+              "p90": 0.10436254239154152,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 80,
+          "steps_per_save": 40
+        },
+        "score": 1.1202674430858828,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.10572641560489648,
+              "median": 0.08233050836589628,
+              "p90": 0.10403376077020532,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.2401545862671335,
+              "median": 1.2235953576870537,
+              "p90": 1.2381909295135056,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5465988345723112,
+              "median": 1.361066948652702,
+              "p90": 1.463834100115677,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.15139382612380126,
+              "median": 0.1342973039749059,
+              "p90": 0.14768450543532374,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08776065643863573,
+              "median": 0.086049824766121,
+              "p90": 0.08727354847477553,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.26212745149031735,
+              "median": 0.17220008533633413,
+              "p90": 0.24559785258354405,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.213975622064765,
+              "median": 1.1430401776506536,
+              "p90": 1.2112775268038485,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.482369166997162,
+              "median": 1.2912312054382742,
+              "p90": 1.4311360664949233,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6646754795630887,
+              "median": 0.07589838392603476,
+              "p90": 0.4756060171277885,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10966109889936093,
+              "median": 0.08471579230630066,
+              "p90": 0.10409644833192333,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 80,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 80,
+          "steps_per_save": 20
+        },
+        "score": 0.7544391638601853,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.30916581291746703,
+              "median": 0.27773085884638515,
+              "p90": 0.3032311886551067,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9660330065041518,
+              "median": 0.9105409831207856,
+              "p90": 0.957733783106995,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.50679036955652,
+              "median": 1.4465700598484756,
+              "p90": 1.489054797219556,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.3260076341822672,
+              "median": 0.289796405357581,
+              "p90": 0.3183550964864461,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.17624618755476518,
+              "median": 0.16029562508133932,
+              "p90": 0.17382677055520424,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.23985977926291036,
+              "median": 0.1724965410051672,
+              "p90": 0.22610666120357437,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.8862751895704174,
+              "median": 0.7126085956299102,
+              "p90": 0.8616344968225594,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.7183054620479725,
+              "median": 1.5082869133748817,
+              "p90": 1.71360153484023,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2528677524297712,
+              "median": 0.22752054335705674,
+              "p90": 0.24206368073689954,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.14028737186349238,
+              "median": 0.10419615786751679,
+              "p90": 0.13300309881340122,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 80,
+          "steps_per_save": 40
+        },
+        "score": 0.7559955009950033,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.30858031833500166,
+              "median": 0.2769744691252848,
+              "p90": 0.3026103392301984,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9676453576989055,
+              "median": 0.9118072445055858,
+              "p90": 0.9593523991202292,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5059624621388359,
+              "median": 1.4450507256714178,
+              "p90": 1.488351915108289,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.3260818121072918,
+              "median": 0.29055712332924755,
+              "p90": 0.3183051674322943,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.17613991217011493,
+              "median": 0.16005592882977326,
+              "p90": 0.17369985928950504,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2390364916911044,
+              "median": 0.17192397928588676,
+              "p90": 0.2252911305425226,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.888028234316524,
+              "median": 0.7146068838843216,
+              "p90": 0.8632307079242039,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.7193012918304678,
+              "median": 1.5078104541216713,
+              "p90": 1.7141970103721906,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2526069883487002,
+              "median": 0.22716819299722946,
+              "p90": 0.24192644614078718,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.13999592098503177,
+              "median": 0.10402959685997859,
+              "p90": 0.1327087883286726,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 80,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 80,
+          "steps_per_save": 20
+        },
+        "score": 0.46626163499941964,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2482465019710136,
+              "median": 0.2223060753235654,
+              "p90": 0.241634870770983,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6585088983056684,
+              "median": 0.6034110242292937,
+              "p90": 0.64278977466948,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5329371278461683,
+              "median": 1.4267558626939993,
+              "p90": 1.5205664259185412,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2439194999769576,
+              "median": 0.212797110801487,
+              "p90": 0.23973370451973652,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.11176472104313795,
+              "median": 0.09772157513906243,
+              "p90": 0.10771249413859019,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.18544034499361872,
+              "median": 0.10554765487597262,
+              "p90": 0.1688469870498277,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.5795264877520497,
+              "median": 0.4360030389149975,
+              "p90": 0.561395761164204,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.7088863261293978,
+              "median": 1.5473777854037818,
+              "p90": 1.6981996765473344,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.18045917320033544,
+              "median": 0.11438760657314262,
+              "p90": 0.1623626278948076,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08252103862926474,
+              "median": 0.05042656594587258,
+              "p90": 0.07427153807343467,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 80,
+          "steps_per_save": 40
+        },
+        "score": 0.4683361099306948,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.24801504764110038,
+              "median": 0.22165642704427058,
+              "p90": 0.2413581231649422,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6625437813508915,
+              "median": 0.6063794999433387,
+              "p90": 0.6465078798791174,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.530079306998454,
+              "median": 1.4222460755086612,
+              "p90": 1.520468391383951,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.24404539668202907,
+              "median": 0.21299697987772104,
+              "p90": 0.24016572338474018,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.11196543044395313,
+              "median": 0.0977047346419585,
+              "p90": 0.10789369075880384,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.18460934141286778,
+              "median": 0.10461427038220994,
+              "p90": 0.1678975987891893,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.5822870644175321,
+              "median": 0.4380868297586673,
+              "p90": 0.5638717049835009,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.711360437990575,
+              "median": 1.5475201557734037,
+              "p90": 1.7007632128995696,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.18044725954806629,
+              "median": 0.11405840319199656,
+              "p90": 0.1622137846263093,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08228880151649287,
+              "median": 0.05012793743358901,
+              "p90": 0.07397766411609663,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 80,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 80,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 80,
+          "steps_per_save": 40
+        },
+        "score": 0.263988761615882,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.09238735605813408,
+              "median": 0.07965277341467536,
+              "p90": 0.08757995649982897,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.4081520158750609,
+              "median": 0.36017141817306514,
+              "p90": 0.40269192522427283,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.4693148147045336,
+              "median": 1.291971858189642,
+              "p90": 1.431897968393275,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.07858764894915105,
+              "median": 0.060727497681777654,
+              "p90": 0.07063641566834788,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.03633504730884429,
+              "median": 0.031833307398343114,
+              "p90": 0.03549411726050988,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.06498078094221871,
+              "median": 0.03250437287039576,
+              "p90": 0.05638380994220249,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.331712697541697,
+              "median": 0.2486055005916097,
+              "p90": 0.31810230801129735,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.047610912035979,
+              "median": 0.5409057197024064,
+              "p90": 0.965126265740449,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.048482910427388615,
+              "median": 0.019637005882722658,
+              "p90": 0.04284525232198766,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.026037329733138992,
+              "median": 0.010152655313897418,
+              "p90": 0.02256672278938532,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 80,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 80,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 80,
+          "steps_per_save": 40
+        },
+        "score": 0.20663411489269617,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 14,
+              "max": null,
+              "median": 0.01812287945797908,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 14,
+              "max": null,
+              "median": 0.2638633371571472,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 14,
+              "max": null,
+              "median": 0.348309126595102,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 14,
+              "max": null,
+              "median": 0.009975771770737718,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 14,
+              "max": null,
+              "median": 0.0011795244099772617,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.011141322724284697,
+              "median": 0.006172365380803457,
+              "p90": 0.010527622855805885,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.24052921124802554,
+              "median": 0.2089196451539456,
+              "p90": 0.22971048313516418,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 0.2881255499991359,
+              "median": 0.21360740068006245,
+              "p90": 0.2538275399452753,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.014547098181807883,
+              "median": 0.00594928249226756,
+              "p90": 0.00992595092817683,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.0011333622366878071,
+              "median": 0.00036795643611875484,
+              "p90": 0.0007422985526509551,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 113,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 113,
+          "steps_per_save": 20
+        },
+        "score": 1.1318428964302516,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.11906227922460655,
+              "median": 0.09879118813714971,
+              "p90": 0.11560977253680638,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.264601616666631,
+              "median": 1.242497594961748,
+              "p90": 1.2625357385423657,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5883885032246687,
+              "median": 1.348363428656805,
+              "p90": 1.4742303945503163,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.14152736580738068,
+              "median": 0.12461329944006605,
+              "p90": 0.13593868721018376,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.0852563539752984,
+              "median": 0.08388534111661361,
+              "p90": 0.08457668537141938,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2623008518476875,
+              "median": 0.17642623623356002,
+              "p90": 0.24694263065596322,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.231659871051021,
+              "median": 1.1592056826240034,
+              "p90": 1.2235936801751548,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.4730597114489263,
+              "median": 1.2725280747728398,
+              "p90": 1.422230449864877,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6362686588707873,
+              "median": 0.08006109487225599,
+              "p90": 0.47122656196757284,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10879406369754996,
+              "median": 0.08399632699552262,
+              "p90": 0.1045455027031228,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 113,
+          "steps_per_save": 40
+        },
+        "score": 1.129527050988231,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.11949206393656864,
+              "median": 0.09939145868977417,
+              "p90": 0.11601884248997774,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.2629308844846885,
+              "median": 1.2413710411248005,
+              "p90": 1.2609222868522403,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.586332818205296,
+              "median": 1.3480105842970787,
+              "p90": 1.472920156685523,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.13964194484236703,
+              "median": 0.12536458381197157,
+              "p90": 0.13677427748695814,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.0851842645983758,
+              "median": 0.08385154256124894,
+              "p90": 0.08462409030282592,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2623069904844053,
+              "median": 0.17647024004563305,
+              "p90": 0.24694093195468914,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.2301011837776703,
+              "median": 1.1567489371043185,
+              "p90": 1.2228942116613057,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.47591122125278,
+              "median": 1.2728336255434705,
+              "p90": 1.4204527321587188,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6355767340466152,
+              "median": 0.08068395728821165,
+              "p90": 0.4706148749170489,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10855604515943829,
+              "median": 0.08377703790917246,
+              "p90": 0.1042808207795356,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 113,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 113,
+          "steps_per_save": 20
+        },
+        "score": 0.751134358984421,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.3028201084047222,
+              "median": 0.2749238601946816,
+              "p90": 0.29788579836533746,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9656108078969006,
+              "median": 0.9123185658389465,
+              "p90": 0.9572849044163432,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5274603647187113,
+              "median": 1.473868314250404,
+              "p90": 1.5127028856432476,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.3125832903684702,
+              "median": 0.2820537277542732,
+              "p90": 0.3068412052013668,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.17625084091999776,
+              "median": 0.16060249953179595,
+              "p90": 0.17388234121518442,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.24086061612841614,
+              "median": 0.17681906582748008,
+              "p90": 0.22814946715340878,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.8817216451190786,
+              "median": 0.7069218118941374,
+              "p90": 0.8572717842905553,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.7216825119750603,
+              "median": 1.5276663075152843,
+              "p90": 1.7134067290348247,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.25505893241295285,
+              "median": 0.23596796478628213,
+              "p90": 0.25356406657665387,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.1425500904931708,
+              "median": 0.10818487315732428,
+              "p90": 0.13578598342968673,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 113,
+          "steps_per_save": 40
+        },
+        "score": 0.7530448212325216,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.3032122638851713,
+              "median": 0.27523225397506124,
+              "p90": 0.298157623943876,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.967433662892533,
+              "median": 0.9137294111037906,
+              "p90": 0.9592504904506995,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5269780797581656,
+              "median": 1.4724689480987299,
+              "p90": 1.5110154396344075,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.3145557942956454,
+              "median": 0.2829216442040876,
+              "p90": 0.307765050848509,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.17660907679275428,
+              "median": 0.16104258063413657,
+              "p90": 0.17436816069674732,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.24084331360593836,
+              "median": 0.1766114078563873,
+              "p90": 0.22817149078070642,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.8840855683187631,
+              "median": 0.7087360624718674,
+              "p90": 0.8594388793496172,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.72252240832009,
+              "median": 1.5272734848900642,
+              "p90": 1.7138632843164086,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2578136785808419,
+              "median": 0.2366091043058044,
+              "p90": 0.2538083128847497,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.1427886340128588,
+              "median": 0.10825153399501442,
+              "p90": 0.13603622485363598,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 113,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 113,
+          "steps_per_save": 20
+        },
+        "score": 0.4606002288140377,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.24833658885458765,
+              "median": 0.22532257722035687,
+              "p90": 0.24449704858312016,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6393098896903817,
+              "median": 0.5887907493342546,
+              "p90": 0.6277077647299977,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5555176168909488,
+              "median": 1.479630968064667,
+              "p90": 1.5308764644259112,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2483275541277169,
+              "median": 0.2228950589970713,
+              "p90": 0.2414675240448798,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.11390384876193138,
+              "median": 0.10214002439932146,
+              "p90": 0.11069022601162026,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.1920862512295446,
+              "median": 0.12101236277361016,
+              "p90": 0.1777416141142133,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.5609830557738766,
+              "median": 0.42650340962286987,
+              "p90": 0.5464780722655299,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6982207148865727,
+              "median": 1.572609251221156,
+              "p90": 1.6949005169959035,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.1825906918299841,
+              "median": 0.14144940461572397,
+              "p90": 0.16814367843912703,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08748324430565535,
+              "median": 0.06041148440383093,
+              "p90": 0.08065019534507711,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 113,
+          "steps_per_save": 40
+        },
+        "score": 0.46335809472664624,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2491440952822821,
+              "median": 0.2257878397596812,
+              "p90": 0.24532677066065722,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6421175976540976,
+              "median": 0.591724790583094,
+              "p90": 0.6302143476332724,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5484924261175756,
+              "median": 1.4758823159943784,
+              "p90": 1.5252844515793007,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2502118420808158,
+              "median": 0.22266969954388904,
+              "p90": 0.24569647098729896,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.11467353500193322,
+              "median": 0.1029303477068072,
+              "p90": 0.11157543313131602,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.19251319851733106,
+              "median": 0.12092548704369932,
+              "p90": 0.17817620008203194,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.5643011015621066,
+              "median": 0.42954640360230617,
+              "p90": 0.5496425853114524,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.701314777143979,
+              "median": 1.5737615873153608,
+              "p90": 1.696510081222248,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.18362468736816517,
+              "median": 0.14274040438757662,
+              "p90": 0.16914099807978,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08808081438546822,
+              "median": 0.06060528496877482,
+              "p90": 0.08114601032749591,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 113,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 113,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 113,
+          "steps_per_save": 40
+        },
+        "score": 0.2303426676147469,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.12037921145838382,
+              "median": 0.10966247191812473,
+              "p90": 0.11738123078566076,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.3636179327231551,
+              "median": 0.32049707456215687,
+              "p90": 0.3597656308776549,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5610039220669931,
+              "median": 1.4282105007015218,
+              "p90": 1.5328999018607599,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.11371894698871188,
+              "median": 0.09947206929136021,
+              "p90": 0.10780657729902587,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.05147721066554667,
+              "median": 0.04577453173213952,
+              "p90": 0.04961965206667607,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.09406834097918015,
+              "median": 0.05589319991192254,
+              "p90": 0.08596879191883477,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.29596701936711306,
+              "median": 0.21834849936461578,
+              "p90": 0.28327384591184884,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.2469912469648587,
+              "median": 0.742572560334236,
+              "p90": 1.1840367285432316,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.07418045911472437,
+              "median": 0.04330028278476217,
+              "p90": 0.06362821482913916,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.0385038461455568,
+              "median": 0.019521816490676747,
+              "p90": 0.034049912395867854,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 113,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 113,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 113,
+          "steps_per_save": 40
+        },
+        "score": 0.12630402545091662,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 18,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 18,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 18,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 18,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 18,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.01531361643900242,
+              "median": 0.008063162427455639,
+              "p90": 0.01282576649644307,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.14871362737910165,
+              "median": 0.12107099609792892,
+              "p90": 0.14400849681849698,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 0.20923675845447784,
+              "median": 0.14317134628250935,
+              "p90": 0.19613482912027952,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.011098908684519904,
+              "median": 0.005990068969750295,
+              "p90": 0.009166839483671696,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.00379883752356891,
+              "median": 0.001966866292837821,
+              "p90": 0.003029611661617082,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 160,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 160,
+          "steps_per_save": 20
+        },
+        "score": 1.1338689580109436,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 1,
+              "max": null,
+              "median": 0.0989696721006712,
+              "p90": 0.11666041440976205,
+              "runs": 32
+            },
+            "early": {
+              "broken": 1,
+              "max": null,
+              "median": 1.2489862533943141,
+              "p90": 1.2677664755612832,
+              "runs": 32
+            },
+            "late": {
+              "broken": 1,
+              "max": null,
+              "median": 1.3354460682888112,
+              "p90": 1.4576207181032586,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 1,
+              "max": null,
+              "median": 0.13105028414561037,
+              "p90": 0.14070817743466613,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 1,
+              "max": null,
+              "median": 0.08275247661301588,
+              "p90": 0.08397463318062548,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.26197596370218235,
+              "median": 0.17615297470102753,
+              "p90": 0.24655169171652136,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.2350702332915597,
+              "median": 1.161888976852711,
+              "p90": 1.2252349287317972,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.4730170299796064,
+              "median": 1.2733018045179636,
+              "p90": 1.4099247373173025,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6260648906962314,
+              "median": 0.08481477873540721,
+              "p90": 0.4659004407257714,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10843446932618561,
+              "median": 0.08372900764905378,
+              "p90": 0.10434254981376045,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 32,
+          "rings": 160,
+          "steps_per_save": 40
+        },
+        "score": 1.1315312211479818,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.12001220754825037,
+              "median": 0.09876894106766576,
+              "p90": 0.11555019348930018,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.2680074248178967,
+              "median": 1.2452537851289034,
+              "p90": 1.2658107947128763,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.58270994750623,
+              "median": 1.335526509097496,
+              "p90": 1.455937483202733,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.1447433938064816,
+              "median": 0.13186606897807363,
+              "p90": 0.1414843791327125,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08453648642390066,
+              "median": 0.08274344692059521,
+              "p90": 0.08367202132629958,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.2619836187072708,
+              "median": 0.1762150419584032,
+              "p90": 0.24655242395774324,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 1.2334649053647095,
+              "median": 1.1594061800493447,
+              "p90": 1.2245078316000457,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.4759019259210526,
+              "median": 1.2739145862138752,
+              "p90": 1.411971992865406,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.6253758780986405,
+              "median": 0.08532096815668111,
+              "p90": 0.46529456848353656,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.10819677949614648,
+              "median": 0.08352910323407103,
+              "p90": 0.10408067115717445,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 160,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 160,
+          "steps_per_save": 20
+        },
+        "score": 0.7471412758087284,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.29973525228152187,
+              "median": 0.27147519826047184,
+              "p90": 0.29470733568911867,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9653610663900261,
+              "median": 0.9120767239814217,
+              "p90": 0.9562621658100027,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5324819023384262,
+              "median": 1.4829856454156884,
+              "p90": 1.52193383456998,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.30669438661419357,
+              "median": 0.2800011611350599,
+              "p90": 0.3013878261878066,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.17419087899878238,
+              "median": 0.15901444497678618,
+              "p90": 0.1716094573394783,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.23797439706998658,
+              "median": 0.17525333399735965,
+              "p90": 0.2252806353169935,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.8775003719284435,
+              "median": 0.7032337619243512,
+              "p90": 0.8529182106718846,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.7226241504132458,
+              "median": 1.5320708667318537,
+              "p90": 1.71134851639448,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2549041730555609,
+              "median": 0.2328610666531381,
+              "p90": 0.2530641288125486,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.14059030525532823,
+              "median": 0.10708608645008333,
+              "p90": 0.1338034183077319,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 48,
+          "rings": 160,
+          "steps_per_save": 40
+        },
+        "score": 0.7491095533563183,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.29984988550001435,
+              "median": 0.27185626969738685,
+              "p90": 0.29498413166199744,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.9669893018964891,
+              "median": 0.9135013060846785,
+              "p90": 0.9580480053972468,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5319016317009875,
+              "median": 1.4813509823139586,
+              "p90": 1.520422719930027,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.3084403837386782,
+              "median": 0.278813324365364,
+              "p90": 0.30229197409700004,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.17454482893784706,
+              "median": 0.1593803317942054,
+              "p90": 0.17209301766956553,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.23802384227201634,
+              "median": 0.1751441111612636,
+              "p90": 0.22537498220399443,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.8798863781259831,
+              "median": 0.7051122178239484,
+              "p90": 0.8551236971998178,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.723539676915368,
+              "median": 1.531644616217412,
+              "p90": 1.7124338727244994,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.2552338928337191,
+              "median": 0.23325936446638718,
+              "p90": 0.2534537341222133,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.14085907193066116,
+              "median": 0.10721437723031368,
+              "p90": 0.1340932209315826,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 160,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 160,
+          "steps_per_save": 20
+        },
+        "score": 0.4503590632495452,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 16,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 16,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 16,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 16,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 16,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.1876655043915446,
+              "median": 0.11777595027543952,
+              "p90": 0.17299415612921654,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.5513542933458921,
+              "median": 0.41236427275733745,
+              "p90": 0.5367535875803944,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6924984261887874,
+              "median": 1.5853282021621498,
+              "p90": 1.6858122005554077,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.1777989734380333,
+              "median": 0.1375832026956938,
+              "p90": 0.16388747543379512,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.0841032468523415,
+              "median": 0.058289889702328734,
+              "p90": 0.07767772352172508,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 64,
+          "rings": 160,
+          "steps_per_save": 40
+        },
+        "score": 0.45286615171016265,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.24320894855571606,
+              "median": 0.22108877145167039,
+              "p90": 0.2398913075911281,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.6340541549907169,
+              "median": 0.58295794112829,
+              "p90": 0.6230595343878294,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5810476727256348,
+              "median": 1.4956515257393592,
+              "p90": 1.5589907060028343,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.24071879882147074,
+              "median": 0.2169989787756993,
+              "p90": 0.23653248653814596,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.11035524520146756,
+              "median": 0.09936983867695603,
+              "p90": 0.10739804389561103,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.188249241646665,
+              "median": 0.11785016183155572,
+              "p90": 0.17367686067715882,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.5544368086917345,
+              "median": 0.41500379755995837,
+              "p90": 0.53958433079683,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.6956926868546556,
+              "median": 1.5848096012585875,
+              "p90": 1.6908147286442607,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.17896246179648723,
+              "median": 0.138202071739156,
+              "p90": 0.1610243286861337,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.08479381378033979,
+              "median": 0.058574331104321864,
+              "p90": 0.07825104848726405,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 160,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 160,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 96,
+          "rings": 160,
+          "steps_per_save": 40
+        },
+        "score": 0.21438998679876242,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.11968028781027862,
+              "median": 0.10824914051568046,
+              "p90": 0.11670426314388282,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.35483087760962473,
+              "median": 0.31014679985793614,
+              "p90": 0.34928259367175746,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.5528237953752688,
+              "median": 1.406962926158618,
+              "p90": 1.5284090431048505,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.11405157493829654,
+              "median": 0.09802652508562026,
+              "p90": 0.10836114726960622,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.050965355914473376,
+              "median": 0.04452630258322865,
+              "p90": 0.048969201757917524,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.09318378696250784,
+              "median": 0.05743213477638709,
+              "p90": 0.08559020393603056,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.2833305695346987,
+              "median": 0.19562869869309316,
+              "p90": 0.27176289571729056,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 1.2153534245081203,
+              "median": 0.7232642667853298,
+              "p90": 1.1537123693506726,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.07301018431065154,
+              "median": 0.04528708930691916,
+              "p90": 0.06362798644465162,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.037106253747938744,
+              "median": 0.019505454307495618,
+              "p90": 0.03285098515468221,
+              "runs": 32
+            }
+          }
+        }
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 160,
+          "steps_per_save": 10
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 160,
+          "steps_per_save": 20
+        },
+        "score": null,
+        "splits": {}
+      },
+      {
+        "config": {
+          "angles": 128,
+          "rings": 160,
+          "steps_per_save": 40
+        },
+        "score": 0.09316276385501693,
+        "splits": {
+          "test_extrapolation": {
+            "drag": {
+              "broken": 22,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "early": {
+              "broken": 22,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "late": {
+              "broken": 22,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 22,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 22,
+              "max": null,
+              "median": null,
+              "p90": null,
+              "runs": 32
+            }
+          },
+          "test_interpolation": {
+            "drag": {
+              "broken": 0,
+              "max": 0.028820227914524432,
+              "median": 0.014838887497977682,
+              "p90": 0.02509196639634559,
+              "runs": 32
+            },
+            "early": {
+              "broken": 0,
+              "max": 0.12282139699290576,
+              "median": 0.0858951542998405,
+              "p90": 0.11417123044905397,
+              "runs": 32
+            },
+            "late": {
+              "broken": 0,
+              "max": 0.32687661155348435,
+              "median": 0.16573922685758566,
+              "p90": 0.30328372730509334,
+              "runs": 32
+            },
+            "lift": {
+              "broken": 0,
+              "max": 0.018776670541929885,
+              "median": 0.008763289903629623,
+              "p90": 0.015991043203962718,
+              "runs": 32
+            },
+            "strouhal": {
+              "broken": 0,
+              "max": 0.0075437807719558325,
+              "median": 0.0037507325748022957,
+              "p90": 0.0064460040382403605,
+              "runs": 32
+            }
+          }
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "cpp": {
+      "build_type": "Release",
+      "compiler": "AppleClang 21.0.0.21000503",
+      "eigen": "5.0.1",
+      "flags": "-O3 -DNDEBUG -ffp-contract=off"
+    },
+    "git": {
+      "dirty": false,
+      "tree": "216acccee3b0167e1c3cf8e46c918328561ff600"
+    },
+    "hardware": {
+      "cpu": "Apple M3",
+      "logical_cores": 8,
+      "machine": "arm64",
+      "memory_bytes": 17179869184,
+      "system": "Darwin 27.3.0"
+    },
+    "libraries": {
+      "numpy": "2.5.5",
+      "pydmd": "2025.8.1",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "torch": "2.16.0"
+    },
+    "python": "3.12.6",
+    "seed": 2026
+  }
+}
