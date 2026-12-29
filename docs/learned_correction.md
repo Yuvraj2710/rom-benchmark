@@ -55,5 +55,5 @@ They cannot be chosen, and they do not count as trials because nothing is decide
 The chosen configuration is trained on all training runs with five seeds that were not used before, 2037 to 2041. It is measured once on the two new test splits, next to all controls. All tasks and errors are reported.
 
 - **Accuracy.** For each task and error, the medians over the runs are averaged over the seeds. A difference counts only if it is larger than two standard deviations over the seeds. The largest errors are reported next to them.
-- **Cost.** The correction is part of the C++ solver and is timed on the machines of [cost.md](cost.md), with one thread.
-- **Useful or not.** The correction is useful for a task if no plain solver from the list is at least as fast and also at least as accurate in the median relative L2 error.
+- **Cost.** The correction is part of the C++ solver and is timed on the machines of [cost.md](cost.md), with one thread. All methods are timed in turn, many times, because the differences between them are small. The filters are computed before the run and are not part of the time.
+- **Useful or not.** The correction is useful for a task if no plain solver from the list is at least as fast and also at least as accurate in the median relative L2 error. A plain solver counts as at least as fast if its median time is not longer on at least three of the five machines. It counts as at least as accurate unless the correction is better by more than two standard deviations over the seeds.
