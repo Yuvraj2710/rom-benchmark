@@ -3,7 +3,7 @@ import pytest
 
 from rom_benchmark import cylinder_coarse, cylinder_evaluation
 from rom_benchmark.cylinder import Grid, disturbance, solve
-from rom_benchmark.cylinder_coarse import configurations, predictor, work
+from rom_benchmark.cylinder_coarse import MORE, configurations, predictor, work
 from rom_benchmark.cylinder_data import SAVE_EVERY, STORED
 from rom_benchmark.cylinder_fields import move, to_modes
 
@@ -15,7 +15,8 @@ def config(rings, angles, steps):
 def test_work_grows_with_every_setting():
     assert work(config(80, 64, 20)) == 2 * work(config(40, 64, 20)) == 2 * work(config(80, 64, 10))
     assert work(config(80, 128, 20)) > 2 * work(config(80, 64, 20))
-    assert len({tuple(c.values()) for c in configurations()}) == len(configurations())
+    everything = configurations() + configurations(**MORE)
+    assert len({tuple(c.values()) for c in everything}) == len(everything) == 81
 
 
 @pytest.fixture(scope="module")
@@ -51,6 +52,6 @@ def test_the_score_ignores_everything_after_t(monkeypatch, start):
 
 def test_the_study_covers_all_configurations(monkeypatch):
     monkeypatch.setattr(cylinder_coarse, "score", lambda predict: None)
-    entries = cylinder_coarse.coarse_study()["entries"]
+    entries = cylinder_coarse.coarse_study(configurations())["entries"]
     assert [e["config"] for e in entries] == configurations()
     assert all(e["splits"] == {} for e in entries)

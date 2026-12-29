@@ -12,11 +12,14 @@ ANGLES = (32, 48, 64, 96, 128)
 STEPS_PER_SAVE = (10, 20, 40)
 
 
-def configurations():
+# Added after these, because even the best of them had a score of 0.09.
+MORE = {"rings": (113, 160, 225), "angles": (128, 192), "steps": (80,)}
+
+
+def configurations(rings=RINGS, angles=ANGLES, steps=STEPS_PER_SAVE):
     return [
-        {"rings": n, "angles": a, "steps_per_save": s}
-        for n in RINGS for a in ANGLES for s in STEPS_PER_SAVE
-    ]  # fmt: skip
+        {"rings": n, "angles": a, "steps_per_save": s} for n in rings for a in angles for s in steps
+    ]
 
 
 def work(config):
@@ -43,10 +46,10 @@ def predictor(config, saves=SAVES):
     return predict
 
 
-def coarse_study():
+def coarse_study(configs):
     """Validation score and test errors of every configuration."""
     entries = []
-    for config in configurations():
+    for config in configs:
         value = score(predictor(config, LAST))
         # A solver that fails on validation is no baseline, so its tests are not run.
         splits = {} if value is None else {n: evaluate(n, predictor(config))["errors"] for n in TEST_SPLITS}

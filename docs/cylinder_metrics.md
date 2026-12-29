@@ -30,6 +30,7 @@ All methods predict the vorticity, and [cylinder_metrics.py](../python/rom_bench
 As in [coarse_solver.md](coarse_solver.md), every surrogate is compared with the same solver on coarser grids and with larger steps.
 
 - **Configurations.** 40, 57, 80, 113 and 160 rings, 32, 48, 64, 96 and 128 angles, and 10, 20 and 40 steps per saved time (time steps of 0.04, 0.02 and 0.01), 75 in total. The domain is that of the reference.
+- **Finer configurations, added later.** The best of these had a validation score of 0.093, so a more accurate surrogate would have had no baseline. Six more were added before any surrogate was scored: 113, 160 and 225 rings with 128 and 192 angles, all with 80 steps per saved time (a time step of 0.005).
 - **Same task.** A run starts from the stored field, moved to the coarse grid, and all its saved fields are moved back to the stored grid.
 - **Failures.** A run that blows up counts as broken. A configuration for which half of the validation runs blow up is recorded as failed and is not run on the test splits.
 - **Matching.** The baseline of a surrogate is the configuration with the least work whose validation score is at most that of the surrogate. Work is steps times rings times angles times the logarithm of the angles. No test data is used for this.
