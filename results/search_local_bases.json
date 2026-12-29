@@ -1,0 +1,270 @@
+{
+  "data": {
+    "chosen": {
+      "groups": 4,
+      "growth": 1.0
+    },
+    "margin": 0.1,
+    "published": {
+      "config": {
+        "groups": 1,
+        "growth": 1.0
+      },
+      "data": "all",
+      "limits": [],
+      "operations": 449978976.0,
+      "ranks": [
+        81
+      ],
+      "runs_scored": 32,
+      "score": 7.648257455914717e-05,
+      "switches": 0.0
+    },
+    "trials": [
+      {
+        "config": {
+          "groups": 2,
+          "growth": 1.0
+        },
+        "data": "all",
+        "limits": [
+          16.445036395060594
+        ],
+        "operations": 450115954.375,
+        "ranks": [
+          81,
+          81
+        ],
+        "runs_scored": 32,
+        "score": 8.03627471702772e-05,
+        "switches": 1.1875
+      },
+      {
+        "config": {
+          "groups": 2,
+          "growth": 1.7
+        },
+        "data": "all",
+        "limits": [
+          16.445036395060594
+        ],
+        "operations": 463507074.5,
+        "ranks": [
+          57,
+          95
+        ],
+        "runs_scored": 32,
+        "score": 3.2889140866412234e-05,
+        "switches": 1.1875
+      },
+      {
+        "config": {
+          "groups": 2,
+          "growth": 3.0
+        },
+        "data": "all",
+        "limits": [
+          16.445036395060594
+        ],
+        "operations": 453481799.3125,
+        "ranks": [
+          33,
+          99
+        ],
+        "runs_scored": 32,
+        "score": 0.0003191839180857106,
+        "switches": 1.1875
+      },
+      {
+        "config": {
+          "groups": 3,
+          "growth": 1.0
+        },
+        "data": "all",
+        "limits": [
+          12.77485651401658,
+          23.05687955181865
+        ],
+        "operations": 450118004.6875,
+        "ranks": [
+          81,
+          81,
+          81
+        ],
+        "runs_scored": 32,
+        "score": 4.190442582043202e-05,
+        "switches": 1.34375
+      },
+      {
+        "config": {
+          "groups": 3,
+          "growth": 1.7
+        },
+        "data": "all",
+        "limits": [
+          12.77485651401658,
+          23.05687955181865
+        ],
+        "operations": 412594878.75,
+        "ranks": [
+          57,
+          73,
+          95
+        ],
+        "runs_scored": 32,
+        "score": 2.037627350349126e-05,
+        "switches": 1.34375
+      },
+      {
+        "config": {
+          "groups": 3,
+          "growth": 3.0
+        },
+        "data": "all",
+        "limits": [
+          12.77485651401658,
+          23.05687955181865
+        ],
+        "operations": 395863835.5,
+        "ranks": [
+          35,
+          59,
+          105
+        ],
+        "runs_scored": 32,
+        "score": 0.00010248323391976484,
+        "switches": 1.34375
+      },
+      {
+        "config": {
+          "groups": 4,
+          "growth": 1.0
+        },
+        "data": "all",
+        "limits": [
+          10.979438292390522,
+          16.445036395060594,
+          29.400363507419073
+        ],
+        "operations": 450126616.0,
+        "ranks": [
+          81,
+          81,
+          81,
+          81
+        ],
+        "runs_scored": 32,
+        "score": 2.2067115583277626e-06,
+        "switches": 2.0
+      },
+      {
+        "config": {
+          "groups": 4,
+          "growth": 1.7
+        },
+        "data": "all",
+        "limits": [
+          10.979438292390522,
+          16.445036395060594,
+          29.400363507419073
+        ],
+        "operations": 433885760.25,
+        "ranks": [
+          59,
+          69,
+          83,
+          99
+        ],
+        "runs_scored": 32,
+        "score": 4.252441152548603e-06,
+        "switches": 2.0
+      },
+      {
+        "config": {
+          "groups": 4,
+          "growth": 3.0
+        },
+        "data": "all",
+        "limits": [
+          10.979438292390522,
+          16.445036395060594,
+          29.400363507419073
+        ],
+        "operations": 389894845.375,
+        "ranks": [
+          37,
+          53,
+          75,
+          111
+        ],
+        "runs_scored": 32,
+        "score": 3.915590318643433e-05,
+        "switches": 2.0
+      },
+      {
+        "config": {
+          "groups": 1,
+          "growth": 1.0
+        },
+        "data": "low",
+        "limits": [],
+        "operations": 449978976.0,
+        "ranks": [
+          81
+        ],
+        "runs_scored": 72,
+        "score": 0.0005294292730644657,
+        "switches": 0.0
+      },
+      {
+        "config": {
+          "groups": 4,
+          "growth": 1.0
+        },
+        "data": "low",
+        "limits": [
+          9.693498943402734,
+          13.977340356133162,
+          19.709791853843917
+        ],
+        "operations": 450122059.75,
+        "ranks": [
+          81,
+          81,
+          81,
+          81
+        ],
+        "runs_scored": 72,
+        "score": 0.0005482848980965576,
+        "switches": 1.6527777777777777
+      }
+    ]
+  },
+  "provenance": {
+    "cpp": {
+      "build_type": "Release",
+      "compiler": "AppleClang 21.0.0.21000503",
+      "eigen": "5.0.1",
+      "flags": "-O3 -DNDEBUG -ffp-contract=off"
+    },
+    "git": {
+      "dirty": false,
+      "tree": "a44d919bc42f5518bd855e614733bed44ac9fb1d"
+    },
+    "hardware": {
+      "cpu": "Apple M3",
+      "logical_cores": 8,
+      "machine": "arm64",
+      "memory_bytes": 17179869184,
+      "system": "Darwin 27.3.0"
+    },
+    "libraries": {
+      "numpy": "2.5.5",
+      "pydmd": "2025.8.1",
+      "scikit-learn": "1.10.0",
+      "torch": "2.16.0"
+    },
+    "python": "3.12.6",
+    "seed": 2026
+  }
+}
