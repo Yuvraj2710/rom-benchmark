@@ -38,4 +38,4 @@ The ideas for improving the models come from their errors on the first two test 
 - **No data below the training range.** Viscosities below 0.02 are used neither for fitting nor for any choice, also not from new runs. Otherwise the test below the range would no longer be extrapolation.
 - **Substitute for tuning extrapolation.** A change meant to help at low viscosity may be judged inside the training range: fit on the training runs with a viscosity of at least 0.04 and score on the validation runs below 0.04, together with the training runs below 0.04 that were left out of the fit. The last part was added before the first such trial, because only 8 validation runs lie below 0.04. The chosen setting is then fitted to all training runs. Trials of this kind count towards the budget.
 
-The search for a better FNO has its own page, [improved_fno.md](improved_fno.md).
+The search for a better FNO has its own page, [improved_fno.md](improved_fno.md), and so do separate bases for POD-Galerkin, [local_bases.md](local_bases.md).
