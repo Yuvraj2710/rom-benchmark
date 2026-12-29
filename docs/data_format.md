@@ -26,6 +26,8 @@ Each split has two files in `data/`:
 
 Column j is the grid point x = 2 pi j / points. The solver uses a finer grid, and the files keep every second point of it. `rom_benchmark.datasets.load_split` returns the velocity as (run, time, point). The splits are described in [datasets.md](datasets.md).
 
+The cylinder flow has the files `cylinder_<split>.npy` and `cylinder_<split>_re.npy`. They are written and read by Python alone, so they keep all their dimensions: vorticity by (run, time, ring, angle), and one Reynolds number per run. They are described in [cylinder_datasets.md](cylinder_datasets.md).
+
 ## Results
 
 Results files are JSON with two keys. `data` holds the numbers. `provenance` holds the seed, git tree hash and whether the source had uncommitted changes, Python and library versions, C++ compiler, flags and Eigen version, and hardware. `git log --format="%H %T"` lists the commit for each tree. A library that is not installed is recorded as `null`. The hostname is not recorded.

@@ -63,3 +63,18 @@ def test_recorded_differences_are_found():
     found = cylinder_data.compare(changed, recorded)
     assert found["probe"]["largest_difference"] == 0.5
     assert found["train"] == {"identical": True, "largest_difference": 0.25}
+
+
+def test_a_short_run_matches_the_recorded_one():
+    recorded = read_results(cylinder_data.MANIFEST)["data"]["probe"]
+    assert np.max(np.abs(np.subtract(cylinder_data.probe(), recorded))) < 1e-9
+
+
+def test_recorded_datasets_are_complete_and_physical():
+    splits = read_results(cylinder_data.MANIFEST)["data"]["splits"]
+    assert set(splits) == set(SPLITS)
+    for name, split in splits.items():
+        assert split["shape"] == [SPLITS[name]["count"], 251, STORED.rings, STORED.angles]
+        assert split["summary"]["largest_slip"] < 1e-12, name
+        # Periodic after T, and shedding in every run.
+        assert max(split["summary"]["drift"]) < 0.05 and min(split["summary"]["lift"]) > 0.1, name

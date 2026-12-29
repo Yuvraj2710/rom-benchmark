@@ -4,6 +4,7 @@ from rom_benchmark.comparison import (
     PERSISTENCE, TASKS, collect, comparison_page, typical,
 )  # fmt: skip
 from rom_benchmark.correction_tables import learned_correction_page
+from rom_benchmark.cylinder_tables import datasets_page
 from rom_benchmark.cylinder_verification import cylinder_solver_page
 from rom_benchmark.failure_tables import failures_page
 from rom_benchmark.improved_fno import improved_fno_page
@@ -67,6 +68,7 @@ PAGES = {
     "docs/local_bases.md": local_bases_page,
     "docs/learned_correction.md": learned_correction_page,
     "docs/cylinder_solver.md": cylinder_solver_page,
+    "docs/cylinder_datasets.md": datasets_page,
 }
 
 
