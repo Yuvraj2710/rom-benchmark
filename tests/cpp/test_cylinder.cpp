@@ -241,6 +241,17 @@ TEST_CASE("a symmetric flow stays symmetric and has no lift") {
   for (int i = 1; i < 32; ++i) CHECK((w.row(i) + w.row(64 - i)).abs().maxCoeff() < 1e-11);
 }
 
+TEST_CASE("modes that the rings do not resolve are left out") {
+  // With all 63 modes that the angles allow, both runs blow up within one time unit.
+  for (const int rings : {57, 70}) {
+    rom::CylinderSolver solver({192, rings, 30.0, 20.0, 100.0, 0.005});
+    solver.advance(400);
+    CHECK(solver.forces().drag < 2.0);
+    CHECK(solver.cutoff() < 63);
+  }
+  CHECK(rom::CylinderSolver({192, 113, 30.0, 20.0, 100.0, 0.005}).cutoff() == 63);
+}
+
 TEST_CASE("a run repeats and can be set back to its start") {
   rom::CylinderSolver solver({32, 40, 10.0, 8.0, 100.0, 0.01});
   solver.advance(20);
