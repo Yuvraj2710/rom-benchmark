@@ -29,6 +29,7 @@ Errors are medians over 64 test runs, for the FNO averaged over five training se
 - **DMD** can only continue a run that it has already seen. It is good for short forecasts and fails when the later flow contains new shapes.
 - **The FNO needs far more data than POD-Galerkin.** Its typical error falls by about a factor of ten from 32 to 256 training runs, while that of POD-Galerkin does not fall ([training size](docs/training_size.md)).
 - **A search for a better FNO gave no clear gain.** Conserving the mean, an energy term, several saved times per call and training on rollouts were tried by rules fixed in advance. The chosen version was tested once on new runs, and most errors showed no clear difference ([search](docs/improved_fno.md)).
+- **Separate POD bases for smooth and steep fields lower the typical error of POD-Galerkin by a factor of about 27 for unseen fields and viscosities.** They hardly help below the training range or in the worst runs. Plain Fourier modes of the same rank do better without training data, and the solver with 192 points keeps the lower relative L2 error on every task ([separate bases](docs/local_bases.md)).
 - **Lower viscosity is much harder than later time** for POD-Galerkin and the FNO.
 
 [Why the worst runs fail](docs/failures.md) tests an explanation for each method and lists the ones that were rejected.
@@ -87,9 +88,11 @@ run scripts/study_training_size.py  # hours, even on a GPU
 run scripts/search_fno.py     # hours, even on a GPU
 run scripts/train_improved_fno.py   # hours, even on a GPU
 run scripts/evaluate_improved_fno.py  # refuses to replace existing results
+run scripts/search_local_bases.py
+run scripts/evaluate_local_bases.py  # refuses to replace existing results
 ```
 
-The cost measurement is `scripts/measure_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs it on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
+The cost measurements are `scripts/measure_cost.py` and `scripts/measure_local_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs them on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
 
 ## Layout
 

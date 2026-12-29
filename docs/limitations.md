@@ -48,8 +48,9 @@ Only viscosities below the training range were tested, down to half its lower en
 
 ## The methods
 
-- **Few versions of each method were tested.** Not tested are, among others, POD-Galerkin with shifted or local bases, parametric DMD, and an FNO with the equation in its loss. A negative result for one version is not a negative result for the family.
+- **Few versions of each method were tested.** Not tested are, among others, POD-Galerkin with shifted bases, parametric DMD, and an FNO with the equation in its loss. A negative result for one version is not a negative result for the family.
 - **Changes to the FNO were tried only around one network.** Conserving the mean, an energy term, several saved times per call and training on rollouts gave no clear overall gain ([improved_fno.md](improved_fno.md)). Width, depth and learning rate stayed fixed, and each configuration was trained once.
+- **Separate POD bases were tried in one form,** with groups by steepness. They helped the typical run inside the training range only ([local_bases.md](local_bases.md)).
 - **The size of the training set was varied only downwards,** from 256 to 32 runs and inside the training range ([training_size.md](training_size.md)). The error of the FNO was still falling at 256 runs, so more data could help it. All other results use 256 runs.
 - **The search was small.** Twenty configurations per method find a good one, not the best one. An equal number of configurations is also not equal effort, since one FNO training costs far more than one POD rank ([tuning.md](tuning.md)).
 - **The rank of POD-Galerkin was capped at 81** for reasons of cost. A higher rank is more accurate and slower.
