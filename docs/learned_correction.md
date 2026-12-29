@@ -17,8 +17,8 @@ The step size, the number of steps and the loss below were also set in these che
 ## The model
 
 - **High wavenumbers.** The field without its mean is multiplied by two learned filters. The product of the two results on a grid of 128 points, multiplied by a third filter, gives wavenumbers 32 to 62.
-- **Effect on the solver.** These wavenumbers and the kept ones give the part of the nonlinear term that the coarse grid misses. It is computed exactly, multiplied by the time step and a fourth learned filter, and added to the state once per step. Output is taken after half of this addition, which makes the splitting symmetric.
-- **What holds exactly.** A shift of the field shifts the prediction, and the mean is conserved.
+- **Effect on the solver.** These wavenumbers and the kept ones give the part of the nonlinear term that the coarse grid misses. It is computed on the same grid, multiplied by the time step and a fourth learned filter, and added to the state once per step. Output is taken after half of this addition, which makes the splitting symmetric.
+- **What holds by construction.** The mean is conserved. A shift of the field shifts the prediction, exactly for multiples of the spacing of the 128 points. For other shifts there is a small aliasing error from the square of the added wavenumbers. A grid of 160 points would remove it, but gave the same errors to two digits in the checks above.
 - **Viscosity.** Either the filters depend on it through a small network, evaluated once per run, or the field is divided by it. The second choice follows from the equation, because the field divided by the viscosity obeys an equation without parameters. The fourth filter always depends on the viscosity.
 
 ## Limit on the work
