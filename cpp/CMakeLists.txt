@@ -34,6 +34,9 @@ target_link_libraries(local_solve PRIVATE rom)
 add_executable(corrected_solve apps/corrected_solve.cpp)
 target_link_libraries(corrected_solve PRIVATE rom)
 
+add_executable(cylinder_solve apps/cylinder_solve.cpp)
+target_link_libraries(cylinder_solve PRIVATE rom)
+
 add_executable(time_corrected apps/time_corrected.cpp)
 target_link_libraries(time_corrected PRIVATE rom)
 
