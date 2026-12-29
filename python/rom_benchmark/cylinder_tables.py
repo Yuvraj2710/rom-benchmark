@@ -1,6 +1,8 @@
 """Tables of the pages about the cylinder flow."""
 
+from rom_benchmark.cylinder_coarse import work
 from rom_benchmark.cylinder_data import SPLITS
+from rom_benchmark.cylinder_evaluation import TEST_SPLITS
 from rom_benchmark.results import REPO, read_results
 from rom_benchmark.tables import replace_block
 
@@ -48,3 +50,50 @@ def datasets_page(text):
     """The page docs/cylinder_datasets.md with its tables filled in."""
     text = replace_block(text, "resolution", resolution_table())
     return replace_block(text, "splits", splits_table())
+
+
+def coarse_entries():
+    """Every configuration of both studies, the least work first."""
+    entries = [e for name in ("cylinder_coarse", "cylinder_coarse_finer") for e in _data(name)["entries"]]
+    return sorted(entries, key=lambda e: work(e["config"]))
+
+
+def front(entries):
+    """Entries with a better score than all with less work."""
+    kept, best = [], float("inf")
+    for entry in entries:
+        if entry["score"] is not None and entry["score"] < best:
+            kept.append(entry)
+            best = entry["score"]
+    return kept
+
+
+def error_cell(summary, form=".3f"):
+    """Median and maximum over the runs, and the broken runs if there are any."""
+    text = " / ".join("infinite" if summary[k] is None else f"{summary[k]:{form}}" for k in ("median", "max"))
+    return f"{text} ({summary['broken']} broken)" if summary["broken"] else text
+
+
+def coarse_table():
+    rows = []
+    for entry in front(coarse_entries()):
+        c = entry["config"]
+        cells = [error_cell(entry["splits"][n][w]) for n in TEST_SPLITS for w in ("early", "late")]
+        rows.append([c["rings"], c["angles"], c["steps_per_save"], f"{entry['score']:.3f}", *cells])
+    header = [
+        "Rings", "Angles", "Steps per saved time", "Score", "Interpolation, [0, T]",
+        "Interpolation, (T, 2T]", "Extrapolation, [0, T]", "Extrapolation, (T, 2T]",
+    ]  # fmt: skip
+    return _rows(header, rows)
+
+
+def coarse_counts():
+    entries = coarse_entries()
+    failed = sum(e["score"] is None for e in entries)
+    return f"Of {len(entries)} configurations, {failed} failed on the validation split."
+
+
+def coarse_page(text):
+    """The page docs/cylinder_coarse.md with its table filled in."""
+    text = replace_block(text, "counts", coarse_counts())
+    return replace_block(text, "front", coarse_table())

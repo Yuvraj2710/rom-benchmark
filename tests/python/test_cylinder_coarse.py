@@ -6,6 +6,7 @@ from rom_benchmark.cylinder import Grid, disturbance, solve
 from rom_benchmark.cylinder_coarse import MORE, configurations, predictor, work
 from rom_benchmark.cylinder_data import SAVE_EVERY, STORED
 from rom_benchmark.cylinder_fields import move, to_modes
+from rom_benchmark.cylinder_tables import error_cell, front
 
 
 def config(rings, angles, steps):
@@ -55,3 +56,13 @@ def test_the_study_covers_all_configurations(monkeypatch):
     entries = cylinder_coarse.coarse_study(configurations())["entries"]
     assert [e["config"] for e in entries] == configurations()
     assert all(e["splits"] == {} for e in entries)
+
+
+def test_the_front_keeps_what_no_cheaper_setting_beats():
+    entries = [{"score": s} for s in (None, 0.9, 1.0, 0.5, None, 0.5, 0.1)]
+    assert [e["score"] for e in front(entries)] == [0.9, 0.5, 0.1]
+
+
+def test_error_cells_show_broken_runs():
+    assert error_cell({"median": 0.1, "max": 0.25, "broken": 0}) == "0.100 / 0.250"
+    assert error_cell({"median": 0.1, "max": None, "broken": 2}) == "0.100 / infinite (2 broken)"
