@@ -11,13 +11,15 @@ from rom_benchmark.cylinder_evaluation import LAST, TEST_SPLITS, evaluate, score
 from rom_benchmark.cylinder_fields import move, to_modes
 from rom_benchmark.cylinder_fno import GRID, Config, Stepper, coarsen, predict, train
 from rom_benchmark.datasets import checksum
-from rom_benchmark.results import provenance, read_results, write_results
+from rom_benchmark.results import REPO, provenance, read_results, write_results
 from rom_benchmark.training import default_device
 from rom_benchmark.tuning import BUDGET
 
 FOLDER = DATA / "cylinder_fno"
 SEEDS = range(2042, 2047)  # not used by any other training
 BASE = Config(width=24, modes=16, radial_modes=16, layers=4, rate=2e-3, epochs=8, saves_per_call=5)
+# Trainings of a first search, stopped because its networks blew up.
+STOPPED = REPO / "results/cylinder_fno_stopped.json"
 # One setting after the other. Each keeps the best value found, with all others as they are then.
 STAGES = (
     ("rate", (1e-3, 4e-3)),
