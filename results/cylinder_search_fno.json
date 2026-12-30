@@ -1,0 +1,744 @@
+{
+  "data": {
+    "budget": 20,
+    "chosen": {
+      "calls_per_example": 4,
+      "epochs": 32,
+      "layers": 5,
+      "modes": 16,
+      "radial_modes": 32,
+      "rate": 0.004,
+      "saves_per_call": 10,
+      "width": 40
+    },
+    "stopped": [
+      {
+        "git": {
+          "dirty": false,
+          "tree": "99b6ca03f10b5ed8cd563e1e65caf28bbe6bb36f"
+        },
+        "score": 3485886569.2709236,
+        "sha256": "ea0bc6e485c5adc0d1f0a16d485a608ec24fef718e681df3f72b6179ca379184",
+        "training": {
+          "config": {
+            "calls_per_example": 1,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.002,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.33701881766319275,
+            0.17469824850559235,
+            0.13091063499450684,
+            0.10911533236503601,
+            0.09059597551822662,
+            0.07477690279483795,
+            0.06964992731809616,
+            0.06798234581947327
+          ],
+          "optimizer_steps": 3872,
+          "parameters": 2289557,
+          "seconds": 300.22553916601464,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "99b6ca03f10b5ed8cd563e1e65caf28bbe6bb36f"
+        },
+        "score": 211995.38674809568,
+        "sha256": "388033be89876576676830856243c5b15e3b0818f2b4477ed2dbb169b7fd2050",
+        "training": {
+          "config": {
+            "calls_per_example": 1,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.001,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.38276228308677673,
+            0.1833873689174652,
+            0.14264154434204102,
+            0.12083425372838974,
+            0.1041768416762352,
+            0.09497544914484024,
+            0.09065811336040497,
+            0.0891646221280098
+          ],
+          "optimizer_steps": 3872,
+          "parameters": 2289557,
+          "seconds": 301.2462282909837,
+          "seed": 2026
+        }
+      }
+    ],
+    "trials": [
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.41302167892114994,
+        "sha256": "422d986b03c83e5114b37f5befe9f80112c76d9660ef66085872e764bceb88d1",
+        "training": {
+          "config": {
+            "calls_per_example": 2,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.002,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.8995360732078552,
+            0.37519532442092896,
+            0.30193865299224854,
+            0.24985472857952118,
+            0.2046229988336563,
+            0.184447780251503,
+            0.1742725670337677,
+            0.17138519883155823
+          ],
+          "optimizer_steps": 3712,
+          "parameters": 2289557,
+          "seconds": 562.8787923329801,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.6123455887883523,
+        "sha256": "3b16119f09c4337320eafa133bfe0f49e6e4b3d3148d6fb3299b7cf8245df247",
+        "training": {
+          "config": {
+            "calls_per_example": 2,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.001,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.040095329284668,
+            0.4392959773540497,
+            0.35090693831443787,
+            0.29129117727279663,
+            0.25709250569343567,
+            0.23907972872257233,
+            0.23021313548088074,
+            0.22729343175888062
+          ],
+          "optimizer_steps": 3712,
+          "parameters": 2289557,
+          "seconds": 567.1437807500188,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.3832925397950352,
+        "sha256": "99d34dcb9583a78401897c36068859f3f82314d2b89646dcef2f2e4f785e63be",
+        "training": {
+          "config": {
+            "calls_per_example": 2,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.7952905297279358,
+            0.35218310356140137,
+            0.27636653184890747,
+            0.218770831823349,
+            0.1727595180273056,
+            0.14680784940719604,
+            0.13204294443130493,
+            0.12897989153862
+          ],
+          "optimizer_steps": 3712,
+          "parameters": 2289557,
+          "seconds": 593.6659805829695,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.3680654966039783,
+        "sha256": "6df8cee8b3e3099632030db37585ff4fe5fa299025f675410e822cfdacc87c69",
+        "training": {
+          "config": {
+            "calls_per_example": 3,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.9309206008911133,
+            0.4123043715953827,
+            0.308328777551651,
+            0.2469874769449234,
+            0.20068582892417908,
+            0.15908440947532654,
+            0.14715328812599182,
+            0.1438213437795639
+          ],
+          "optimizer_steps": 3552,
+          "parameters": 2289557,
+          "seconds": 876.8378624169854,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.35030770713846815,
+        "sha256": "bc133da5557bb6cf293813102b14b7e605356767005bd77f1a90665451e5bfbc",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 5,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.0770639181137085,
+            0.45622923970222473,
+            0.350572794675827,
+            0.28681856393814087,
+            0.20638447999954224,
+            0.1765364557504654,
+            0.16249974071979523,
+            0.15897463262081146
+          ],
+          "optimizer_steps": 3392,
+          "parameters": 2289557,
+          "seconds": 1049.4492601660313,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.3971532268865593,
+        "sha256": "4459ea603e80d7d0f73b4575ba20fcb6888f97d0f0c04cd18a26f525a0901243",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 2,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            0.7280081510543823,
+            0.2974945902824402,
+            0.21359790861606598,
+            0.1665525883436203,
+            0.13212677836418152,
+            0.10626915842294693,
+            0.09689109772443771,
+            0.09401678293943405
+          ],
+          "optimizer_steps": 3776,
+          "parameters": 2289410,
+          "seconds": 1112.5514589169761,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.15777309338292256,
+        "sha256": "50dc04f8c3b9ea60b11dc8dd95af0f404f94acfc9cb5053c23f3d42514540164",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 24
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.1894546747207642,
+            0.5977707505226135,
+            0.4490760862827301,
+            0.3339736759662628,
+            0.3089470863342285,
+            0.26098886132240295,
+            0.23750680685043335,
+            0.23365578055381775
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 2289802,
+          "seconds": 868.4121377079864,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.1856794926525801,
+        "sha256": "895874c05b2d9a511e005f4c9dc3afa50ded49c95e47d9797caef58467557537",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 16
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.1850882768630981,
+            0.6196862459182739,
+            0.478793740272522,
+            0.4142255187034607,
+            0.3482408821582794,
+            0.3204360604286194,
+            0.3086969554424286,
+            0.3046855926513672
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 1017866,
+          "seconds": 640.2673494170303,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.10815769872833686,
+        "sha256": "4de3d76382835af04b329c2564cf0d84c837946d6fe6bdc2fcd571179cb840bc",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.2387440204620361,
+            0.5245348215103149,
+            0.42517024278640747,
+            0.32940056920051575,
+            0.2495098114013672,
+            0.18384625017642975,
+            0.16384758055210114,
+            0.15964558720588684
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 6359690,
+          "seconds": 1360.146737333038,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.10931287791898084,
+        "sha256": "a193333867aa0a079f9e4087307e6fac5ea6c0b916556fdea478c3db3faccfa2",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 12,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.185697317123413,
+            0.5613647103309631,
+            0.4201414883136749,
+            0.3478294312953949,
+            0.25643929839134216,
+            0.2173306941986084,
+            0.186750590801239,
+            0.18239179253578186
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 4772490,
+          "seconds": 1329.5214929590002,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.10943560412296251,
+        "sha256": "9fcf1dc017aff20eedfadcf8575fd2a3538f37b3ebb0c604defde5e481c0e1e3",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 24,
+            "radial_modes": 16,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.161805510520935,
+            0.5180062055587769,
+            0.3664781153202057,
+            0.2928484082221985,
+            0.22443002462387085,
+            0.17684414982795715,
+            0.14414121210575104,
+            0.14028102159500122
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 9534090,
+          "seconds": 1427.5995065840543,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.14877888588197036,
+        "sha256": "77c5a1331efa53cadfaaa442b42ed59cf487a73d07367dbce56fee82e0bf79a8",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 10,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.4318530559539795,
+            0.6406115889549255,
+            0.501274049282074,
+            0.38113611936569214,
+            0.2965376377105713,
+            0.24637417495250702,
+            0.22573471069335938,
+            0.2208159863948822
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 3902090,
+          "seconds": 1401.9289115839638,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.10182370853614936,
+        "sha256": "027d496020f18357b7773afb37f6adb9748edbfd0807f73345a0d3c96b116537",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 4,
+            "modes": 16,
+            "radial_modes": 32,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.17194664478302,
+            0.46375828981399536,
+            0.3523479402065277,
+            0.2538217604160309,
+            0.21193337440490723,
+            0.16162875294685364,
+            0.1345686912536621,
+            0.13083870708942413
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 12913290,
+          "seconds": 1658.5371547910036,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.1501592102029955,
+        "sha256": "4a57c2df3ccb0ce7c1912caa220292ac199d5d3bfbaecd4282e51731a3cf90d6",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 3,
+            "modes": 16,
+            "radial_modes": 32,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.0659921169281006,
+            0.48205527663230896,
+            0.35493579506874084,
+            0.2726789712905884,
+            0.223325714468956,
+            0.16420412063598633,
+            0.14728577435016632,
+            0.14378657937049866
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 9686050,
+          "seconds": 1312.374936999986,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.09639807499858215,
+        "sha256": "b850d4f0fee8ff18eae7a859d494a13fd37ff482db7a4abbd3ad0f0257b9da82",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 8,
+            "layers": 5,
+            "modes": 16,
+            "radial_modes": 32,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.0792444944381714,
+            0.48351722955703735,
+            0.3453010618686676,
+            0.2593494653701782,
+            0.2070281207561493,
+            0.15720272064208984,
+            0.13005416095256805,
+            0.12585298717021942
+          ],
+          "optimizer_steps": 2752,
+          "parameters": 16140530,
+          "seconds": 1949.337524958013,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.03607899007711894,
+        "sha256": "0fca6afbd8eb8166c080334de1e37ed0df9bd7dc108577114446b1029bd2215d",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 16,
+            "layers": 5,
+            "modes": 16,
+            "radial_modes": 32,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.0668479204177856,
+            0.47787559032440186,
+            0.35245388746261597,
+            0.3226162791252136,
+            0.3024395704269409,
+            0.22128042578697205,
+            0.2329641580581665,
+            0.16912516951560974,
+            0.16247452795505524,
+            0.1441558599472046,
+            0.12077931314706802,
+            0.10012289881706238,
+            0.09200327098369598,
+            0.08768343180418015,
+            0.08601408451795578,
+            0.08543327450752258
+          ],
+          "optimizer_steps": 5504,
+          "parameters": 16140530,
+          "seconds": 3852.1180425829953,
+          "seed": 2026
+        }
+      },
+      {
+        "git": {
+          "dirty": false,
+          "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+        },
+        "score": 0.027955776817871175,
+        "sha256": "12536959a347037d26e37fa219a403191dcc76f8260927a0cf0583f1cbfd9c5f",
+        "training": {
+          "config": {
+            "calls_per_example": 4,
+            "epochs": 32,
+            "layers": 5,
+            "modes": 16,
+            "radial_modes": 32,
+            "rate": 0.004,
+            "saves_per_call": 10,
+            "width": 40
+          },
+          "device": "mps",
+          "loss_per_epoch": [
+            1.0534061193466187,
+            0.4672948122024536,
+            0.3753640949726105,
+            0.31648945808410645,
+            0.3234701454639435,
+            0.27675971388816833,
+            0.24922674894332886,
+            0.2214786857366562,
+            0.236932173371315,
+            0.22458411753177643,
+            0.1957457810640335,
+            0.1746569126844406,
+            0.18472708761692047,
+            0.1565430909395218,
+            0.15112139284610748,
+            0.1465206742286682,
+            0.14137496054172516,
+            0.11981113255023956,
+            0.10733389109373093,
+            0.11230253428220749,
+            0.10203509777784348,
+            0.09220758080482483,
+            0.0778946727514267,
+            0.07296089828014374,
+            0.06832180917263031,
+            0.06602104008197784,
+            0.06395883858203888,
+            0.06250718981027603,
+            0.06174156814813614,
+            0.061228785663843155,
+            0.060940492898225784,
+            0.0608166940510273
+          ],
+          "optimizer_steps": 11008,
+          "parameters": 16140530,
+          "seconds": 7786.777883249975,
+          "seed": 2026
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "cpp": {
+      "build_type": "Release",
+      "compiler": "AppleClang 21.0.0.21000503",
+      "eigen": "5.0.1",
+      "flags": "-O3 -DNDEBUG -ffp-contract=off"
+    },
+    "git": {
+      "dirty": false,
+      "tree": "4b0333838c79f2d34ef8dc34c009e65f4816b7df"
+    },
+    "hardware": {
+      "cpu": "Apple M3",
+      "logical_cores": 8,
+      "machine": "arm64",
+      "memory_bytes": 17179869184,
+      "system": "Darwin 27.3.0"
+    },
+    "libraries": {
+      "numpy": "2.5.5",
+      "pydmd": "2025.8.1",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "torch": "2.16.0"
+    },
+    "python": "3.12.6",
+    "seed": 2026
+  }
+}
