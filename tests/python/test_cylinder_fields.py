@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from rom_benchmark.cylinder import Grid, disturbance, solve
-from rom_benchmark.cylinder_fields import Flow, move, to_fields, to_modes
+from rom_benchmark.cylinder_fields import Flow, move, to_fields, to_modes, wall_forces
 
 GRID = Grid(64, 80, 20.0, 15.0)
 
@@ -69,3 +69,12 @@ def test_fields_move_between_grids(run):
     assert np.allclose(to_fields(to_modes(there[::2]), 64), smooth, atol=1e-10)
     with pytest.raises(ValueError, match="domains"):
         move(smooth, GRID, Grid(64, 80, 30.0, 20.0))
+
+
+def test_pressure_and_friction_add_up_to_the_force(run):
+    modes = to_modes(run.fields[1:])
+    pressure, friction = wall_forces(modes, 100, Flow(GRID).spacing)
+    drag, lift = Flow(GRID).forces(modes, 100)
+    assert np.allclose((pressure + friction).imag, drag) and np.allclose((pressure + friction).real, lift)
+    # At this Reynolds number most of the drag comes from the pressure, and both parts pull downstream.
+    assert np.all(pressure.imag > friction.imag) and np.all(friction.imag > 0)
