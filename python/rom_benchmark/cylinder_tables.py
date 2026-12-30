@@ -1,5 +1,7 @@
 """Tables of the pages about the cylinder flow."""
 
+import numpy as np
+
 from rom_benchmark.cylinder_coarse import work
 from rom_benchmark.cylinder_data import SPLITS
 from rom_benchmark.cylinder_evaluation import TEST_SPLITS
@@ -141,3 +143,80 @@ def linear_page(text):
     text = replace_block(text, "pod tuning", tuning_table(tuned["pod_galerkin"], "rank", "damping"))
     text = replace_block(text, "dmd tuning", tuning_table(tuned["dmd"], "rank", "start"))
     return replace_block(text, "errors", linear_table())
+
+
+SEARCHED = {
+    "rate": "Learning rate", "calls_per_example": "Calls per example",
+    "saves_per_call": "Saved times per call", "width": "Width", "modes": "Modes, angle",
+    "radial_modes": "Modes, radius", "layers": "Layers", "epochs": "Epochs",
+}  # fmt: skip
+
+
+def search_table():
+    """Every training of the search, in its order."""
+    rows = []
+    for i, trial in enumerate(_data("cylinder_search_fno")["trials"], start=1):
+        training = trial["training"]
+        score = "failed" if trial["score"] is None else f"{trial['score']:.3f}"
+        settings = [f"{training['config'][key]:g}" for key in SEARCHED]
+        size = f"{training['parameters'] / 1e6:.1f}"
+        rows.append([i, *settings, size, score, f"{training['seconds'] / 60:.0f}"])
+    return _rows(["", *SEARCHED.values(), "Million parameters", "Score", "Minutes"], rows)
+
+
+def seeds_cell(summaries):
+    """Mean and standard deviation over seeds of the median, and the worst run of all."""
+    medians, largest = ([s[key] for s in summaries] for key in ("median", "max"))
+    broken = sum(s["broken"] for s in summaries)
+    typical = (
+        "infinite" if None in medians else f"{np.mean(medians):.2g} ± {np.std(medians, ddof=1):.1g}"
+    )
+    text = f"{typical} / " + ("infinite" if None in largest else f"{max(largest):.2g}")
+    return f"{text} ({broken} broken)" if broken else text
+
+
+def fno_table():
+    fno, linear = (_data(f"cylinder_evaluation_{name}")["splits"] for name in ("fno", "linear"))
+    rows = []
+    for split in TEST_SPLITS:
+        seeds = [seed["errors"] for seed in fno[split]["seeds"]]
+        name = SPLIT_NAMES[split]
+        rows.append([name, "FNO", *(seeds_cell([seed[key] for seed in seeds]) for key in ERRORS)])
+        rows.append([name, "Exact fields on its grid", *error_row(fno[split]["grid"]["errors"])])
+        rows.append([name, "POD-Galerkin", *error_row(linear[split]["pod_galerkin"]["errors"])])
+    return _rows(["Reynolds number", "Method", *ERRORS.values()], rows)
+
+
+def lift_table():
+    """Every third validation run, with the mean and the range over the networks."""
+    rows = []
+    for run in _data("cylinder_fno_lift")["runs"][::3]:
+        cells = []
+        for part in ("lift", "pressure", "friction"):
+            found = [seed[part] for seed in run["fno"]]
+            cells += [f"{run['true'][part]:.3f}", f"{np.mean(found):.3f} ({min(found):.3f} to {max(found):.3f})"]
+        rows.append([f"{run['reynolds']:g}", *cells])
+    header = ["Re", "Lift", "FNO", "From pressure", "FNO", "From friction", "FNO"]
+    return _rows(header, rows)
+
+
+def fno_chosen():
+    record = read_results(REPO / "results/cylinder_training_fno.json")
+    runs, cpu = record["data"]["runs"], record["provenance"]["hardware"]["cpu"]
+    config = runs[0]["training"]["config"]
+    hours = np.mean([run["training"]["seconds"] for run in runs]) / 3600
+    scores = [run["score"] for run in runs]
+    settings = ", ".join(f"{label.lower()} {config[key]:g}" for key, label in SEARCHED.items())
+    return (
+        f"Chosen: {settings}. Each final training took {hours:.1f} hours on average, on the GPU of "
+        f"an {cpu} that was also used by other programs. The validation scores of the five seeds are "
+        f"{min(scores):.3f} to {max(scores):.3f}."
+    )
+
+
+def fno_page(text):
+    """The page docs/cylinder_fno.md with its tables filled in."""
+    blocks = {"search": search_table, "chosen": fno_chosen, "errors": fno_table, "lift": lift_table}
+    for name, content in blocks.items():
+        text = replace_block(text, name, content())
+    return text
