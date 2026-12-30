@@ -64,6 +64,17 @@ def apply(matrices, modes):
     return np.moveaxis(result, (0, 1), (-1, -2))
 
 
+def wall_forces(modes, reynolds, spacing):
+    """Parts of the force from pressure and from friction, lift + i drag each.
+
+    The pressure along the wall follows from the derivative of the vorticity there.
+    """
+    first = modes[..., :5, 1]
+    number = np.reshape(reynolds, np.shape(reynolds) + (1,) * (first.ndim - 1 - np.ndim(reynolds)))
+    scale = -4 * np.pi * WALL / number
+    return scale * (first @ FIRST) / spacing, -scale * first[..., 0]
+
+
 class Flow:
     """Linear maps from the vorticity of one grid to its streamfunction and velocity."""
 
@@ -144,7 +155,5 @@ class Flow:
 
     def forces(self, modes, reynolds):
         """Drag and lift coefficients. The Reynolds number has the shape of the runs."""
-        first = modes[..., :5, 1]
-        total = 2 * np.pi * WALL * (first @ FIRST / self.spacing - first[..., 0])
-        total = total / np.reshape(reynolds, np.shape(reynolds) + (1,) * (total.ndim - np.ndim(reynolds)))
-        return -2 * total.imag, -2 * total.real
+        total = sum(wall_forces(modes, reynolds, self.spacing))
+        return total.imag, total.real
