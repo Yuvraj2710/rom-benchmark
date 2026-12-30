@@ -71,6 +71,7 @@ PAGES = {
     "docs/cylinder_datasets.md": cylinder_tables.datasets_page,
     "docs/cylinder_coarse.md": cylinder_tables.coarse_page,
     "docs/cylinder_linear.md": cylinder_tables.linear_page,
+    "docs/cylinder_fno.md": cylinder_tables.fno_page,
 }
 
 

@@ -12,6 +12,7 @@ from rom_benchmark.cylinder_fno import (  # noqa: E402
     GRID, Config, SpectralConv, Stepper, VelocityNorm, loss_of, predict, train,
 )  # fmt: skip
 from rom_benchmark.cylinder_fno_search import BASE, STAGES, load, save, search  # noqa: E402
+from rom_benchmark.cylinder_tables import seeds_cell  # noqa: E402
 from rom_benchmark.results import read_results  # noqa: E402
 
 SMALL = Config(width=4, modes=4, radial_modes=3, layers=2, rate=1e-3, epochs=1, saves_per_call=2)
@@ -98,3 +99,10 @@ def test_the_loss_sees_small_structures_that_the_velocity_hides(fields):
     assert velocity[1] < 0.1 * velocity[0]
     # The vorticity of both is equally large, a sine with a mean square of one half.
     assert np.allclose(np.subtract(total, velocity), 0.5**0.5, rtol=1e-4)
+
+
+def test_a_cell_over_seeds_keeps_failures_visible():
+    good = {"median": 0.1, "max": 0.4, "broken": 0}
+    assert seeds_cell([good, {**good, "median": 0.3, "max": 0.5}]) == "0.2 ± 0.1 / 0.5"
+    broken = {"median": None, "max": None, "broken": 20}
+    assert seeds_cell([good, broken]) == "infinite / infinite (20 broken)"
