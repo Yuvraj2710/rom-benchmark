@@ -7,7 +7,7 @@ on:
       script:
         description: What to measure
         type: choice
-        options: [measure_cost, measure_local_cost, measure_correction_cost]
+        options: [measure_cost, measure_local_cost, measure_correction_cost, measure_cylinder_cost]
         default: measure_cost
 
 permissions:
@@ -28,7 +28,9 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Build C++
         run: cmake -S cpp -B build && cmake --build build --parallel 4
+      # The cylinder flow needs no data, because its models are stand-ins of equal size.
       - name: Generate the datasets
+        if: inputs.script != 'measure_cylinder_cost'
         run: uv run --locked python scripts/generate_data.py
       - name: Wait until the load of the earlier steps has faded
         run: |
@@ -42,5 +44,5 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: cost-${{ matrix.copy }}
-          path: results/cost_l*.json
+          path: results/cost_*.json
           if-no-files-found: error

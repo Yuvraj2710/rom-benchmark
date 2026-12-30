@@ -8,7 +8,7 @@ from rom_benchmark.cylinder_data import SAVE_EVERY, SAVES, load_split
 from rom_benchmark.cylinder_dmd import forecast
 from rom_benchmark.cylinder_evaluation import FLOW, LAST, TEST_SPLITS, evaluate, score, score_forecast
 from rom_benchmark.cylinder_fields import to_modes
-from rom_benchmark.cylinder_galerkin import assemble, pod, project, solve_reduced
+from rom_benchmark.cylinder_galerkin import assemble, energy_coordinates, pod, project, solve_reduced
 from rom_benchmark.tuning import Search
 
 POD_RANKS = (20, 40, 60, 80, 120)
@@ -45,16 +45,18 @@ class PodGalerkin:
         return self._models[rank]
 
     def predictor(self, config, saves=SAVES, steps=STEPS_PER_SAVE):
-        basis, model = self.model(config["rank"])
+        return galerkin_predictor(*self.model(config["rank"]), config["damping"], saves, steps)
 
-        def predict(field, reynolds):
-            start = project(FLOW, basis, to_modes(field))
-            states = solve_reduced(
-                model, start, reynolds, config["damping"], SAVE_EVERY / steps, steps, saves
-            )
-            return basis.expand(states)
 
-        return predict
+def galerkin_predictor(basis, model, damping, saves, steps):
+    """Modes at all saved times from a start field and a Reynolds number."""
+    axes = energy_coordinates(FLOW, basis.modes).T  # part of the model, so computed once
+
+    def predict(field, reynolds):
+        start = energy_coordinates(FLOW, to_modes(field) - basis.mean) @ axes
+        return basis.expand(solve_reduced(model, start, reynolds, damping, SAVE_EVERY / steps, steps, saves))
+
+    return predict
 
 
 def dmd_predictor(config, end):
