@@ -3,11 +3,12 @@
 [![CI](https://github.com/Yuvraj2710/rom-benchmark/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yuvraj2710/rom-benchmark/actions/workflows/ci.yml?query=branch%3Amain)
 [![Coverage](https://codecov.io/gh/Yuvraj2710/rom-benchmark/branch/main/graph/badge.svg)](https://codecov.io/gh/Yuvraj2710/rom-benchmark)
 
-When is a surrogate model worth using instead of the solver it was trained on? This benchmark compares POD-Galerkin, dynamic mode decomposition (DMD) and the Fourier neural operator (FNO) on the one-dimensional viscous Burgers equation, for accuracy, cost and failure outside the training range.
+When is a surrogate model worth using instead of the solver it was trained on? This benchmark compares POD-Galerkin, dynamic mode decomposition (DMD) and the Fourier neural operator (FNO) on two problems, for accuracy, cost and failure outside the training range. The answer depends on the problem:
 
-**For this problem, none of the three is worth using.** The same solver on a coarse grid is faster than POD-Galerkin and the FNO, needs no training data, and has a lower typical error inside the training range of viscosity. With a somewhat finer grid it is more accurate than all three on every task and still faster than POD-Galerkin and the FNO.
+- **One-dimensional viscous Burgers equation: none of the three is worth using.** The same solver on a coarse grid is faster than POD-Galerkin and the FNO, needs no training data, and has a lower typical error inside the training range of viscosity. With a somewhat finer grid it is more accurate than all three on every task and still faster than POD-Galerkin and the FNO.
+- **Two-dimensional flow past a cylinder: POD-Galerkin and the FNO are worth using, but only inside the training range.** There they are at least 37 times faster than the cheapest tested solver that is as accurate. The further the Reynolds number lies above that range, the more both lose the shedding phase, and for a new run there the solver remains the only safe choice.
 
-## Results
+## Results for the Burgers equation
 
 Typical relative L2 error on unseen runs, and time for one run on one CPU thread:
 
@@ -35,19 +36,42 @@ Errors are medians over 64 test runs, for the FNO averaged over five training se
 
 [Why the worst runs fail](docs/failures.md) tests an explanation for each method and lists the ones that were rejected.
 
-A smooth, periodic, one-dimensional problem is the best case for a spectral solver. The result does not carry over to flows where one solver step is expensive. [What this benchmark does not show](docs/limitations.md) lists this and the other limits.
+A smooth, periodic, one-dimensional problem is the best case for a spectral solver, which is why a second problem was added.
 
-A second problem with a fixed geometry, the flow past a cylinder, is being added. So far it has a [verified solver](docs/cylinder_solver.md), [datasets](docs/cylinder_datasets.md) and no results.
+## Results for the flow past a cylinder
+
+Typical velocity error on unseen runs, divided by the size of the velocity fluctuations, and time for one run on one CPU thread:
+
+<!-- begin cylinder headline -->
+| Method | Re in the training range, [0, T] | Same, (T, 2T] | Re above it, [0, T] | Same, (T, 2T] | Time per run |
+|---|---|---|---|---|---|
+| POD-Galerkin | 0.021 | 0.051 | 0.13 | 1.2 | 0.56 to 1.1 s |
+| FNO | 0.03 | 0.036 | 0.17 | 0.56 | 0.6 to 1 s |
+| DMD | not possible | 0.011 | not possible | 0.026 | needs the run up to T |
+| Coarse solver, 225 rings | 0.0079 | 0.0089 | 0.014 | 0.026 | 39 to 59 s |
+| Reference solver | reference | reference | reference | reference | 50 to 72 s |
+<!-- end cylinder headline -->
+
+The exact mean flow has an error of one, and a flow with an unrelated phase about 1.4. Errors are medians over 32 test runs, for the FNO averaged over five training seeds. Times are ranges over five machines. The coarse solver is the cheapest tested one whose validation error is no larger than those of POD-Galerkin and the FNO. The [full comparison](docs/cylinder_comparison.md) adds shedding frequency, drag, lift, worst runs and offline cost.
+
+![Error against time per run and against Reynolds number](docs/figures/cylinder_comparison.png)
+
+- **The solver is expensive here.** It must resolve a thin layer at the wall and a long wake with small time steps. Coarser grids lose the shedding phase or blow up ([coarse solvers](docs/cylinder_coarse.md)).
+- **POD-Galerkin pays off after about 70 to 90 new runs,** if its training runs are not needed for anything else. A few modes hold most of the motion ([linear methods](docs/cylinder_linear.md)).
+- **The FNO is about as good as POD-Galerkin inside the training range,** but gives lift amplitudes up to twice too large at low Reynolds numbers ([FNO](docs/cylinder_fno.md)).
+- **DMD continues a run accurately** once it has seen half of it, unless the flow is still adapting to its Reynolds number.
+
+[What this benchmark does not show](docs/limitations.md) lists the limits of both results.
 
 ## How far the numbers can be trusted
 
-- The solver is [checked](docs/solver.md) against exact solutions and conservation laws.
-- The [datasets](docs/datasets.md) are regenerated by a script and compared with recorded checksums.
+- The Burgers solver is [checked](docs/solver.md) against exact solutions and conservation laws, the [cylinder solver](docs/cylinder_solver.md) against a constructed solution and published values.
+- The datasets ([Burgers](docs/datasets.md), [cylinder](docs/cylinder_datasets.md)) are regenerated by a script and compared with recorded checksums.
 - Every method had the same [tuning budget](docs/tuning.md), on validation data only. The test sets played no part in any choice.
-- The main statements were [checked again](docs/retest.md) on new test runs, with the claims written down before the runs were made.
+- The main statements about the Burgers equation were [checked again](docs/retest.md) on new test runs, with the claims written down before the runs were made.
 - Every table and figure is generated from the files in `results/`, which record seed, source version, library versions and hardware. CI fails if a table or figure does not match them.
 
-Details are in [POD-Galerkin](docs/pod_galerkin.md), [POD](docs/pod.md), [DMD](docs/dmd.md), [FNO](docs/fno.md), their results ([linear methods](docs/linear_results.md), [FNO](docs/fno_results.md)), [metrics](docs/metrics.md) and [cost](docs/cost.md).
+Details are in [POD-Galerkin](docs/pod_galerkin.md), [POD](docs/pod.md), [DMD](docs/dmd.md), [FNO](docs/fno.md), their results ([linear methods](docs/linear_results.md), [FNO](docs/fno_results.md)), [metrics](docs/metrics.md) and [cost](docs/cost.md). The errors for the cylinder flow are defined in [their own page](docs/cylinder_metrics.md).
 
 ## Build and test
 
@@ -110,13 +134,13 @@ run scripts/evaluate_cylinder_fno.py  # refuses to replace existing results
 run scripts/study_cylinder_lift.py
 ```
 
-The cost measurements are `scripts/measure_cost.py`, `scripts/measure_local_cost.py` and `scripts/measure_correction_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs them on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
+The cost measurements are `scripts/measure_cost.py`, `scripts/measure_local_cost.py`, `scripts/measure_correction_cost.py` and `scripts/measure_cylinder_cost.py`. The published numbers come from the [cost workflow](.github/workflows/cost.yml), which runs them on five hosted machines. Training on a GPU does not give identical weights each time, so FNO results will differ slightly.
 
 ## Layout
 
 | Folder | Content |
 |---|---|
-| `cpp/` | Full-order solver, data generation, POD-Galerkin online phase, timing |
+| `cpp/` | Full-order solvers, data generation, POD-Galerkin online phase, timing |
 | `python/` | POD basis, DMD, FNO, metrics and tables |
 | `scripts/` | One script per measurement and per figure |
 | `tests/` | Catch2 and pytest tests |
