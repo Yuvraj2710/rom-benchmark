@@ -4,7 +4,7 @@ from rom_benchmark.comparison import (
     PERSISTENCE, TASKS, collect, comparison_page, typical,
 )  # fmt: skip
 from rom_benchmark.correction_tables import learned_correction_page
-from rom_benchmark import cylinder_tables
+from rom_benchmark import cylinder_comparison, cylinder_tables
 from rom_benchmark.cylinder_verification import cylinder_solver_page
 from rom_benchmark.failure_tables import failures_page
 from rom_benchmark.improved_fno import improved_fno_page
@@ -72,6 +72,7 @@ PAGES = {
     "docs/cylinder_coarse.md": cylinder_tables.coarse_page,
     "docs/cylinder_linear.md": cylinder_tables.linear_page,
     "docs/cylinder_fno.md": cylinder_tables.fno_page,
+    "docs/cylinder_comparison.md": cylinder_comparison.cylinder_comparison_page,
 }
 
 
