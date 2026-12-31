@@ -31,6 +31,8 @@ def accuracy_against_time(ax, costs):
     y = [best[r] for r in ranks]
     line(ax, x, y, 0, "POD-Galerkin")
     for r, xi, yi in zip(ranks, x, y):
+        if r == 60:
+            continue  # too close to rank 40 for a second label
         place = {"xytext": (9, -3)} if r == ranks[0] else {"xytext": (0, -15), "ha": "center"}
         ax.annotate(f"rank {r}", (xi, yi), fontsize=8, textcoords="offset points", **place)
     line(ax, [across_machines([c["fno"] for c in costs])], [scores()["FNO"]], 1, "FNO")
