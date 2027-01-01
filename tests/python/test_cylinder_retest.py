@@ -3,7 +3,11 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from rom_benchmark.cylinder_retest import ABOVE, INSIDE, claims, correlation, first_table
+from rom_benchmark.cylinder_data import NEW, NEW_MANIFEST
+from rom_benchmark.cylinder_retest import (
+    ABOVE, INSIDE, RESULTS, claims, correlation, first_table, median_range, new_table, typical,
+)  # fmt: skip
+from rom_benchmark.results import read_results
 
 
 @pytest.fixture(scope="module")
@@ -69,3 +73,40 @@ def test_a_broken_run_counts_as_the_largest_error(results):
     record = rows["DMD"][0]
     record["runs"]["late"] = [None if c == errors[-1] else float(c) for c in rows["change"]]
     assert correlation(rows, "DMD", "late", "change") == pytest.approx(1.0)
+
+
+@pytest.fixture(scope="module")
+def new():
+    return new_table(read_results(RESULTS)["data"])
+
+
+def test_the_new_results_cover_every_new_run(new):
+    assert set(read_results(NEW_MANIFEST)["data"]["splits"]) == set(NEW)
+    for rows in new.values():
+        assert len(rows["FNO"]) == 5
+        for method in ("POD-Galerkin", "FNO", "DMD", "Coarse solver", "Projection"):
+            for record in rows[method]:
+                assert {len(errors) for errors in record["runs"].values()} == {len(rows["reynolds"])} == {64}
+
+
+def test_the_statements_of_the_page_match_the_results(first, new):
+    assert failing(new) == [0]
+    before, after = (median_range(t[INSIDE]["POD-Galerkin"], "late") for t in (first, new))
+    assert after[0] < typical(first[INSIDE]["POD-Galerkin"], "late") < after[1]
+    assert before[0] < typical(new[INSIDE]["POD-Galerkin"], "late") < before[1]
+    for results in (first, new):
+        for rows in results.values():
+            galerkin, fno = (correlation(rows, m, "early", "change") for m in ("POD-Galerkin", "FNO"))
+            assert 0 < galerkin < min(fno, correlation(rows, "DMD", "late", "change"))
+    strouhal = [np.sort(np.concatenate([r["runs"]["strouhal"] for r in t[INSIDE]["FNO"]])) for t in (first, new)]
+    assert strouhal[1][-1] > 10 * strouhal[0][-1] > 10 * strouhal[1][-2]
+
+
+def test_the_range_of_a_median_is_that_of_drawn_runs():
+    same = [{"runs": {"late": [0.5] * 9}}]
+    assert median_range(same, "late") == (0.5, 0.5)
+    # The median of n normal values varies by about 1.25 / sqrt(n).
+    values = np.random.default_rng(0).normal(size=400)
+    low, high = median_range([{"runs": {"late": values}}], "late", samples=2000)
+    assert low < np.median(values) < high
+    assert high - low == pytest.approx(2 * 1.96 * 1.25 / 20, rel=0.35)
