@@ -6,7 +6,8 @@ import pytest
 from rom_benchmark import cylinder_data
 from rom_benchmark.cylinder import Grid
 from rom_benchmark.cylinder_data import (
-    DT, FIRST, GRID, SAVE_EVERY, SPLITS, STORED, T, generate_split, load_split, reynolds_numbers,
+    DT, FIRST, GRID, MANIFEST, NEW, NEW_MANIFEST, SAVE_EVERY, SPLITS, STORED, T, generate_split,
+    load_split, reynolds_numbers,
 )  # fmt: skip
 from rom_benchmark.cylinder_design import DESIGN_STREAM, initial_field
 from rom_benchmark.results import REPO, read_results
@@ -67,13 +68,14 @@ def test_recorded_differences_are_found():
 
 
 def test_a_short_run_matches_the_recorded_one():
-    recorded = read_results(cylinder_data.MANIFEST)["data"]["probe"]
+    recorded = read_results(MANIFEST)["data"]["probe"]
     assert np.max(np.abs(np.subtract(cylinder_data.probe(), recorded))) < 1e-9
 
 
-def test_recorded_datasets_are_complete_and_physical():
-    splits = read_results(cylinder_data.MANIFEST)["data"]["splits"]
-    assert set(splits) == set(FIRST)
+@pytest.mark.parametrize("manifest, names", [(MANIFEST, FIRST), (NEW_MANIFEST, NEW)])
+def test_recorded_datasets_are_complete_and_physical(manifest, names):
+    splits = read_results(manifest)["data"]["splits"]
+    assert set(splits) == set(names)
     for name, split in splits.items():
         assert split["shape"] == [SPLITS[name]["count"], 251, STORED.rings, STORED.angles]
         assert split["summary"]["largest_slip"] < 1e-12, name

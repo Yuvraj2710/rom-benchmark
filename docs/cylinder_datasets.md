@@ -53,12 +53,15 @@ The outer radius is 30 and the damping starts at 20, as on the solver page. This
 | `validation` | 16 | 60 to 140 | 0.138 to 0.180 | 1.315 to 1.385 | 0.132 to 0.459 |
 | `test_interpolation` | 32 | 60 to 140 | 0.136 to 0.181 | 1.315 to 1.389 | 0.126 to 0.463 |
 | `test_extrapolation` | 32 | 140 to 180 | 0.181 to 0.192 | 1.314 to 1.318 | 0.471 to 0.606 |
+| `new_test_interpolation` | 64 | 60 to 140 | 0.136 to 0.181 | 1.315 to 1.393 | 0.122 to 0.463 |
+| `new_test_extrapolation` | 64 | 140 to 180 | 0.181 to 0.192 | 1.314 to 1.318 | 0.468 to 0.607 |
 <!-- end splits -->
 
 The last three columns are the smallest and largest value over the runs, measured on (T, 2T].
 
-- **Reynolds numbers** are the midpoints of equal intervals, so none appears in two splits. Run i of both test splits starts from the same field, and the difference between them is due to the Reynolds number alone.
+- **Reynolds numbers** are the midpoints of equal intervals, and those of the two new splits lie a quarter into theirs. None appears in two splits. Run i of both splits of a test pair starts from the same field, and the difference between them is due to the Reynolds number alone.
 - **Extrapolation** uses starts from the training range, and Reynolds numbers above it.
+- **The new splits** were made after version 1.2.0 and used once, to check its results ([cylinder_retest.md](cylinder_retest.md)).
 - **Use.** Models are fitted to `train` on [0, T] and tuned on `validation` on [0, T]. Nothing from (T, 2T] is used for either.
 - **Stored fields.** The vorticity at every 0.4 time units over [0, 2T], on all rings and 128 angles. The solver keeps no mode above 63, so nothing is lost. Velocity, drag and lift follow from the vorticity.
 
@@ -66,8 +69,9 @@ The last three columns are the smallest and largest value over the runs, measure
 
 ```sh
 uv run --locked python scripts/generate_cylinder_data.py
+uv run --locked python scripts/generate_cylinder_data.py --new
 ```
 
-This takes about an hour on the machine that made the record, and 10 GB in `data/`. The values of the first run of each split at 2T, and those of a short run, are compared with [results/cylinder_manifest.json](../results/cylinder_manifest.json), which also holds checksums. CI repeats only the short run. At the wall, the fluid moves by less than 1e-13 of the free stream in every stored field, apart from the mean over the angle, which has no such condition of its own ([solver](cylinder_solver.md#method)).
+The first command takes about an hour on the machine that made the record, and 10 GB in `data/`. The second makes the two new splits. It took 80 minutes next to other programs and needs another 9 GB. The values of the first run of each split at 2T, and those of a short run, are compared with [results/cylinder_manifest.json](../results/cylinder_manifest.json), which also holds checksums. The new splits have their [own record](../results/cylinder_manifest_new.json). CI repeats only the short run. At the wall, the fluid moves by less than 1e-13 of the free stream in every stored field, apart from the mean over the angle, which has no such condition of its own ([solver](cylinder_solver.md#method)).
 
 The study is repeated with `scripts/study_cylinder_design.py` and `scripts/study_cylinder_rings.py`. A test compares the settings in [cylinder_data.py](../python/rom_benchmark/cylinder_data.py) with what the rules give.
