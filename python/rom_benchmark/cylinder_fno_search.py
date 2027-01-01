@@ -119,17 +119,17 @@ def train_final(config, folder=FOLDER / "final", device=None):
     return {"runs": runs}
 
 
-def final_test(runs, folder=FOLDER / "final", device=None):
+def final_test(runs, folder=FOLDER / "final", device=None, names=TEST_SPLITS):
     """Errors of every seed, and of the exact fields on the grid of the network."""
-    splits = {name: {"seeds": []} for name in TEST_SPLITS}
+    splits = {name: {"seeds": []} for name in names}
     for run in runs:
         path = folder / f"seed_{run['training']['seed']}" / "weights.pt"
         if checksum(path) != run["sha256"]:
             raise ValueError(f"{path} does not hold the recorded weights")
         predictions = predictor(load(Config(**run["training"]["config"]), path, device))
-        for name in TEST_SPLITS:
+        for name in names:
             splits[name]["seeds"].append(evaluate(name, predictions, threads=1))
-    for name in TEST_SPLITS:
+    for name in names:
         splits[name]["grid"] = evaluate(
             name, lambda run, _: to_modes(move(coarsen(run), GRID, STORED)), seen=SAVES
         )

@@ -15,6 +15,7 @@ from rom_benchmark.datasets import DATA, checksum, viscosities
 from rom_benchmark.results import REPO
 
 MANIFEST = REPO / "results/cylinder_manifest.json"
+NEW_MANIFEST = REPO / "results/cylinder_manifest_new.json"
 GRID = Grid(192, 281)
 # The solver keeps no mode above 63, so this many angles hold its fields without loss.
 STORED = Grid(128, 281)
@@ -30,11 +31,22 @@ SPLITS = {
     "validation": {"count": 16, "reynolds": TRAINED, "stream": 1},
     "test_interpolation": {"count": 32, "reynolds": TRAINED, "stream": 2},
     "test_extrapolation": {"count": 32, "reynolds": (TRAINED[1], BELOW_3D), "stream": 2},
-}
+    # Made after v1.2.0 to check its statements. Midpoints would repeat the Reynolds
+    # numbers of the training runs, so these lie a quarter into each interval.
+    "new_test_interpolation": {"count": 64, "reynolds": TRAINED, "stream": 3, "offset": 0.25},
+    "new_test_extrapolation": {
+        "count": 64, "reynolds": (TRAINED[1], BELOW_3D), "stream": 3, "offset": 0.25,
+    },
+}  # fmt: skip
+NEW = tuple(name for name in SPLITS if name.startswith("new_"))
+FIRST = tuple(name for name in SPLITS if name not in NEW)
 
 
 def reynolds_numbers(name):
-    return viscosities(SPLITS[name]["count"], SPLITS[name]["reynolds"])
+    split = SPLITS[name]
+    low, high = split["reynolds"]
+    shift = (split.get("offset", 0.5) - 0.5) * (high - low) / split["count"]
+    return viscosities(split["count"], split["reynolds"]) + shift
 
 
 def times():
@@ -94,9 +106,10 @@ def summary(vorticity, reynolds):
     return {**{key: [run[key] for run in shed] for key in keys}, "largest_slip": slip}
 
 
-def describe(folder=DATA):
+def describe(folder=DATA, names=FIRST):
     splits = {}
-    for name, split in SPLITS.items():
+    for name in names:
+        split = SPLITS[name]
         vorticity, reynolds = load_split(name, folder)
         splits[name] = {
             **split,
