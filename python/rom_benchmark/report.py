@@ -50,7 +50,8 @@ def headline_table():
 
 def readme(text):
     text = replace_block(text, "headline", headline_table())
-    return replace_block(text, "cylinder headline", cylinder_comparison.headline_table())
+    text = replace_block(text, "cylinder headline", cylinder_comparison.headline_table())
+    return replace_block(text, "cylinder retest", cylinder_retest.headline())
 
 
 PAGES = {
