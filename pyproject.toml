@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rom-benchmark"
-version = "1.1.0"
+version = "1.2.0"
 description = "Accuracy, cost and extrapolation failures of POD-Galerkin, DMD and FNO surrogates for fluid-type PDEs"
 readme = "README.md"
 license = "MIT"
