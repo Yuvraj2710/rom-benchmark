@@ -17,19 +17,19 @@ These rules and the claims below were written down before the new runs were gene
 <!-- begin claims -->
 | Claim | First test runs | New test runs |
 |---|---|---|
-| Inside the training range, the typical velocity errors of POD-Galerkin and the FNO are at most 5 percent of the fluctuations, rounded to whole percent | holds | not measured yet |
-| The matched solver has a lower median and maximum than POD-Galerkin and the FNO, for every error, inside and above the range | holds | not measured yet |
-| Inside the range, POD-Galerkin has the lower typical velocity error up to T and the FNO after it | holds | not measured yet |
-| Inside the range, POD-Galerkin has the lower typical errors of mean drag and lift | holds | not measured yet |
-| Above the range on (T, 2T], the typical velocity errors of both are more than ten times those inside | holds | not measured yet |
-| Above the range on (T, 2T], POD-Galerkin is typically worse than the mean flow and the FNO is not | holds | not measured yet |
-| Above the range, the FNO has the better shedding frequency and the worse lift | holds | not measured yet |
-| Above the range, the typical velocity error of the projection is less than a fifth of that of POD-Galerkin | holds | not measured yet |
-| DMD, which has seen the run up to T, has the lowest typical velocity error of the three after it | holds | not measured yet |
-| No prediction of the three methods blows up | holds | not measured yet |
-| In every seed, the largest lift error of the FNO inside the range is at Re below 70 | holds | not measured yet |
-| The error of DMD rises with the change of the Reynolds number at the start: rank correlation above 0.5 inside and above the range | holds | not measured yet |
-| Inside the range, the same holds on [0, T] for the FNO and not for POD-Galerkin | holds | not measured yet |
+| Inside the training range, the typical velocity errors of POD-Galerkin and the FNO are at most 5 percent of the fluctuations, rounded to whole percent | holds | **does not hold** |
+| The matched solver has a lower median and maximum than POD-Galerkin and the FNO, for every error, inside and above the range | holds | holds |
+| Inside the range, POD-Galerkin has the lower typical velocity error up to T and the FNO after it | holds | holds |
+| Inside the range, POD-Galerkin has the lower typical errors of mean drag and lift | holds | holds |
+| Above the range on (T, 2T], the typical velocity errors of both are more than ten times those inside | holds | holds |
+| Above the range on (T, 2T], POD-Galerkin is typically worse than the mean flow and the FNO is not | holds | holds |
+| Above the range, the FNO has the better shedding frequency and the worse lift | holds | holds |
+| Above the range, the typical velocity error of the projection is less than a fifth of that of POD-Galerkin | holds | holds |
+| DMD, which has seen the run up to T, has the lowest typical velocity error of the three after it | holds | holds |
+| No prediction of the three methods blows up | holds | holds |
+| In every seed, the largest lift error of the FNO inside the range is at Re below 70 | holds | holds |
+| The error of DMD rises with the change of the Reynolds number at the start: rank correlation above 0.5 inside and above the range | holds | holds |
+| Inside the range, the same holds on [0, T] for the FNO and not for POD-Galerkin | holds | holds |
 <!-- end claims -->
 
 The last three claims need this check most. They describe single runs or correlations that were found after the first test.
