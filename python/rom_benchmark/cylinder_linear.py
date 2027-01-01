@@ -100,7 +100,7 @@ def tuning():
     }  # fmt: skip
 
 
-def final_test(chosen):
+def final_test(chosen, names=TEST_SPLITS):
     method = PodGalerkin()
     config = chosen["pod_galerkin"]
     basis = method.basis.cut(config["rank"])
@@ -114,6 +114,6 @@ def final_test(chosen):
         "chosen": chosen,
         "splits": {
             name: {m: evaluate(name, predict, seen) for m, (predict, seen) in methods.items()}
-            for name in TEST_SPLITS
+            for name in names
         },
     }  # fmt: skip

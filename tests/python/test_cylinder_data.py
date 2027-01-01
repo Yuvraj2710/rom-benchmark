@@ -6,7 +6,7 @@ import pytest
 from rom_benchmark import cylinder_data
 from rom_benchmark.cylinder import Grid
 from rom_benchmark.cylinder_data import (
-    DT, GRID, SAVE_EVERY, SPLITS, STORED, T, generate_split, load_split, reynolds_numbers,
+    DT, FIRST, GRID, SAVE_EVERY, SPLITS, STORED, T, generate_split, load_split, reynolds_numbers,
 )  # fmt: skip
 from rom_benchmark.cylinder_design import DESIGN_STREAM, initial_field
 from rom_benchmark.results import REPO, read_results
@@ -31,7 +31,8 @@ def test_no_reynolds_number_appears_in_two_splits():
 def test_only_the_test_splits_share_their_starts():
     streams = {name: s["stream"] for name, s in SPLITS.items()}
     assert streams["test_interpolation"] == streams["test_extrapolation"]
-    assert len({*streams.values(), DESIGN_STREAM}) == 4
+    assert streams["new_test_interpolation"] == streams["new_test_extrapolation"]
+    assert len({*streams.values(), DESIGN_STREAM}) == 5
 
 
 @pytest.fixture
@@ -72,7 +73,7 @@ def test_a_short_run_matches_the_recorded_one():
 
 def test_recorded_datasets_are_complete_and_physical():
     splits = read_results(cylinder_data.MANIFEST)["data"]["splits"]
-    assert set(splits) == set(SPLITS)
+    assert set(splits) == set(FIRST)
     for name, split in splits.items():
         assert split["shape"] == [SPLITS[name]["count"], 251, STORED.rings, STORED.angles]
         assert split["summary"]["largest_slip"] < 1e-12, name

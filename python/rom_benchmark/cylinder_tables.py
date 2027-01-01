@@ -3,7 +3,7 @@
 import numpy as np
 
 from rom_benchmark.cylinder_coarse import work
-from rom_benchmark.cylinder_data import SPLITS
+from rom_benchmark.cylinder_data import FIRST
 from rom_benchmark.cylinder_evaluation import TEST_SPLITS
 from rom_benchmark.results import REPO, read_results
 from rom_benchmark.tables import replace_block
@@ -38,7 +38,7 @@ def resolution_table():
 def splits_table():
     rows = []
     recorded = _data("cylinder_manifest")["splits"]
-    for name in SPLITS:
+    for name in FIRST:
         split = recorded[name]
         low, high = split["reynolds"]
         found = split["summary"]
