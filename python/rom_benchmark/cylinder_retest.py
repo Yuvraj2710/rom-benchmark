@@ -5,7 +5,8 @@ The claims were written down before the new runs were generated. docs/cylinder_r
 
 import numpy as np
 
-from rom_benchmark.cylinder_comparison import matched, ranks, scores, solver_name
+from rom_benchmark.benchmark import SEED
+from rom_benchmark.cylinder_comparison import matched, ranks, scores
 from rom_benchmark.cylinder_data import NEW, SPLITS, reynolds_numbers
 from rom_benchmark.cylinder_design import start
 from rom_benchmark.cylinder_evaluation import TEST_SPLITS, evaluate
@@ -157,14 +158,90 @@ def claims(results):
     }  # fmt: skip
 
 
-def claim_table(first, new=None):
-    """Without new results, the column says that they are missing."""
-    word = {True: "holds", False: "**does not hold**", None: "not measured yet"}
-    after = claims(new) if new else {}
-    rows = [[claim, word[holds], word[after.get(claim)]] for claim, holds in claims(first).items()]
+def claim_table(first, new):
+    word = {True: "holds", False: "**does not hold**"}
+    after = claims(new)
+    rows = [[claim, word[holds], word[after[claim]]] for claim, holds in claims(first).items()]
     return _rows(["Claim", "First test runs", "New test runs"], rows)
 
 
+def error_table(first, new):
+    """Median and maximum on the first and on the new runs."""
+    rows = []
+    for split in TEST_SPLITS:
+        for method in ("POD-Galerkin", "FNO", "DMD", "Coarse solver"):
+            for label, results in (("first", first), ("new", new)):
+                errors = [record["errors"] for record in results[split][method]]
+                if len(errors) > 1:
+                    cells = [seeds_cell([e[key] for e in errors]) for key in ERRORS]
+                else:
+                    cells = error_row(errors[0], forecast=method == "DMD")
+                rows.append([SPLIT_NAMES[split], method, label, *cells])
+    return _rows(["Reynolds number", "Method", "Runs", *ERRORS.values()], rows)
+
+
+def median_range(records, window, samples=10000):
+    """Range of the typical error when the runs are drawn again, with repeats (bootstrap).
+
+    It holds 95 percent of the draws. All seeds are given the same runs.
+    """
+    errors = np.array([record["runs"][window] for record in records], float)
+    count = errors.shape[1]
+    drawn = np.random.default_rng(SEED).integers(0, count, (samples, count))
+    medians = np.quantile(errors[:, drawn], 0.5, axis=2, method="higher").mean(axis=0)
+    return tuple(np.quantile(medians, [0.025, 0.975]))
+
+
+def spread_table(first, new):
+    rows = []
+    for split in TEST_SPLITS:
+        for method in ("POD-Galerkin", "FNO", "DMD"):
+            for window in ("late",) if method == "DMD" else ("early", "late"):
+                cells = []
+                for results in (first, new):
+                    low, high = median_range(results[split][method], window)
+                    cells.append(f"{typical(results[split][method], window):.2g} ({low:.2g} to {high:.2g})")
+                rows.append([SPLIT_NAMES[split], method, ERRORS[window], *cells])
+    return _rows(["Reynolds number", "Method", "Error", "First test runs", "New test runs"], rows)
+
+
+def correlation_table(first, new):
+    rows = []
+    for split in TEST_SPLITS:
+        for method in ("POD-Galerkin", "FNO", "DMD"):
+            window = "late" if method == "DMD" else "early"
+            cells = [
+                f"{correlation(results[split], method, window, key):.2f}"
+                for key in ("reynolds", "change") for results in (first, new)
+            ]  # fmt: skip
+            rows.append([SPLIT_NAMES[split], method, *cells])
+    header = [
+        "Reynolds number", "Method", "With Re, first runs", "With Re, new runs",
+        "With the change of Re, first runs", "With the change of Re, new runs",
+    ]  # fmt: skip
+    return _rows(header, rows)
+
+
+def headline():
+    """The outcome in two sentences, for the front page."""
+    first, new = first_table(), new_table(_data(RESULTS.stem))
+    held = list(claims(new).values())
+    runs = sum(len(rows["reynolds"]) for rows in new.values())
+    before, after = (typical(t[INSIDE]["POD-Galerkin"], "late") for t in (first, new))
+    return (
+        f"On {runs} new test runs, {sum(held)} of {len(held)} main statements about this flow "
+        "[held](docs/cylinder_retest.md). The typical error of POD-Galerkin on (T, 2T] inside the "
+        f"training range was {after:.2g} there, against {before:.2g} in the table."
+    )
+
+
 def retest_page(text):
-    data = _data(RESULTS.stem) if RESULTS.exists() else None
-    return replace_block(text, "claims", claim_table(first_table(), new_table(data) if data else None))
+    """The page docs/cylinder_retest.md with its tables filled in."""
+    first, new = first_table(), new_table(_data(RESULTS.stem))
+    blocks = {
+        "claims": claim_table, "errors": error_table, "spread": spread_table,
+        "correlations": correlation_table,
+    }  # fmt: skip
+    for name, content in blocks.items():
+        text = replace_block(text, name, content(first, new))
+    return text
