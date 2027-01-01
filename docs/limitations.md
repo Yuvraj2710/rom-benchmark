@@ -51,7 +51,7 @@ Only viscosities below the training range were tested, down to half its lower en
 - **Few coarse solvers were tried near the accuracy of the surrogates.** The matched one is more accurate than they are, which favours the surrogates as well. The next cheaper one is less accurate than both and not much faster ([figure](figures/cylinder_comparison.png)).
 - **The error of the reference is close to those of the surrogates.** It is up to about 0.1 at Re = 180 and less below ([cylinder_datasets.md](cylinder_datasets.md#result)). The errors here measure how well a method reproduces this solver, not the true flow.
 - **The FNO search ended at the edge of its settings,** and the chosen rank and damping of POD-Galerkin are the largest tried. Better models of both kinds probably exist.
-- **There is one training set of 64 runs,** and each test split has 32. Smaller training sets were not tried, and the statements were not checked again on new runs, as they were for the Burgers equation.
+- **There is one training set of 64 runs,** and smaller ones were not tried. Each test split has 32 runs. The main statements were checked again on 64 new runs per split, and one did not hold ([cylinder_retest.md](cylinder_retest.md)). Medians over so few runs can be uncertain, above all for POD-Galerkin after T.
 
 ## The methods
 

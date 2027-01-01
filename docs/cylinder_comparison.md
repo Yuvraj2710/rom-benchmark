@@ -20,7 +20,7 @@ Times are for one run over [0, 2T] on one thread, as ranges over five machines. 
 
 ## Errors
 
-Median and maximum over the 32 runs of each test split. For the FNO, the median is given as mean and standard deviation over five seeds, and the maximum is the worst run of any seed. The exact mean flow has a velocity error of one.
+Median and maximum over the 32 runs of each test split. For the FNO, the median is given as mean and standard deviation over five seeds, and the maximum is the worst run of any seed. The exact mean flow has a velocity error of one. [New test runs](cylinder_retest.md) show how far the medians depend on the choice of runs, which matters most for POD-Galerkin on (T, 2T] inside the training range.
 
 <!-- begin errors -->
 | Reynolds number | Method | Velocity, [0, T] | Velocity, (T, 2T] | Strouhal number | Mean drag | Lift amplitude |
@@ -121,9 +121,9 @@ This was examined after the tests and played no part in any choice. Every run st
 - **DMD fails where the flow is still adapting.** Its error follows the size of the change closely in both splits. A linear model fitted to a flow that has not settled does not describe the shedding that comes later.
 - **The FNO has the same weakness inside the training range.** Runs with a large change are rarer in training than runs with a small one, which may be the reason. This was not tested.
 - **Above the training range, the Reynolds number itself decides** for POD-Galerkin and the FNO. The error grows with the distance from the training range.
-- **POD-Galerkin depends little on the start.** Its equations describe the change of the flow as well as the shedding.
+- **POD-Galerkin depends less on the start than the other two.** Its equations describe the change of the flow as well as the shedding.
 
-A correlation over 32 runs is a hint and not a proof.
+A correlation over 32 runs is a hint and not a proof. On [new runs](cylinder_retest.md#the-claims-about-single-runs) POD-Galerkin again depended least on the start. Inside the training range it depended on it more than here, and the FNO less.
 
 ## Next to the Burgers equation
 

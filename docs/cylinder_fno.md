@@ -94,7 +94,7 @@ Errors as in [cylinder_linear.md](cylinder_linear.md#test-result), median and ma
 - **Inside the training range the FNO is about as good as POD-Galerkin.** Its typical velocity error is higher up to T and lower after it. Its worst runs are less accurate in both. Its predictions follow the shedding for twice the time that they were trained on, although no equation is built in. Its typical velocity error is about twice that of its grid, so a finer grid could help too.
 - **Above the training range it is better than POD-Galerkin after T, but not good.** Its shedding frequency is closer to the true one. The errors grow steadily with the distance from the training range, and near Re = 180 they exceed that of the mean flow for both methods.
 - **No prediction broke,** in 320 test runs. In the trials above, networks stayed bounded only with both the training on several calls and the vorticity in the loss.
-- **It gets the forces wrong more often than the velocity.** Inside the training range, the typical errors of drag and lift are larger than those of POD-Galerkin, and the lift is up to twice too large. Above it, the FNO has the better drag and the worse lift.
+- **It gets the forces wrong more often than the velocity.** Inside the training range, the typical errors of drag and lift are larger than those of POD-Galerkin, and the lift is up to about twice too large. Above it, the FNO has the better drag and the worse lift.
 
 ## Why the lift is wrong at low Reynolds numbers
 
